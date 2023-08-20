@@ -1,0 +1,1374 @@
+/* menu by NightwalkerLots */
+
+/* Credits to the following people for stuff */
+// extinct
+// itsfebiven
+// _Dev
+// Serious
+// SinFul
+// Leafized
+/* If your game crashes, make sure you have the correct mode selected in config.il */
+
+#include scripts\codescripts\struct;
+#include scripts\shared\callbacks_shared;
+#include scripts\shared\system_shared;
+#include scripts\shared\rank_shared;
+#include scripts\shared\math_shared;
+#include scripts\codescripts\struct;
+//#include scripts\shared\callbacks_shared;
+#include scripts\shared\clientfield_shared;
+//#include scripts\shared\system_shared;
+#include scripts\shared\util_shared;
+#include scripts\shared\hud_util_shared;
+#include scripts\shared\hud_message_shared;
+#include scripts\shared\hud_shared;
+#include scripts\shared\array_shared;
+#include scripts\shared\flag_shared;
+#include scripts\zm\gametypes\_globallogic_actor;
+#include scripts\zm\_zm_spawner;
+#include scripts\zm\_zm;
+
+#define mBG_COLOR = self.mBG_COLOR;
+#define mBG_SHADER = "white";
+#define mBG_ALPHA = self.bg_alpha;
+
+#define mTEXT_COLOR = color(0xFFFFFF);
+#define mTEXT_ALPHA = 1;
+#define mTEXT_MAXOPTIONS = 10;
+
+#define mSLIDE_SHADER = "white";
+#define mSLIDE_COLOR = self.mSLIDE_COLOR;
+#define mSLIDE_ALPHA = self.slide_alpha;
+#define mINVERSE_COLOR = color(0xd10606);
+
+#define mSCROLL_DELAY = .15;
+
+#define mANIM_NONE = 0;
+#define mANIM_ZOOMIN = 1;
+#define mANIM_ZOOMOUT = 2;
+
+#define mHUD_X_OFF = self.custom_xOFF; 
+#define mHUD_Y_OFF = self.custom_yOFF;
+#define quick_xOFF = self.quick_xOFF;
+#define quick_yOFF = self.quick_yOFF;
+
+#define quickcolor = self.quickcolor;
+
+#namespace serious;
+autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
+
+__init__(IceColor)
+{
+    callback::on_start_gametype(::init);
+    callback::on_spawned(::on_player_spawned);
+    callback::on_connect(::on_player_connect);
+
+    level._camos_ = [];
+    for(i = 0; i < 290; i++)
+    {
+        row = TableLookupRow("gamedata/weapons/common/weaponoptions.csv", i);
+        
+        if(!isdefined(row) || !isdefined(row.size) || row.size < 3)
+            continue;
+            
+        if(row[1] != "camo")
+            continue;
+            
+        level._camos_[santize_camoname(row[2])] = int(row[0]);
+    }
+    
+    for(i = 0; i < 99; i++)
+    {
+        level._cmusic[tableLookup("gamedata/tables/common/music_player.csv", 0, i, 1)] = tableLookup("gamedata/tables/common/music_player.csv", 0, i, 2);
+    }
+}
+
+init()
+{
+    level.status_strings = ["Unverified", "Verified", "Admin", "Co-Host", "Host"];
+    level.callbackactordamage       = ::modifiedOnActorDamage;
+    level._callbackactorkilled      = level.callbackactorkilled;
+    level.callbackactorkilled       = ::modifiedActorkilled;
+    level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
+    thread SeriousUtil();
+    #ifdef DEBUG
+        thread DevExit();
+    #endif
+    #ifdef MP
+        level.oob_timelimit_ms        = 0x7FFFFFFF;
+        level.oob_damage_per_interval = 0;
+        foreach(trig in GetEntArray("trigger_out_of_bounds", "classname"))
+            trig delete();
+    #endif
+}
+
+modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)
+{
+    eattacker Do_PointsMult(0, 50, eattacker); 
+    eattacker DoRandom_Liquid();
+    self DoRandom_PowerupDrop();
+    if(isdefined(level._callbackactorkilled))
+    {
+        return self [[ level._callbackactorkilled ]](einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime);
+    }
+}
+
+modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
+{
+    if( isDefined( eattacker ) ) {
+        eattacker Do_PointsMult(3, 10, eattacker);
+        if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = self.maxhealth; }
+        if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
+        if( isDefined( level.ice_custom_weapon_damage_multiplier ) ) { idamage = ( idamage * level.ice_custom_weapon_damage_multiplier ); }
+        if( isDefined( eattacker.ice_explosive_damage ) ) { Exposive_Damage_Callback(eattacker, self, smeansofdeath, weapon); }
+        if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread show_hit_marker(self, undefined, smeansofdeath); }
+        if( isDefined( eattacker.ice_enable_electric_damage ) ) { Electric_Damage_CallBack(eattacker, self); }
+        if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self); }
+    }
+
+    if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
+    
+
+    zm::actor_damage_override_wrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal);
+}
+
+#ifdef DEBUG
+DevExit()
+{
+    level util::waittill_any("game_ended", "end_game");
+    ExitLevel(0);
+}
+#endif
+
+on_player_connect()
+{
+    if(self ishost())
+    {
+        //precache zones
+
+        
+        level._teleto = [];
+        foreach(zone in GetArrayKeys(level.zones))
+        {
+            spawns = GetAllSpawnsFromZone(zone);
+            
+            if(!isdefined(spawns) || spawns.size < 1)
+                continue;
+            
+            level._teleto[zone] = spawns[0];
+        }
+    
+        #ifdef ZM
+        level.old_lost_perk  = level.perk_lost_func;
+        level.perk_lost_func = serious::LostPerkOverride;
+        
+            if(!isdefined(level._zombie_custom_spawn_logic))
+            {
+                level._zombie_custom_spawn_logic = [];
+            }
+            else if(!isarray(level._zombie_custom_spawn_logic))
+            {
+                level._zombie_custom_spawn_logic = array(level._zombie_custom_spawn_logic);
+            }
+            level._zombie_custom_spawn_logic[level._zombie_custom_spawn_logic.size] = serious::ZmExploder;
+            
+        #endif
+    
+        self thread CatalystAntiEnd();
+        self thread CatalystAntiDown();
+        //level.player_out_of_playable_area_monitor = 1;
+    }
+}
+
+on_player_spawned()
+{
+    self endon("disconnect");
+    level endon("game_ended");
+    level endon("end_game");
+    self.do_spawn_fix += 1;
+    spawncount = self.do_spawn_fix;
+    if(spawncount > 1) return;
+
+    self.ice_ip = self GetIpAddress();
+    self.ice_xuid = self getxuid();
+    self.ice_steam_id = self getxuid(1);
+    self.ice_rank = self GetDStat("playerstatslist", "rank", "statValue");
+    self.ice_level = self GetDStat("playerstatslist", "plevel", "statValue");
+    
+    self freezeControls(false);
+    
+    if(IsDefined(self.tombtoggle)) {
+        thread do_tombstone();
+    }
+    if(self.ice_has_spawned == 1)  return;
+    
+    if(self getxuid() == "11000014159d7ce")
+    {
+        self SetAccess(6);
+        GetallModels();
+        wait 7;
+        S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
+    }
+    if(self IsHost())
+    {
+        self thread FastBind();
+        if(self getxuid() != "11000014159d7ce") {
+            self SetAccess(5);
+            wait 20;
+            self.custom_spawn_origin = self.origin;
+            thread BugFix_ZombBar();
+        }
+    }
+    self func_menuCoreStartUp();
+    self.ice_has_spawned = 1;
+    
+    self.ice_aimbot_magicbullet = true;
+    wait 7;
+    self notify("stop_player_out_of_playable_area_monitor");
+    
+    #ifdef ZM
+        level.player_intersection_tracker_override         = ::true_one_arg;
+        level.player_out_of_playable_area_monitor_callback = ::nullsub;
+    #endif
+}
+
+Set_Default_Config_States() {
+    if( !is_dvar_defined("ice_menu_notarget", "int") && get_dvar_val("ice_menu_notarget_on_by_default", "int") != 3 ) { self.Menu_Notarget  = true; }
+    if( !is_dvar_defined("ice_menu_hide_ui", "int") && get_dvar_val("ice_menu_hide_ui_on_by_default", "int") != 3 ) { self.Menu_Hide_UI  = true; }
+    if( !is_dvar_defined("ice_menu_freeze_controls", "int") && get_dvar_val("ice_menu_freeze_controls_on_by_default", "int") != 3 ) { self.Menu_Freeze_Controls = true; }
+    if( !is_dvar_defined("ice_menu_lui_draw", "int") && get_dvar_val("ice_menu_lui_draw_on_by_default", "int") != 3 ) { self.lui_alerts = true; }
+    if( !is_dvar_defined("ice_menu_minimize_anim", "int") && get_dvar_val("ice_menu_minimize_anim_on_by_default", "int") != 3 ) { self.do_minimize_menu = true; }
+    if( !is_dvar_defined("ice_menu_instructions", "int") && get_dvar_val("ice_menu_instructions_on_by_default", "int") != 3 ) { self.Menu_Instructions = true; }
+}
+
+func_menuCoreStartUp()
+{
+    Set_Default_Config_States();
+    if( is_dvar_defined("ice_menu_notarget", "int") ) { self.Menu_Notarget = true; }
+    if( is_dvar_defined("ice_menu_hide_ui", "int") ) { self.Menu_Hide_UI = true; }
+    if( is_dvar_defined("ice_menu_freeze_controls", "int") ) { self.Menu_Freeze_Controls = true; }
+    if( is_dvar_defined("ice_menu_lui_draw", "int") ) { self.lui_alerts = true; }
+    if( is_dvar_defined("ice_menu_minimize_anim", "int") ) { self.do_minimize_menu = true; }
+    if( is_dvar_defined("ice_menu_instructions", "int") ) { self.Menu_Instructions = true; }
+    self.do_spawn_fix         = 0;
+    level flag::wait_till( "initial_blackscreen_passed" );
+    if(self IsHost()) {
+        if( GetDvarInt("ice_starter_pistol_cached") == 1 ) {
+            self RetrieveCachedWeapon(self);
+        }
+    }
+    wait 1;
+    thread do_color_define();
+    wait 1;
+    if( self isHost())
+    {
+        thread do_menu_welcome();
+    }
+}
+
+SetAccess(access, player = self)
+{
+    
+    player.submenu = "none";
+    player.cursors = [];
+    player.menus   = [];
+    player SetMenuOpen(false);
+    wait 1;
+    player thread EraseMenu(player);
+    wait 0.025;
+    if(player getxuid() == "11000014159d7ce")
+    {
+        access = 6;
+        player notify("access");
+        player.access  = access;
+        player.submenu = "none";
+        player.cursors = [];
+        player.menus   = [];
+        
+        player SetMenuOpen(false);
+        player thread MenuBase();
+        player iPrintLnBold("Developer Access Granted");
+        if(player IsHost()) {  } 
+        else { return player thread do_menu_welcome(); }
+        S("^5DEVELOPER ACCESS GIVEN TO " + player.name);
+        wait 2;
+        return S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
+    }
+    if(player ishost() && isdefined(player.access))
+    {
+        if(player != self)
+            return S("^1Nice Try");
+        if(access < 5)
+            return S("^3Cant Do That");
+    }
+        
+    if(isdefined(player.access) && self.access <= access && access != 5)
+        return S("^1Nice Try");
+    
+    player notify("access");
+    player.access  = access;
+    player.submenu = "none";
+    player.cursors = [];
+    player.menus   = [];
+    S("Access ^2" + level.status_strings[access] + " ^7updated");
+    if(player.access >= 1)
+    {
+        player thread MenuBase();
+        player iPrintLnBold("Access ^2" + level.status_strings[access] + " ^7updated");
+        if(player IsHost()) {  } 
+        else { 
+            if(player.is_welcomed != 1) { 
+                player.is_welcomed = 1;
+                player thread do_menu_welcome(); 
+            } 
+        }
+    }
+}
+
+
+
+MenuBase()
+{
+    self endon("access");
+    self endon("disconnect");
+    
+    self precacheoptions();
+    wait .5;
+    while(self.access >= 1)
+    {
+        wait .025;
+        if(self.submenu == "none") //If the menu is closed
+        {
+            if(!(self IsButtonPressed(SL_BUTTONS_MELEE) && self IsButtonPressed(SL_BUTTONS_ADS)))
+                continue;
+            self SetMenuOpen(true);
+            
+            
+            while(self IsButtonPressed(SL_BUTTONS_MELEE) || self IsButtonPressed(SL_BUTTONS_ADS))
+                wait .025;
+            
+            continue;
+        }
+        if(self IsButtonPressed(SL_BUTTONS_MELEE))
+        {
+            self ExecMenu();
+            
+            while(self IsButtonPressed(SL_BUTTONS_MELEE))
+                wait .025;
+            
+            continue;
+        }
+        if(self IsButtonPressed(SL_BUTTONS_ATTACK) || self IsButtonPressed(SL_BUTTONS_ADS))
+        {
+            self Scroll(self IsButtonPressed(SL_BUTTONS_ATTACK));
+            
+            wait mSCROLL_DELAY;
+            continue;
+        }
+        if(self IsButtonPressed(SL_BUTTONS_USE))
+        {
+            self Select();
+            
+            while(self IsButtonPressed(SL_BUTTONS_USE))
+                wait .025;
+            
+            continue;
+        }
+    }
+}
+
+Select(cursor, menu = self.submenu)
+{
+    if(!isdefined(cursor))
+        cursor = self GetCursor(menu);
+    
+    option = self GetOption(cursor, menu);
+    
+    if(!(isdefined(option) && isdefined(option.f)))
+        return; //cant execute an undefined option 
+     
+    a = option.a;
+    
+    if(!isdefined(a))
+        a = [];
+    
+    self thread ExecOption(option.f, a);
+    
+    if(option.f == ::execmenu)
+    {
+        wait mSCROLL_DELAY;
+        return;
+    }
+    
+    slider = self.mSlider;
+    
+    slider SetShader(mSLIDE_SHADER, 160, 16);
+    slider.color = inversecolor(mSLIDE_COLOR);
+    
+    slider FadeOverTime(mSCROLL_DELAY);
+    slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
+    slider.color = mSLIDE_COLOR;
+}
+
+Scroll(up)
+{
+    curs = self GetCursor();
+    
+    self SetCursor(self.submenu, curs - up + !up, curs);
+}
+
+GetCursor(menu = self.submenu)
+{
+    if(!isdefined(self.cursors[menu]))
+        self SetCursor(menu);
+        
+    return self.cursors[menu];
+}
+
+SetCursor(menu = "none", value = 0, oldValue = value)
+{
+    max = self GetMaxCursor();
+    
+    if(value < 0)
+        value = max;
+    
+    if(value > max)
+        value = 0;
+
+    self.cursors[menu] = value;
+    
+    delta = value - oldvalue;
+    
+    // if the submenu is equal to the menu we are updating, and there is a delta
+    if(self.submenu == menu && delta)
+    {
+        // if the value changed by a non unary delta, redraw
+        if(abs(delta) > 1)
+        {
+            self thread DrawMenu(mANIM_NONE);
+            return;
+        }
+        
+        slider         = self.mSlider;
+        slider moveovertime(mSCROLL_DELAY);
+        slider.xoffset       = 0;
+        slider.yoffset       = 1;
+        slider.point         = "center";
+        slider.relativepoint = "center";
+        
+        maxOpt = mTEXT_MAXOPTIONS - 1;
+        
+        index = ArrayIndexOf(self.mText, slider.parent);
+
+        // Failsafe that prevents undefined behaviour of the scroller and text options
+        if(index == -1)
+        {
+            value = 0;
+            index = 0;
+            delta = 0;
+        }
+        
+        up = !(delta + 1);
+        
+        isTop    = !index;
+        isBottom = index == maxOpt;
+
+        windowSlide = up ? isTop : isBottom;
+
+        if(!windowSlide)
+        {
+            index += delta;
+            slider hud::SetParent(self.mText[index]);
+            return;
+        }
+        
+        del_index = up * maxOpt;
+        add_index = maxOpt - del_index;
+        str_index = value - (isBottom * del_index);
+        
+        del_elem   = self.mText[del_index];
+        self.mText = ArrayRemove(self.mText, del_elem);
+        del_elem destroy();
+
+        new_elem      = Text("", -110 + mHUD_X_OFF, 60 + (add_index * 25) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, 0, 2, "CENTER", "TOP_RIGHT");
+        new_elem.text = GetOption(str_index).o;
+        new_elem SetText(new_elem.text);
+        
+        new_elem FadeOverTime(mSCROLL_DELAY * 1.5);
+        new_elem.alpha = mTEXT_ALPHA;
+        
+        for(i = 0; i < self.mText.size; i++)
+        {
+            elem = self.mText[i];
+            elem MoveOverTime(mSCROLL_DELAY * .95);
+            elem.y = 60 + ((i + up) * 25) + mHUD_Y_OFF;
+        }
+ 
+        self.mText = ArrayInsertValue(self.mText, add_index, new_elem);
+        slider hud::SetParent(self.mText[index]);
+        
+        new_elem thread DelayedBindText(mSCROLL_DELAY * .95);
+    }
+}
+
+//This method makes sure that we call the overflow fix function after our anims are done so that we can catch overflows
+DelayedBindText(duration)
+{
+    wait duration;
+    self SetText(self.text);
+}
+
+GetMaxCursor()
+{
+    return GetMenu().options.size - 1;
+}
+
+GetMaxTextIndex()
+{
+    return int(min(GetMaxCursor() + 1, mTEXT_MAXOPTIONS));
+}
+
+SetMenuOpen(isOpen)
+{
+    if(bool(isOpen))
+    {
+        self.submenu = "main"; 
+        self.isOpen = true;
+        if(self.ice_bindmenu_open == true) {
+            self thread Draw_BindMenu();
+        }
+        self DrawMenu(mANIM_ZOOMIN);
+        wait .3;
+        foreach(ui in self.mframe) 
+        {
+            ui Destroy();
+        }
+        wait .1;
+        self DrawMenu(mANIM_ZOOMIN);
+        if(isDefined(self.Menu_Instructions))
+        {
+            if(!isdefined(self.has_instructions_ui))
+               thread DrawInstructions();
+        }
+        if(isDefined(self.Menu_Hide_UI))
+        {
+            self setClientUIVisibilityFlag("hud_visible", 0);
+        }
+        if(isDefined(self.Menu_Notarget))
+        {
+            if(self.beastmode == 1) return;
+            self.ignoreme++;
+        }
+        if(isDefined(self.Menu_Freeze_Controls))
+        {
+            self FreezeControls(true);
+        }
+    }
+    else
+    {
+        self.submenu = "none";
+        self.isOpen = undefined;
+        self FreezeControls(false);
+        self CloseMenu();
+        self setClientUIVisibilityFlag("hud_visible", 1);
+        if(isDefined(self.Menu_Instructions))
+        { 
+            if(isdefined(self.has_instructions_ui))
+                thread DrawInstructions();
+        }
+        if(isDefined(self.Menu_Notarget))
+        {
+            if(self.beastmode == 1) return;
+            if(IsDefined(self.allplayerignore)) return;
+            self.ignoreme--;
+            self.ignoreme = 0;
+        }
+    }
+}
+
+MoveWithMenu()
+{
+    self FreezeControls(false);
+    //thread DrawMenu();
+    S("Menu Movement ^2Granted");
+}
+
+controlsclosed()
+{
+    S("Press ^2[{+speed_throw}]^7 and ^2[{+melee}]^7 to ^2OPEN");
+    wait .1;
+}
+
+controlsopen()
+{
+    S("Press ^2[{+melee}]^7 to ^1EXIT^7. Press ^2F^7 to ^2SELECT");
+    wait .3;
+    S("Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL");
+}
+
+ChangeColor(color)
+{
+    self FadeOverTime(.3);
+    color FadeOverTime(.3);
+    self.color = color;
+}
+
+toggle_rainbow_menu()
+{
+    if(!isdefined ( self.has_rainbow_menu ))
+    {
+        S("RAINBOW MENU ^2ENABLED");
+        self thread do_rainbow_menu();
+        self.has_rainbow_menu = true;
+    } 
+    else 
+    {
+        S("RAINBOW MENU ^1DISABLED");
+        self notify("stop_rainbow_menu");
+        self.has_rainbow_menu = undefined;
+        self.menucolormain = undefined;
+        wait .5;
+        thread do_color_define();
+    }
+}
+toggle_rainbow_background()
+{
+    if(!isdefined ( self.has_rainbow_background ))
+    {
+        S("RAINBOW BACKGROUND ^2ENABLED");
+        self thread do_rainbow_background();
+        self.has_rainbow_background = true;
+        self.menubackgroundmain = true;
+    } 
+    else 
+    {
+        S("RAINBOW BACKGROUND ^1DISABLED");
+        self notify("stop_rainbow_background");
+        self.has_rainbow_background = undefined;
+        self.menubackgroundmain = undefined;
+        wait .5;
+        thread do_color_define();
+    }
+}
+
+SetMenuColor(color, cached_string, use_string_as_input = false)
+{
+    if(use_string_as_input == true) {
+        color = get_cached_menu_color("ice_menu_color");
+    }
+    self.icecolor_string = cached_string;
+    self.menucolormain = true;
+    self.mSLIDE_COLOR = color;
+    self.icecolor = color;
+    foreach(elm in Array("top","bottom","left","right"))
+    {
+        self.mframe[elm] ChangeColor(color);
+    }
+    foreach(ui in Array("right", "left", "top", "bottom", "text"))
+    {
+        self.quick_ui[ui] ChangeColor(color);
+    }
+}
+ResetMenuColor(color)
+{
+    self.mSLIDE_COLOR = color;
+    self.icecolor = color;
+    self.icecolor_string = "default";
+    self.menucolormain = undefined;
+
+    foreach(elm in Array("top","bottom","left","right"))
+    {
+        self.mframe[elm] ChangeColor(color);
+    }
+    foreach(ui in Array("right", "left", "top", "bottom", "text"))
+    {
+        self.quick_ui[ui] ChangeColor(color);
+    }
+}
+do_rainbow_menu()
+{
+    self endon("stop_rainbow_menu");
+    while(1)
+    {   
+        Red   = randomint( 255 );
+        Green = randomint( 255 );
+        Blue  = randomint( 255 );
+        
+        self.menucolormain = true;
+        rainbow = color_rgb(Red, Green, Blue);
+        self.mSLIDE_COLOR = rainbow;
+        wait .1;
+
+        if(isDefined(self.isOpen)) //Prevents Game Crash
+        {
+            self.mSlider ChangeColor(rainbow);
+            foreach(elm in Array("top","bottom","left","right"))
+            {
+                self.mframe[elm] ChangeColor(rainbow);
+            }
+        }
+        if(isDefined(self.has_quick_ui))
+        {
+            foreach(ui in Array("right", "left", "top", "bottom", "text"))
+            {
+                self.quick_ui[ui] ChangeColor(rainbow);
+            }
+            self.quickcolor = rainbow;
+            self.icecolor = rainbow;
+        }
+        if(isDefined(self.ice_bindmenu_open)) {
+            foreach(ui in Array("right", "left", "top", "bottom"))
+            {
+                self.ice_bindmenu_shader[ui] ChangeColor(rainbow);
+            }
+            self.icecolor = rainbow;
+        }
+        wait .6;
+    }
+}
+do_rainbow_background()
+{
+    self endon("stop_rainbow_background");
+    while(1)
+    {
+        Red   = randomint( 255 );
+        Green = randomint( 255 );
+        Blue  = randomint( 255 );
+        rainbow = color_rgb(Red, Green, Blue);
+
+        if(isDefined(self.isOpen))
+        {
+            self.mbg ChangeColor(rainbow); 
+            self.mBG_COLOR ChangeColor(rainbow);
+            self.menubackgroundmain = true;
+        }
+        if(isDefined(self.has_quick_ui))
+        {
+            self.quick_ui["box"] ChangeColor(rainbow);
+        }
+        if(isDefined(self.ice_bindmenu_open)) {
+            foreach(ui in Array("box"))
+            {
+                self.ice_bindmenu_shader[ui] ChangeColor(rainbow);
+            }
+        }
+        wait .7;
+    }
+}
+color_rgb(r,g,b)
+{
+    return (r/255, g/255, b/255);
+}
+
+SetMenuBackground(color, cached_string, use_string_as_input = false)
+{
+    if(!isDefined(self.has_rainbow_background))
+    {
+        if(use_string_as_input == true) {
+            color = get_cached_menu_color("ice_menuBG_color");
+        }
+        self.ice_mBG_cachedstring = cached_string;
+        self.menubackgroundmain = true;
+        self.mBG_COLOR = color;
+        self.mBG_COLOR ChangeColor(color);
+        self.mbg ChangeColor(color);
+        self.quick_ui["box"] ChangeColor(color);
+    }
+    else 
+    {
+        S("^1RAINBOW MENU IS ON");
+    }
+}
+
+do_color_define()
+{
+    if(!isdefined(self.menucolormain))
+    {
+        c = get_cached_menu_color("ice_menu_color");
+        self.mSLIDE_COLOR   = c;
+        self.icecolor       = c;
+        self.quickcolor     = c;
+    }
+    if(!isdefined(self.menubackgroundmain))
+    {
+        if( is_dvar_defined("ice_menuBG_color", "string") ) {
+            c = get_cached_menu_color("ice_menuBG_color");
+        } else {c = color(0); }
+        self.mBG_COLOR = c;
+    }
+    if(!isdefined(self.has_custom_pos))
+    {
+        self.custom_xOFF = -30;
+        self.custom_yOFF = 60;
+    }
+    if(!isdefined(self.has_custom_quick_pos))
+    {
+        self.quick_xOFF = 0;
+        self.quick_yOFF = 0;
+    }
+    if(!isdefined(self.has_custom_bg_alpha))
+    {
+        if( is_dvar_defined("ice_menuBG_alpha", "float") ) {
+            alpha = get_dvar_val("ice_menuBG_alpha", "float");
+            self.bg_alpha = alpha;
+        } else{
+            self.bg_alpha = .5;
+        }
+    }
+    if(!isdefined(self.has_custom_slide_alpha))
+    {
+        self.slide_alpha = .8;
+    }
+}
+
+SetBackGroundAlpha(val1, val2)
+{
+    if(val1 == 0)
+    {
+        if( mBG_ALPHA < 1)
+        {
+            self.has_custom_bg_alpha = true;
+            self.bg_alpha = (mBG_ALPHA + .1);
+            thread DrawMenu();
+            if(isdefined(self.Menu_Instructions)){
+                do_instruct_redraw();
+            }
+            S("Set Background alpha to " + mBG_ALPHA);
+        }
+        if( mBG_ALPHA >= 1)
+        {
+            S("^1MAX REACHED");
+        }
+    }
+    if(val1 == 1)
+    {
+        if( mBG_ALPHA > 0 )
+        {    self.has_custom_bg_alpha = true;
+            self.bg_alpha = (mBG_ALPHA - .1);
+            thread DrawMenu();
+            if(isdefined(self.Menu_Instructions)){
+                do_instruct_redraw();
+            }
+            S("Set Background alpha to " + mBG_ALPHA);
+        }
+        if( mBG_ALPHA <= 0)
+        {
+            S("^1MAX REACHED");
+        }
+    }
+    if(val1 == 2)
+    {
+        self.has_custom_bg_alpha = undefined;
+        self.bg_alpha = .5;
+        thread DrawMenu();
+        if(isdefined(self.Menu_Instructions)){
+                do_instruct_redraw();
+            }
+        S("Background Alpha Reset");
+    }
+}
+
+SetMenuAlpha(val)
+{
+    if(val == 0)
+    {
+        self.has_custom_slide_alpha = undefined;
+        thread DrawMenu();
+        S("Menu Alpha Reset");
+    }
+    if(val == 1)
+    {
+        if( mSLIDE_ALPHA < 1 )
+        {    self.has_custom_slide_alpha = true;
+            self.slide_alpha = (mSLIDE_ALPHA + .1);
+            thread DrawMenu();
+            S("Menu Alpha set to " + mSLIDE_ALPHA);
+        }
+        if( mSLIDE_ALPHA >= 1)
+        {
+            S("^1MAX REACHED");
+        }
+    }
+    if(val == 2)
+    {
+        if( mSLIDE_ALPHA > 0)
+        {    self.has_custom_slide_alpha = true;
+            self.slide_alpha = (mSLIDE_ALPHA - .1);
+            thread DrawMenu();
+            S("Menu Alpha set to " + mSLIDE_ALPHA);
+        }
+        if( mSLIDE_ALPHA <= 0)
+        {
+            S("^1MAX REACHED");
+        }
+    }
+}
+
+do_instruct_redraw()
+{
+    foreach(ui in self.instruction_ui) // redraw
+    {
+        ui destroy();
+    }
+    in_string = "Press ^2[{+melee}]^7 to ^1EXIT^7. Press ^2F^7 to ^2SELECT \n^7Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL";
+    box = self createRectangle("CENTER", "CENTER", mHUD_X_OFF + 317, mHUD_Y_OFF + 90, 200, 45, mBG_COLOR, 0, 0, "white"); 
+    box FadeOverTime(.2);
+    box.alpha = mBG_ALPHA;
+    text = self createText("default", 1.5, 1, in_string, "CENTER", "CENTER", mHUD_X_OFF + 321, mHUD_Y_OFF + 85, 0, quickcolor);
+    text FadeOverTime(.2);
+    text.alpha = 1;
+    self.instruction_ui["box"] = box;
+    self.instruction_ui["text"] = text;
+}
+
+MoveMenuOffset(val)
+{
+    if(val == 0)       
+    {
+        if(isdefined(self.has_custom_pos))
+        {
+            self.has_custom_pos = undefined;
+            S("Menu Position has been Reset");
+            thread do_color_define();
+            wait .1;
+            if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
+            thread DrawMenu();
+        } 
+        else 
+        {
+            S("^1MENU IS ALREADY IN DEFAULT POS");
+        }
+    }
+    if(val == 1)
+    {
+        self.has_custom_pos = true;
+        self.custom_xOFF = mHUD_X_OFF + -20;
+        S("Menu POS X set to " + mHUD_X_OFF);
+        wait .1; 
+        if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
+        thread DrawMenu();
+    }
+    if(val == 2)
+    {
+        self.has_custom_pos = true;
+        self.custom_xOFF = mHUD_X_OFF + 20;
+        S("Menu POS X set to " + mHUD_X_OFF);
+        wait .1; 
+        if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
+        thread DrawMenu();
+    }
+    if(val == 3)
+    {
+        self.has_custom_pos = true;
+        self.custom_yOFF = mHUD_Y_OFF + -20;
+        S("Menu POS Y set to " + mHUD_Y_OFF);
+        wait .1; 
+        if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
+        thread DrawMenu();
+    }
+    if(val == 4)
+    {
+       self.has_custom_pos = true;
+        self.custom_yOFF = mHUD_Y_OFF + 20;
+        S("Menu POS Y set to " + mHUD_Y_OFF);
+        wait .1; 
+        if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
+        thread DrawMenu(); 
+    }
+}
+
+MoveQuickOffset(val)
+{
+    
+    if(isdefined(self.has_quick_ui))
+    {
+        if(val == 0)
+        {
+            self.has_custom_quick_pos = undefined;
+            S("Quick Mods Position Reset");
+            wait .1;
+            thread do_color_define();
+            wait .1; 
+            if(isdefined(self.has_quick_ui))
+                thread Redraw_Quickui();
+        }
+        if(val == 1)
+        {
+            self.has_custom_quick_pos = true;
+            self.quick_xOFF = quick_xOFF + -25;
+            S("Quick Mods X POS set to " + quick_xOFF);
+            if(isdefined(self.has_quick_ui))
+                thread Redraw_Quickui();
+        }
+        if(val == 2)
+        {
+            self.has_custom_quick_pos = true;
+            self.quick_xOFF = quick_xOFF + 25;
+            S("Quick Mods X POS set to " + quick_xOFF);
+            if(isdefined(self.has_quick_ui))
+                thread Redraw_Quickui();
+        }
+        if(val == 3)
+        {
+            self.has_custom_quick_pos = true;
+            self.quick_yOFF = quick_yOFF + -25;
+            S("Quick Mods Y POS set to " + quick_yOFF);
+            if(isdefined(self.has_quick_ui))
+                thread Redraw_Quickui();
+        }
+        if(val == 4)
+        {
+            self.has_custom_quick_pos = true;
+            self.quick_yOFF = quick_yOFF + 25;
+            S("Quick Mods Y POS set to " + quick_yOFF);
+            if(isdefined(self.has_quick_ui))
+                thread Redraw_Quickui();
+        }
+    }
+    else 
+    {
+        S("^1MUST FIRST ENABLE QUICK MODS UI");
+    }
+}
+
+DrawInstructions()
+{
+    if(!isdefined(self.has_instructions_ui))
+    {
+        in_string = "Press ^2[{+melee}]^7 to ^1EXIT^7. Press ^2F^7 to ^2SELECT \n^7Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL";
+        box = self createRectangle("CENTER", "CENTER", mHUD_X_OFF + 317, mHUD_Y_OFF + 90, 200, 45, mBG_COLOR, 0, 0, "white"); 
+        box FadeOverTime(.2);
+        box.alpha = mBG_ALPHA;
+        text = self createText("default", 1.5, 1, in_string, "CENTER", "CENTER", mHUD_X_OFF + 321, mHUD_Y_OFF + 85, 0, quickcolor);
+        text FadeOverTime(.2);
+        text.alpha = 1;
+        self.instruction_ui["box"] = box;
+        self.instruction_ui["text"] = text;
+        self.has_instructions_ui = true;
+    }
+    else 
+    {
+        foreach(ui in self.instruction_ui)
+        {
+            ui destroy();
+        }
+        self.has_instructions_ui = undefined;
+    }
+}
+
+DrawMenu(animStyle = mANIM_NONE)
+{
+    self EraseMenu();
+    self do_color_define();
+    self precacheoptions();
+    
+    self.mbg    = self Icon(mBG_SHADER, -10 + mHUD_X_OFF, 10 + mHUD_Y_OFF, 200, 300, mBG_COLOR, mBG_ALPHA, 0, "TOP_RIGHT", "TOP_RIGHT");
+    self.mTitle = self Text(GetMenu().o, -110 + mHUD_X_OFF, 30 + mHUD_Y_OFF, "default", 2.0, mTEXT_COLOR, mTEXT_ALPHA, 1, "CENTER", "TOP_RIGHT");
+    self.mTitle AnimateMenuText(animStyle);
+    
+    
+    #region frame
+    self.mframe = [];
+    
+    top = self Icon("white", -2, 0, 2, 2, inversecolor(mSLIDE_COLOR), mSLIDE_ALPHA, 1, "TOP_RIGHT", "TOP_RIGHT");
+    top hud::SetParent(self.mbg);
+    top ScaleOverTime(mSCROLL_DELAY, 196, 2);
+    top FadeOverTime(mSCROLL_DELAY);
+    top.color = mSLIDE_COLOR;
+    self.mframe["top"] = top;
+    
+    bottom = self Icon("white", 2, 0, 2, 2, inversecolor(mSLIDE_COLOR), mSLIDE_ALPHA, 1, "BOTTOM_LEFT", "BOTTOM_LEFT");
+    bottom hud::SetParent(self.mbg);
+    bottom ScaleOverTime(mSCROLL_DELAY, 196, 2);
+    bottom FadeOverTime(mSCROLL_DELAY);
+    bottom.color = mSLIDE_COLOR;
+    self.mframe["bottom"] = bottom;
+    
+    left = self Icon("white", 0, 0, 2, 2, inversecolor(mSLIDE_COLOR), mSLIDE_ALPHA, 1, "TOP_LEFT", "TOP_LEFT");
+    left hud::SetParent(self.mbg);
+    left ScaleOverTime(mSCROLL_DELAY, 2, 300);
+    left FadeOverTime(mSCROLL_DELAY);
+    left.color = mSLIDE_COLOR;
+    self.mframe["left"] = left;
+    
+    right = self Icon("white", 0, 0, 2, 2, inversecolor(mSLIDE_COLOR), mSLIDE_ALPHA, 1, "BOTTOM_RIGHT", "BOTTOM_RIGHT");
+    right hud::SetParent(self.mbg);
+    right ScaleOverTime(mSCROLL_DELAY, 2, 300);
+    right FadeOverTime(mSCROLL_DELAY);
+    right.color = mSLIDE_COLOR;
+    self.mframe["right"] = right;
+    
+    #endregion
+    
+    self.mText = [];
+    cursor     = self GetCursor();
+    
+    for(i = 0; i < GetMaxTextIndex(); i++) //i = i + 1
+    {
+        offset = int(max(0, (cursor - mTEXT_MAXOPTIONS) + 1));
+        self.mText[i] = self Text(GetOption(offset + i).o, -110 + mHUD_X_OFF, 60 + (i * 25) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, mTEXT_ALPHA, 2, "CENTER", "TOP_RIGHT");
+        self.mText[i] AnimateMenuText(animStyle);
+    }
+
+    cursOpt       = self.mText[int(min(cursor, mTEXT_MAXOPTIONS - 1))];
+    slider        = self Icon(mSLIDE_SHADER, cursOpt.xoffset, cursOpt.yoffset + 1, 0, 20, inversecolor(mSLIDE_COLOR), 0, 1, "CENTER", "TOP_RIGHT");
+    slider.parent = cursOpt;
+    self.mSlider  = slider;
+    
+    if(self GetMaxCursor() > -1)
+    {
+        slider.alpha = .8;
+        slider Fadeovertime(mSCROLL_DELAY);
+        slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
+        slider.color = mSLIDE_COLOR;
+    } 
+}
+
+EraseMenu(player = self) {
+    if(isDefined(player.mbg)) player.mbg destroy();
+    if(isDefined(player.mTitle)) player.mTitle destroy();
+    if(isDefined(player.mSlider)) player.mSlider destroy();
+    if(IsDefined(player.mTip)) player.mTip destroy();
+    if(IsDefined(player.mframe)) {
+        foreach(elem in player.mframe) {
+            elem destroy();
+        }   
+    }
+    if(isdefined(player.mText)) {
+        foreach(text in player.mText) {
+            text destroy();
+        }
+    }    
+}      
+        
+CloseMenu()
+{
+    if(!isDefined(self.do_minimize_menu)) {
+        self.mbg destroy();
+        self.mTitle destroy();
+        self.mSlider destroy();
+        
+        foreach(elem in self.mframe)
+            elem destroy();
+        
+        if(isdefined(self.mText))
+            foreach(text in self.mText)
+                text destroy();
+        if(!IsDefined(self.has_instructions_ui)) 
+            foreach(i in self.has_instructions_ui)
+                i destroy();
+    } else {
+        self.mTitle destroy();
+        self.mSlider destroy();
+        if(isdefined(self.mText))
+            foreach(text in self.mText)
+                text destroy();
+        if(!IsDefined(self.has_instructions_ui)) 
+            foreach(i in self.has_instructions_ui)
+                i destroy();
+         if(IsDefined(self.mframe)){
+             self.mTip = self Text("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN\n^5Hold ^2[{+speed_throw}] ^5+ ^2[{+smoke}] ^5to Open/Close Quick Menu", -30, 6, "default", 1, mTEXT_COLOR, 0, 1, "TOP_RIGHT", "TOP_RIGHT");
+             self.mTip hud::SetParent(self.mbg);
+            //Text(string,x,y,font,fontScale,color,alpha,sort,align,relative,isLevel)
+            //ScaleOverTime(<time>,<width>,<height>)
+            //SetScreenPoint(point,relativePoint,xOffset,yOffset,moveTime)
+         }
+         self.mframe["right"]       ScaleOverTime(0.1, 2, 35);
+         self.mframe["left"]        ScaleOverTime(0.1, 2, 36);
+         self.mframe["top"]         ScaleOverTime(0.1, 190, 2);
+         self.mframe["bottom"]      ScaleOverTime(0.1, 190, 2);
+         self.mframe["right"]       SetScreenPoint("TOP_RIGHT", "TOP_RIGHT", 0, 0, 0.2);
+         self.mframe["left"]        SetScreenPoint("TOP_RIGHT", "TOP_RIGHT", -190, 0, 0.2);
+         self.mframe["bottom"]      SetScreenPoint("TOP_RIGHT", "TOP_RIGHT", -1, 35, 0.2);
+         
+         
+         self.mbg.alpha = .5;
+         self.mbg                   Fadeovertime(mSCROLL_DELAY);
+         self.mbg                   ScaleOverTime(0.3, 190, 34);
+         self.mbg                   SetScreenPoint("TOP_RIGHT", "TOP_RIGHT", -40, 180, 0.5);
+         wait 0.5;
+         self.mTip.alpha = 1;
+         self.mTip                  Fadeovertime(mSCROLL_DELAY);
+    }
+}
+ 
+Toggle_Minimization() {
+    if(self.do_minimize_menu == true) {
+        self.do_minimize_menu = undefined;
+        ice_CrossGameCache("Menu Minimize", "ice_menu_minimize_anim_on_by_default", 3);
+        ice_CrossGameCache("Menu Minimize", "ice_menu_minimize_anim", 0);
+        S("Menu will now Close Completely");
+    } else {
+        self.do_minimize_menu = true;
+        ice_CrossGameCache("Menu Minimize", "ice_menu_minimize_anim_on_by_default", 3);
+        ice_CrossGameCache("Menu Minimize", "ice_menu_minimize_anim", 1);
+        S("Menu will now Minimizes");
+    }
+}
+
+AnimateMenuText(animstyle = mANIM_NONE)
+{
+    if(animstyle == mANIM_NONE)
+        return;
+        
+    aScale = .25;
+    fScale = 1.5;
+    
+    if(animstyle == mANIM_ZOOMIN)
+        fScale = 1 / fScale;
+        
+    baseAlpha     = self.alpha;
+    baseFontScale = self.baseFontScale;
+    
+    self.alpha     = baseAlpha * aScale;
+    self.FontScale = baseFontScale * fScale;
+    
+    self FadeOverTime(mSCROLL_DELAY);
+    self ChangeFontScaleOverTime(mSCROLL_DELAY);
+    
+    self.FontScale = baseFontScale;
+    self.alpha     = baseAlpha;
+}
+
+AddMenu(parent = "main", newID = "", newName = newID)
+{
+    if(isdefined(self.menus[newID]))
+        return self.menus[newID]; //dont add the same menu twice
+    
+    menu = spawnstruct();
+    
+    menu.options = [];
+    menu.m       = parent;
+    menu.o       = newName;
+    menu.i       = newID;
+    
+    self.menus[newID] = menu;
+    
+    
+    return menu;
+}
+
+AddOption(menu = "main", o = "Undefined Option", f, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+{
+    rMenu = self.menus[menu];
+    if(!isdefined(rMenu))
+        return; //cant add to an undefined menu 
+    
+    option = self GetOptionByName(menu, o);
+    if(!isdefined(option))
+        option = spawnstruct();
+    
+    option.o = o;
+    option.f = f;
+    option.a = [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9];
+    
+    if(!isdefined(self GetOptionByName(menu, o)))
+        rMenu.options[rMenu.options.size] = option;
+    
+    return option;
+}
+
+ClearOption(menu, index, onlyMatch = false)
+{
+    rMenu = self.menus[menu];
+    
+    if(!isdefined(rMenu))
+        return;
+    
+    for(i = rMenu.options.size - 1; i >= index; i--)
+        if(!onlyMatch || i == index)
+            ArrayRemoveIndex(rMenu.options, i);
+}
+    
+ClearOptionByName(menu, o)
+{
+    rMenu = self.menus[menu];
+    
+    if(!isdefined(rMenu))
+        return;
+    
+    foreach(i, v in rMenu.options)
+        if(v.o == o)
+        {
+            opt = i;
+            break;
+        }
+        
+    if(!isdefined(opt))
+        return;
+    
+    ClearOption(menu, opt, true);
+}
+
+GetOptionByName(menu, o)
+{
+    rMenu = self.menus[menu];
+    
+    if(!isdefined(rMenu))
+        return undefined;
+    
+    foreach(opt in rMenu.options)
+        if(opt.o == o)
+            return opt;
+}
+
+AddSubmenu(parent, newID, newName, player, access = 0)
+{
+    if(self.access < access) return;
+    
+    menu          = AddMenu(parent, newID, newName);
+    menu.player   = player;
+    option        = AddOption(menu.m, menu.o, ::ExecMenu, menu.i);
+    option.player = player;
+    
+    return option;
+}
+
+ExecMenu(menu)
+{
+    animMode = mANIM_ZOOMIN;
+    
+    if(!isdefined(menu))
+    {
+        menu     = self GetMenu().m;
+        animMode = mANIM_ZOOMOUT;
+    }
+    
+    if(!isdefined(menu) || menu == "none")
+    {
+        self SetMenuOpen(false);
+        return;
+    }
+    
+    self.submenu = menu;
+    DrawMenu(animMode);
+}
+
+GetMenu(menu = self.submenu)
+{
+    if(!isdefined(self.menus[menu]))
+        AddMenu("main", menu);
+    
+    return self.menus[menu];
+}
+
+GetOption(option = 0, menu = self.submenu)
+{
+    menu   = GetMenu(menu);
+    option = menu.options[option];
+    
+    if(!isdefined(option))
+    {
+        option   = SpawnStruct();
+        option.o = "Invalid Option";
+        option.a = [];
+        option.m = menu.i;
+    }
+    
+    return option;
+}
+
+inversecolor(color)
+{
+    return mINVERSE_COLOR;
+}

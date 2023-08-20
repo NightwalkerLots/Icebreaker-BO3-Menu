@@ -1,0 +1,44 @@
+ICE V4.0 ( RELEASED 8/19/23 )
+
+- Added Widows Wine Nades in weapon options
+- Added Sound Options in host menu
+- Added Zombie Chams
+- Added AI logic options to bots you spawn in
+- Added Gobble Gum Triggers in Misc Menu
+- Added New KillAura in Basic Mods
+- Added New Spawnable Beacons & Turrets in Misc Menu
+- Added New Damage Overide in Weapons Menu
+- Added New Quick Menu via keybind
+- Added More Zombie options
+- Added Vision options in Misc Menu
+- Added FX options in Misc Menu / Also shows in client options
+- Added Progress Bar to EE scripts and such
+- Added New EndGame Screen Overides
+- Added new options in client menu
+- Added Config Saving. Saved Menu settings now automatically load into the next game
+- Added More Mystery Box Options
+- Added Moon Map Options
+- Added Ascension Map Options
+- Added New Options in SOE Map
+- Added Dog Round Options via Map Menu
+- Added Player Info HUD in client options
+- Added more basic options for client options
+- Added New Access Permission of Host which gives client access to client options
+- Origin EE Steps can now be done individually
+- Bug Fixes to Giving Menu to client
+- Bug Fixes to Permenant Insta-Kill
+- Bug Fixes to Blackjack Minigame
+- Improvements on 'control zombie' script
+- Improvements on Modded Lobby Script
+- Improvements on SOE EE Script to work faster
+- Improvements to Unfair Aimbot
+- Enter BeastMode option on SOE now works
+- Map-Specific Options now only show when you're loaded on that map
+- Toggle Alerts now use cleaner LUI messages. But can be set back to the iprintlnbold style in menu options
+- Re-Organized Misc Menu
+- Re-Organized Map Menu
+- The quick mods UI now only shows what main mods are on. And auto-resizes based on how many options are enabled
+
+ICE V4.1  ( Current Dev Build )
+
+- Added option to remove all bots
