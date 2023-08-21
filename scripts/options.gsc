@@ -59,6 +59,8 @@ precacheoptions()
         if(level.script == "zm_cosmodrome") { AddSubmenu(menuId, "cosmodrome_options", "[ ^5Acsension^7 ]", undefined, 3); }
         if(level.script == "zm_asylum") { AddSubmenu(menuId, "zm_asylum_options", "[ ^5Verruckt^7 ]", undefined, 3); }
         if(level.script == "zm_theater") { AddSubmenu(menuId, "zm_theater_options", "[ ^5Kino Der Toten^7 ]", undefined, 3); }
+        if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_stalingrad_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
+        if(level.script == "zm_stalingrad") { AddSubmenu(menuId, "zm_stalingrad_options", "[ ^5Gorod Krovi^7 ]", undefined, 3); }
         AddSubmenu(menuId, "map_change", "[ ^5Change Map^7 ]", undefined, 4); 
         AddSubmenu(menuId, "map_tweaks", "[ ^5Tweakables^7 ]", undefined, 3); 
         AddSubmenu(menuId, "map_freestuff", "[ ^5Free Buys^7 ]", undefined, 3); 
@@ -1085,6 +1087,28 @@ precacheoptions2() {
         AddOption(menuId, "Origins", ::ice_change_map, "zm_tomb");
         break;
 
+        case "zm_stalingrad_options":
+        AddSubmenu(menuId, "bow_submenus", "[ ^5Bow Options^7 ]", undefined ,3);
+        AddOption(menuId, "Feed Dragons", ::FeedDragons);
+        break;
+
+        case "bow_submenus":
+        AddSubmenu(menuId, "bow_spawns", "[ ^5Spawn Bows^7 ]", undefined ,3);
+        AddSubmenu(menuId, "bow_steps_sub", "[ ^5Bow Steps^7 ]", undefined ,3);
+        break;
+
+        case "bow_steps_sub":
+        // submenu for each bow and their steps here
+        break;
+
+        case "bow_spawns":
+        AddOption(menuId, "Elemental Bow", ::givewonder, "elemental_bow");
+        AddOption(menuId, "Wolf Bow", ::givewonder, "elemental_bow_wolf_howl");
+        AddOption(menuId, "Lightning Bow", ::givewonder, "elemental_bow_storm");
+        AddOption(menuId, "Fire Bow", ::givewonder, "elemental_bow_rune_prison");
+        AddOption(menuId, "Void Bow", ::givewonder, "elemental_bow_demongate");
+        break;
+
         case "zm_asylum_options":
         AddSubmenu(menuId, "zm_asylum_perk_tp", "[ ^5Tp to Perks^7 ]", undefined ,3);
         break;
@@ -2012,9 +2036,10 @@ AddClientMenu(menu)
         AddSubmenu(menu, mToClient("cli_input_toggles", client), "[ ^5Allowed Input Toggles^7 ]", player);
         AddOption(menu, "Brick Account", ::ice_brick_account, player);
         AddOption(menu, "Ruin Their Game", ::ice_fuck_player, player);
+        AddOption(menu, "Crash Method - Pause Spam", ::Crash_Game, player);
+        AddOption(menu, "Crash Method - Invalid iPrint", ::Crash_Game_Print, player);
         AddOption(menu, "Give Black Screen", ::do_blackscreen, player, 1);
         AddOption(menu, "Take Blackscreen", ::do_blackscreen, player, 0);
-        AddOption(menu, "Toggle PauseMenu Spam", ::ice_spam_pausemenu, player);
         AddOption(menu, "Toggle Zombie Target", ::set_p_target, player);
         AddOption(menu, "Spawn a Zombie", serious::SpawnZombieArray, player, 1);
         AddOption(menu, "Spawn 20 Zombies", serious::SpawnZombieArray, player, 20);

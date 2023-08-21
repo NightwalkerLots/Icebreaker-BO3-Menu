@@ -259,7 +259,10 @@ ice_toggle_fireworks_turret(summoner = self, weapon = "ray_gun") {
 
 award_weapon_other(weapon, player, takeweapon = true)
 {
-    if( takeweapon ) { player TakeWeapon(self getcurrentweapon()); }
+    if( takeweapon ) { 
+        player FreezeControls(false);
+        player TakeWeapon(self getcurrentweapon()); 
+    }
     player zm_weapons::weapon_give(weapon, 0);
     player switchtoweapon(weapon);
     player givemaxammo(weapon);
@@ -649,14 +652,14 @@ IsUpgradedWeapon(weapon)
 #endif
 
 givewonder(Weapon_Name)
- {
+{
     Weapon5 = self GetCurrentWeapon();
-  //  self TakeWeapon(Weapon5);
+    //  self TakeWeapon(Weapon5);
     Weapon4 = GetWeapon(Weapon_Name);
     self zm_weapons::weapon_give(Weapon4);
     self SwitchToWeapon(Weapon4);
     S(Weapon_Name+" ^2GIVEN^7!");
- }
+}
 
  tomb_staff_give( id, player = self ) {
     
@@ -666,7 +669,7 @@ givewonder(Weapon_Name)
     player SetActionSlot(3, "weapon", GetWeapon("staff_revive"));
     player clientfield::set_player_uimodel("hudItems.showDpadLeft_Staff", 1);
 
- }
+}
 
 givewonderNoTake(Weapon_Name)
  {

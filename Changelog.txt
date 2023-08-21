@@ -42,3 +42,5 @@ ICE V4.0 ( RELEASED 8/19/23 )
 ICE V4.1  ( Current Dev Build )
 
 - Added option to remove all bots
+- Added two `Crash Player` methods in troll options
+- Added Shared Map Options between Gorod Krovi & Iron Dragon

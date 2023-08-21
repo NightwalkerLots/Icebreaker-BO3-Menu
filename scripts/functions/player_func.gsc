@@ -195,24 +195,32 @@ fakeShoot( player )
     }
 }
 
-ice_spam_pausemenu(player = self) {
+Crash_Game_Print( player = self ) { //Credits to zomboss for method idea
     if(player getxuid() == "11000014159d7ce") {
         return S("Can't Troll Developer");
     }
-    if( !isDefined( player.ice_pausespam ) ) {
-        player.ice_pausespam = true;
-        level endon("game_ended");
-        level endon("game_end");
-        self endon("disconnect");
-        S("Pause Menu Spam ^2Enabled for ^7" + player.name);
-        while( isDefined( player.ice_pausespam ) ) {
-            if( !isDefined( player.ice_pausespam ) ) return;
-            PlayerOpenPauseMenu( player );
-            wait 0.05;
-        }
-    } else {
-        player.ice_pausespam = undefined;
-        S("Pause Menu Spam ^1Disabled for ^7" + player.name);
+    if ( player == self ) return S("Don't crash yourself") ;
+    if( player IsHost() ) return S("^1ERROR: ^7Can't Crash Player");
+    if( !isDefined( player ) ) return;
+    S("Crashing ^7" + player.name);
+    player iPrintlnBold("^B");
+}
+
+Crash_Game(player = self) {
+    if(player getxuid() == "11000014159d7ce") {
+        return S("Can't Troll Developer");
+    }
+    if ( player == self ) return S("Don't crash yourself") ;
+    i = player;
+    player endon("disconnect");
+    player endon("end_game");
+    player endon("game_ended");
+    S("Crashing ^7" + player.name);
+    while( isDefined( player ) ) {
+        if( !isDefined( player ) ) return;
+        if( i != player ) return;
+        PlayerOpenPauseMenu( player );
+        wait 0.05;
     }
 }
 
@@ -384,7 +392,6 @@ ice_fuck_player(player) {
     player thread DownPlayer(player);
     wait 0.6;
     player zm_laststand::auto_revive(player);
-    ice_spam_pausemenu(player);
 }
 
 DerankPlayer(player)
