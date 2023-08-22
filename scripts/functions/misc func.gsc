@@ -404,6 +404,8 @@ EndTheGame()
 
 ice_change_map(string) {
     map_id = [];
+    //Chronicles 
+    if( string == "zm_zod" ) { map_id = "Shadows of Evil"; }
     if( string == "zm_prototype" ) { map_id = "Nacht der Untoten"; }
     if( string == "zm_asylum" ) { map_id = "Verruckt"; }
     if( string == "zm_sumpf" ) { map_id = "Shi no Numa"; }
@@ -412,6 +414,16 @@ ice_change_map(string) {
     if( string == "zm_cosmodrome" ) { map_id = "Ascension"; }
     if( string == "zm_moon" ) { map_id = "Moon"; }
     if( string == "zm_tomb" ) { map_id = "Origins"; }
+
+    //Others
+    if( string == "zm_factory" ) { map_id = "The Giant"; }
+    if( string == "zm_castle" ) { map_id = "Der Eisendrache"; }
+    if( string == "zm_island" ) { map_id = "Zetsubou No Shima"; }
+    if( string == "zm_stalingrad" ) { map_id = "Gorod Krovi"; }
+    if( string == "zm_genesis" ) { map_id = "Revelations"; }
+    
+
+    if( map_id.length < 1 ) { map_id = string;  }
     SR("Changing Map to " + map_id);
     wait 3;
     thread ice_pauseworld();

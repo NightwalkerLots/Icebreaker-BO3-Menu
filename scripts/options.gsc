@@ -59,8 +59,8 @@ precacheoptions()
         if(level.script == "zm_cosmodrome") { AddSubmenu(menuId, "cosmodrome_options", "[ ^5Acsension^7 ]", undefined, 3); }
         if(level.script == "zm_asylum") { AddSubmenu(menuId, "zm_asylum_options", "[ ^5Verruckt^7 ]", undefined, 3); }
         if(level.script == "zm_theater") { AddSubmenu(menuId, "zm_theater_options", "[ ^5Kino Der Toten^7 ]", undefined, 3); }
-        if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_stalingrad_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
-        if(level.script == "zm_stalingrad") { AddSubmenu(menuId, "zm_stalingrad_options", "[ ^5Gorod Krovi^7 ]", undefined, 3); }
+        if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
+        if(level.script == "zm_castle") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Der Eisendrache^7 ]", undefined, 3); }
         AddSubmenu(menuId, "map_change", "[ ^5Change Map^7 ]", undefined, 4); 
         AddSubmenu(menuId, "map_tweaks", "[ ^5Tweakables^7 ]", undefined, 3); 
         AddSubmenu(menuId, "map_freestuff", "[ ^5Free Buys^7 ]", undefined, 3); 
@@ -1077,6 +1077,7 @@ precacheoptions2() {
         break;
 
         case "map_change":
+        AddOption(menuId, "Shadows of Evil", ::ice_change_map, "zm_zod");
         AddOption(menuId, "Nacht der Untoten", ::ice_change_map, "zm_prototype");
         AddOption(menuId, "Verruckt", ::ice_change_map, "zm_asylum");
         AddOption(menuId, "Shi no Numa", ::ice_change_map, "zm_sumpf");
@@ -1085,11 +1086,17 @@ precacheoptions2() {
         AddOption(menuId, "Ascension", ::ice_change_map, "zm_cosmodrome");
         AddOption(menuId, "Moon", ::ice_change_map, "zm_moon");
         AddOption(menuId, "Origins", ::ice_change_map, "zm_tomb");
+        AddOption(menuId, "The Giant", ::ice_change_map, "zm_factory");
+        AddOption(menuId, "Der Eisendrache", ::ice_change_map, "zm_castle");
+        AddOption(menuId, "Zetsubou No Shima", ::ice_change_map, "zm_island");
+        AddOption(menuId, "Gorod Krovi", ::ice_change_map, "zm_stalingrad");
+        AddOption(menuId, "Revelations", ::ice_change_map, "zm_genesis");
         break;
 
-        case "zm_stalingrad_options":
+        case "zm_castle_options":
         AddSubmenu(menuId, "bow_submenus", "[ ^5Bow Options^7 ]", undefined ,3);
         AddOption(menuId, "Feed Dragons", ::FeedDragons);
+        AddOption(menuId, "Toggle Low Gravity", ::ice_castle_lowgrav);
         break;
 
         case "bow_submenus":
@@ -1098,7 +1105,15 @@ precacheoptions2() {
         break;
 
         case "bow_steps_sub":
-        // submenu for each bow and their steps here
+        AddSubmenu(menuId, "wolf_bow_steps", "[ ^5Wolf Bow^7 ]", undefined ,3);
+        break;
+
+        case "wolf_bow_steps":
+        AddOption(menuId, "All Wolf Paintings", ::ice_castle_painting_flags);
+        AddOption(menuId, "Shrine Flag Shot", ::Ice_WolfShootShrine);
+        AddOption(menuId, "Wolf Escort", ::Ice_WolfEscortWolf);
+        AddOption(menuId, "Forge Arrow", ::Ice_WolfForgeArrow);
+        AddOption(menuId, "Build Bow", ::Ice_WolfBuildBow);
         break;
 
         case "bow_spawns":
