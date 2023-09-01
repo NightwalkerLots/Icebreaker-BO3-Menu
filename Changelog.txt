@@ -45,3 +45,5 @@ ICE V4.1  ( Current Dev Build )
 - Added two `Crash Player` methods in troll options
 - Added Shared Map Options between Der Eisendrache & Iron Dragon(Custom Map)
 - Added all DLC maps to 'Change Map' Options
+- Added drivable lander to ascension
+- Changes to zombie super melee

@@ -17,6 +17,9 @@ CompleteDoorKnockingCombination() //made by Cf4
             return;
         }
         
+        level notify("hash_a5e68e5c");
+        level notify("hash_165b5152");
+        level notify("hash_b0b21488");
         level notify("zhd_knocker_success");
 
         wait 0.025;

@@ -174,6 +174,32 @@ ice_spectate_player(spectator = self, player) {
     }
 }
 
+all_SM_toggle() {
+    foreach( p in level.players ) {
+        SuperMelee( p );
+    }
+}
+
+SuperMelee( player = self ) { //suggested by flaky, ported from Project Icon for BO2
+    if( !isDefined( player.ice_super_melee ) ) {
+        player.ice_super_melee = true;
+        S("Super Melee ^2Enabled");
+        while( isDefined( player.ice_super_melee ) )
+        {
+            if( !isDefined(player.ice_super_melee) ) return;
+            player waittill( "damage", amount, attacker, dir, point, mod );
+            if( isDefined(attacker) && attacker.is_zombie )
+            {
+                player setorigin( player.origin );
+                player SetVelocity( ((AnglesToForward(VectorToAngles(player Getorigin() - attacker GetOrigin())) + (0,0,5)) * (1337,1337,350)) );
+            }
+        }
+    } else {
+        player.ice_super_melee = undefined;
+        S("Super Melee ^1Disabled");
+    }
+}
+
 fakeShoot( player ) 
 {
     name = player getCurrentWeapon();

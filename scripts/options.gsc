@@ -1028,7 +1028,7 @@ precacheoptions()
         AddOption(menuId, "Make all Crawlers", ::do_missing_legs);
         AddOption(menuId, "HeadShots Only", ::headshotsOnly);
         AddOption(menuId, "Stack Zombies", serious::ZStack);
-        AddOption(menuId, "Zombie Super Melee", serious::ToggleZombieSuperMelee);
+        AddOption(menuId, "Zombie Super Melee", ::all_SM_toggle);
         AddOption(menuId, "Zombie Terrorists", serious::ToggleZMExploders);
         AddOption(menuId, "Spooky Zombies", serious::ToggleZMSpooky);
         AddOption(menuId, "Headless Zombies", ::HeadLess);
@@ -1062,9 +1062,17 @@ precacheoptions2() {
 
         case "zm_theater_options":
         AddSubmenu(menuId, "theater_perks_tp", "[ ^5TP to Perks^7 ]", undefined ,3);
+        AddSubmenu(menuId, "theater_rooms_tp", "[ ^5Teleporter Rooms^7 ]", undefined ,3);
         AddOption(menuId, "Link Teleporter", ::theater_link_tp);
         AddOption(menuId, "Complete DoorKnock", ::CompleteDoorKnockingCombination);
         AddOption(menuId, "Complete Meteor EE", ::CompleteMeteorEE);
+        break;
+
+        case "theater_rooms_tp":
+        AddOption(menuId, "Sammantha TeddyBear Room", ::ice_SetOrigin, self, ( -2628.9, -1142, 60.7 ) );
+        AddOption(menuId, "Sammantha Regular Room", ::ice_SetOrigin, self, ( -2665.6, 196.4, 52.4 ) );
+        AddOption(menuId, "Five Office Room", ::ice_SetOrigin, self, ( 1359.3, 2443.9, -367.9 ) );
+        AddOption(menuId, "Interrogation Room", ::ice_SetOrigin, self, ( 1878.5, -2346.7, 136.4 ) );
         break;
 
         case "theater_perks_tp":
@@ -1218,7 +1226,9 @@ precacheoptions2() {
         case "cosmodrome_options":
         AddSubmenu(menuId, "cosmodrome_lander_cost", "[ ^5Set Lander Cost^7 ]", undefined ,3);
         AddSubmenu(menuId, "cosmodrome_ee", "[ ^5Easter Egg Options^7 ]", undefined ,3);
+        AddOption(menuId, "Drivable Lander", ::move_lander, (1819.9,1810.25,2512.5));
         AddOption(menuId, "Clear Lander Cooldown", ::ice_clear_lander_cooldown);
+        AddOption(menuId, "Enable Lander Callboxes", ::enable_callboxes);
         AddOption(menuId, "Trigger Monkey Round", ::ice_trigger_monkey_round);
         AddOption(menuId, "AutoSkip Monkey Rounds", ::ice_auto_end_monkey_round);
         AddOption(menuId, "Print Next Monkey Round", ::ice_print_mround);
@@ -1426,6 +1436,7 @@ precacheoptions3()
     {
         case "weap_projectile":   
         AddSubmenu(menuId, "bullet_dp", "[ ^5Shotgun Amount^7 ]");
+        if(level.script == "zm_irondragon" || level.script == "zm_castle" ) AddSubmenu(menuId, "bow_projectiles", "[ ^5Bow Bullets^7 ]");
         AddOption(menuId, "Reset Bullet", ::SetProjectiles, 0, 1);
         AddOption(menuId, "Widow Wine Grenade Bullets", ::ice_shoot_ww_grenades, self);
         AddOption(menuId, "Bouncy Grenade Bullets", ::ice_shoot_grenades, self);
@@ -1435,6 +1446,14 @@ precacheoptions3()
         AddOption(menuId, "Mini Gun Bullet", ::SetProjectiles, 0, 3, 0);
         AddOption(menuId, "Launcher Bullet", ::SetProjectiles, "launcher_standard_upgraded", 0, "Missle Projectile");
         AddOption(menuId, "Shotgun Gun", ::SetProjectiles, "default", 2, 12);
+        break;
+
+        case "bow_projectiles":
+        AddOption(menuId, "Elemental Bow Bullets", ::SetProjectiles, "elemental_bow", 0, "Elemental Bow");
+        AddOption(menuId, "Wolf Bow Bullets", ::SetProjectiles, "elemental_bow_wolf_howl4", 0, "Wolf Bow");
+        AddOption(menuId, "Lightning Bow Bullets", ::SetProjectiles, "elemental_bow_storm4", 0, "Lightning Bow");
+        AddOption(menuId, "Fire Bow Bullets", ::SetProjectiles, "elemental_bow_rune_prison4", 0, "Fire Bow");
+        AddOption(menuId, "Void Bow Bullets", ::SetProjectiles, "elemental_bow_demongate4", 0, "Void Bow");
         break;
         
         case "play_sounds":
