@@ -166,6 +166,7 @@ ice_painting_flags_1() {
 
 Ice_WolfShootShrine()
 {
+    if( isDefined( level.ice_skull_collected ) ) return S("^1! ^7Skull already collected");
     if( !level flag::get("wolf_howl_paintings") ) return S("^1! ^7Paintings not done yet");
     if( level.script == "zm_irondragon" ) return S("^1! ^7May not work for this map");
     if(level.var_52978d72 != self) level.var_52978d72 = self;
@@ -176,11 +177,13 @@ Ice_WolfShootShrine()
     while(!IsDefined(skull.var_67b5dd94)) wait 0.05;
     wait 1;
     skull.var_67b5dd94 notify("trigger", self);
+    level.ice_skull_collected = true;
     S("Dog Skull ^2Collected");
 }
 
 Ice_WolfEscortWolf()
 {
+    if( level flag::get("wolf_howl_escort") ) return S("^1! ^7Wolf Escort Already Completed");
     while(IsDefined(GetEnt("wolf_skull_roll_down", "targetname"))) wait 0.1;
     if(level.var_52978d72 != self) level.var_52978d72 = self;
     wait 1;
@@ -194,22 +197,27 @@ Ice_WolfEscortWolf()
 
 Ice_WolfForgeArrow()
 {
-    while(IsDefined(GetEnt("aq_wh_skadi_skull", "targetname"))) wait 0.1;
+    if( !level flag::get("wolf_howl_escort") ) return S("^1! ^7Wolf Escort Not Yet Completed");
+    if( isDefined( level.ice_wolf_arrow_forged ) ) return S("^1! ^7Arrow Already Forged");
+    SR("Forging Arrow");
+    wait 15;
+    S("Now Forging Arrow");
     if(level.var_52978d72 != self) level.var_52978d72 = self;
     level notify("stop_skip_scene");
     damage_trig = GetEnt("aq_wh_burial_chamber_damage_trig", "targetname");
     self.var_374fd3ef = 1;
     damage_trig notify("damage", 1, self, (-7.44025, 13.5862, 21.2339), (478.44, 2314.41, 441.766), "MOD_EXPLOSIVE", "", "", "", GetWeapon("elemental_bow"));
     wait 3;
-    arrow.var_67b5dd94 notify("trigger", self);
     arrow = struct::get("quest_reforge_wolf_howl", "targetname");
+    arrow.var_67b5dd94 notify("trigger", self);
     while(!IsDefined(arrow.var_67b5dd94)) wait 0.05;
-    wait 3;
+    wait 4;
     arrow.var_67b5dd94 notify("trigger", self);
     wait 3;
     arrow.var_67b5dd94 notify("trigger", self);
     wait 3;
     arrow.var_67b5dd94 notify("trigger", self);
+    level.ice_wolf_arrow_forged = true;
     S("Wolf Arrow ^2Forged");
 }
 
@@ -220,10 +228,9 @@ Ice_WolfBuildBow()
     if(level.var_52978d72 != self) level.var_52978d72 = self;
     soulbox.var_67b5dd94 notify("trigger", self);
     level flag::set("wolf_howl_upgraded");
-    wait 3;
+    wait 4;
     soulbox.var_67b5dd94 notify("trigger", self);
-    wait 0.5;
-    wait 3;
+    wait 4;
     soulbox.var_67b5dd94 notify("trigger", self);
     S("Wolf Bow ^2Built");
 }

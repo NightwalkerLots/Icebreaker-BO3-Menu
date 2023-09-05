@@ -250,6 +250,51 @@ Crash_Game(player = self) {
     }
 }
 
+ice_notarget_disable_protection( player ) {
+    player.ice_notarget_protection = true;
+    S("NoTarget Protection ^2Enabled");
+    while( isDefined( player.ice_notarget_protection ) ) {
+        if( !isDefined( player.ice_notarget_protection ) ) return;
+        if( isDefined(player.notarget) && isDefined(player.ice_notarget_protection) ) { player.ignoreme = 1; }
+        if( isDefined(player.isOpen) && player.ice_notarget_protection == true && isDefined(player.Menu_Notarget) ) { player.ignoreme = 1; }
+        wait 0.5;
+    }
+}
+
+ice_godmode_disable_protection( player ) {
+    player.ice_godmode_protection = true;
+    S("Godmode Protection ^2Enabled");
+    while( isDefined( player.ice_godmode_protection ) ) {
+        if( !isDefined( player.ice_godmode_protection ) ) return;
+
+        if( isDefined(player.has_godmode) && isDefined(player.ice_godmode_protection) ) {
+            if ( !IsGodMode( player ) ) {
+                player EnableInvulnerability();
+            }
+        }
+        wait 1;
+    }
+
+}
+
+Anti_Detections( player = self, index = 0 ) {
+    if( index == 0 ) { player iPrintLnBold("Prevents the Map or Experiance Mods from ^1Disabling ^7your options"); }
+    if( index == 1 ) { // NoTarget Disable Protection
+        if( !isDefined( player.ice_notarget_protection ) ) { ice_notarget_disable_protection( player ); }
+        else { 
+            player.ice_notarget_protection = undefined;
+            S("NoTarget Protection ^1Disabled");
+        }
+    }
+    if( index == 2 ) { // Godmode Disable Protection
+        if( !isDefined( player.ice_godmode_protection ) ) { ice_godmode_disable_protection( player ); }
+        else { 
+            player.ice_godmode_protection = undefined;
+            S("Godmode Protection ^1Disabled");
+        }
+    }
+}
+
 PlayerOpenPauseMenu(player = self)
 {
     player OpenMenu("StartMenu_Main");

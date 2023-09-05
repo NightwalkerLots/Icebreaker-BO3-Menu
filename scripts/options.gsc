@@ -26,6 +26,7 @@ precacheoptions()
         case "personal":
         AddSubmenu(menuId, "quickmods", "[ ^5Quick Mods^7 ]");
         AddSubmenu(menuId, "basicpersonal", "[ ^5Basic Options^7 ]");
+        AddSubmenu(menuId, "anti_detect_personal", "[ ^5Anti-Detections^7 ]");
         AddSubmenu(menuId, "set_health", "[ ^5Set Max Health^7 ]");
         AddSubmenu(menuId, "teleport", "[ ^5Teleport^7 ]", undefined, 2);
         AddSubmenu(menuId, "fovpersonal", "[ ^5FOV Options^7 ]", undefined, 4);
@@ -34,6 +35,12 @@ precacheoptions()
         #ifdef ZM AddSubmenu(menuId, "give_points", "[ ^5Score Options^7 ]"); #endif
         #ifdef ZM AddSubmenu(menuId, "perks", "[ ^5Perk Options^7 ]", undefined, 2); #endif
         #ifdef ZM AddSubmenu(menuId, "give_gums", "[ ^5Give Gobblegum^7 ]"); #endif
+        AddSubmenu(menuId, "dev_startups", "[ ^5Dev Starter Packs^7 ]");
+        break;
+
+        case "dev_startups":
+        AddOption(menuId, "Pub Startup", ::do_starter_pack);
+        AddOption(menuId, "UEM Startup", ::do_uem_starter_pack);
         break;
 
         case "set_points_mult":
@@ -269,7 +276,6 @@ precacheoptions()
         break;
         
         case "basicpersonal":
-        AddOption(menuId, "Start UP", ::do_starter_pack);
         AddOption(menuId, "Toggle Tombstone", ::toggle_tombstone);
         AddOption(menuId, "Godmode", ::godmode_toggle);
         AddOption(menuId, "Demi God", ::toggle_demi);
@@ -443,10 +449,11 @@ precacheoptions()
         AddSubmenu(menuId, "cg_thirdPersonRange", "[ ^5cg_thirdPersonRange^7 ]");
         break;
         
-        case "power_ups_personal":
+        case "power_ups_personal": 
         AddSubmenu(menuId, "powerup_chance", "[ ^5Set Drop Chance^7 ]");
         AddSubmenu(menuId, "give_power_up", "[ ^5Drop PowerUp^7 ]");
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
+        AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
         AddOption(menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption(menuId, "Shoot Powerups", serious::SimpleToggle, "Shoot Powerups", serious::PowerupBullets);
         AddOption(menuId, "Rain Powerups", serious::SimpleToggle, "Rain Powerups", serious::RainPowerups);
@@ -476,6 +483,14 @@ precacheoptions()
         for(i = 0; i < a_keys.size; i++)
         {
             AddOption(menuID, "Give "+level.zombie_powerup_array[i], ::SummonPowerUp, level.zombie_powerup_array[i]);
+        }
+        break;
+
+        case "powerup_filter_options":
+        a_keys = GetArrayKeys(level.zombie_powerup_array);
+        for(i = 0; i < a_keys.size; i++)
+        {
+            AddOption(menuID, "Filter "+level.zombie_powerup_array[i], ::powerup_filter, level.zombie_powerup_array[i]);
         }
         break;
         
@@ -879,6 +894,8 @@ precacheoptions()
             AddOption(menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
             AddOption(menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif
+            AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
+            AddOption(menuId, "Toggle UEM XP Mode", ::UEM_XPmode_Toggle);
         break;
         
         case "server_options":
@@ -1434,6 +1451,13 @@ precacheoptions3()
     menuId = self GetMenu().i;
     switch(menuId)
     {
+
+        case "anti_detect_personal":
+        AddOption(menuId, "?? What is this ??", ::Anti_Detections, self);
+        AddOption(menuId, "NoTarget Protection", ::Anti_Detections, self, 1);
+        AddOption(menuId, "Godmode Protection", ::Anti_Detections, self, 2);
+        break;
+
         case "weap_projectile":   
         AddSubmenu(menuId, "bullet_dp", "[ ^5Shotgun Amount^7 ]");
         if(level.script == "zm_irondragon" || level.script == "zm_castle" ) AddSubmenu(menuId, "bow_projectiles", "[ ^5Bow Bullets^7 ]");
@@ -1999,6 +2023,7 @@ AddClientMenu(menu)
         AddOption(menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
         AddOption(menu, "Demigod", ::player_demigod, player, 0);
         AddOption(menu, "Give Ammo", ::RefilAmmo, player);
+        AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
         AddOption(menu, "Toggle Ammo Loop", ::RefilAmmoToggle, player);
         AddOption(menu, "Toggle Invisible", ::toggle_invis, player);
         AddOption(menu, "Toggle Reload Protection", ::ice_reload_protection, player);

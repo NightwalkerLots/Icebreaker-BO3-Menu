@@ -103,6 +103,48 @@ EnableStats()
     getplayers();
 }
 
+UEM_xp_chance_toggle() {
+    if( !isDefined( level.ice_uem_morexp ) ) {
+        level.ice_uem_morexp = true;
+        S("More XP ^2Enabled");
+    } else {
+        level.ice_uem_morexp = undefined;
+        S("More XP ^1Disabled");
+    }
+}
+
+UEM_XPmode_Toggle() {
+    if( !isDefined(level.ice_uem_xpmode) ) {
+        level.ice_uem_xpmode = true;
+        S("XP Lobby ^2Enabled");
+        while( isDefined( level.ice_uem_xpmode ) ) {
+            if( !isDefined( level.ice_uem_xpmode ) ) return;
+            foreach( player in level.players ) {
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                wait 0.05;
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                wait 0.05;
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+            }
+            foreach( z in GetAITeamArray(level.zombie_team) ) {
+                if( isDefined(z) ) {
+                    z DoDamage(int(z.maxhealth + 1), z GetEye(), self, undefined, "none", "MOD_HEAD_SHOT", 0);
+                }
+            }
+            wait 1.5;
+        }
+    } else {
+        level.ice_uem_xpmode = undefined;
+        S("XP Lobby ^1Disabled");
+    }
+}
+
 UnlockAll(player)
 {
     self notify("UnlockAll");

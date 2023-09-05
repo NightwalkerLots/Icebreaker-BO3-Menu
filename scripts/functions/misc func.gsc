@@ -1588,6 +1588,8 @@ CatalystAntiDown()
                 continue;
             #ifdef ZM
                 self zm_laststand::auto_revive( self );
+                wait 3;
+                self zm_laststand::auto_revive( self );
             #endif
             break;
         }

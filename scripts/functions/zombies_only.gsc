@@ -732,6 +732,19 @@ AwardAAT(aat)
     S("AAT ^2" + aat + "^7 awarded!");
 }
 
+do_uem_starter_pack() {
+    self thread LoseNoGums();
+    self thread powerup_magnet();
+    self thread toggle_demi();
+    wait 0.25;
+    ice_super_melee();
+    self thread UnlimitedSprint();
+    self thread AdjustPoints(1500);
+    self FreezeControls(false);
+    do_starter_irony();
+    //self thread award_bgb("zm_bgb_self_medication");
+}
+
 do_starter_pack()
 {
     //lf SimpleToggle("Currency Loop", serious::CurrencyLoop, undefined, self);
@@ -1481,6 +1494,12 @@ DoRandom_PowerupDrop()
 			break;
 		}
 	}
+    if( isDefined( level.ice_uem_morexp ) ) {
+        chance = RandomInt(14);
+        if( chance == 1 && valid_drop == 1 ) {
+            self zm_powerups::specific_powerup_drop("xp_drop", self.origin);
+        }
+    }
     if( chance == 0 && valid_drop == 1 )
     { 
         self zm_powerups::specific_powerup_drop(drop, self.origin);
@@ -1593,43 +1612,65 @@ cli_AdjustPoints(player, points)
     }
 }
 
-powerup_magnet()
+powerup_magnet( player = self )
 {
-    if(!isDefined( self.powerup_magnet ))
+    if(!isDefined( player.powerup_magnet ))
     {
-        self.powerup_magnet = true;
-        self thread do_powerup_magnet();
+        player.powerup_magnet = true;
+        player thread do_powerup_magnet();
         S("Powerup Magnet ^2Enabled");
     }
     else 
     {
-        self.powerup_magnet = undefined;
-        self notify("powerup_magnet");
+        player.powerup_magnet = undefined;
+        player notify("powerup_magnet");
         S("Powerup Magnet ^1Disabled");
     }
 }
 
-do_powerup_magnet()
+do_powerup_magnet( player = self )
 {
     self endon("death");
     self endon("disconnect");
     self endon("powerup_magnet");
 
-    while(isdefined( self.powerup_magnet ))
+    while(isdefined( player.powerup_magnet ))
     {
-        a_powerups = util::get_array_of_closest( self.origin, level.active_powerups, undefined, undefined, 800 );
+        a_powerups = util::get_array_of_closest( player.origin, level.active_powerups, undefined, undefined, 800 );
         if( isDefined( a_powerups ) && a_powerups.size > 0 )
         {
-            foreach( powerup in a_powerups )
+            
+            foreach( index, powerup in a_powerups )
             {
-                if(isDefined( powerup.a_is_picked_up ))
-                    continue;
+                //self iPrintLnBold(powerup.powerup_name);
+                if( isDefined( level.ice_powerup_filter[powerup.powerup_name] ) ) continue;
 
-                powerup thread moveToOriginOverTime( self.origin + (0,0,33), .6, self, (0,0,33) );
-                powerup.a_is_picked_up = true;
+                if( powerup.powerup_name == "weapon" ) {
+                    powerup notify("powerup_timedout");
+                    //powerup zm_powerups::powerup_delete();
+                    powerup thread moveToOriginOverTime( powerup.origin + (0,0,3000), 2, powerup, (0,0,33) );
+                    S("^1Debug ^7Powerup Skipped");
+                } 
+                else {
+                    if(isDefined( powerup.a_is_picked_up ))
+                        continue;
+
+                    powerup thread moveToOriginOverTime( player.origin + (0,0,33), .6, player, (0,0,33) );
+                    powerup.a_is_picked_up = true;
+                }
             }
         }
         wait .2;
+    }
+}
+
+powerup_filter( type ) {
+    if( !isDefined( level.ice_powerup_filter[type] ) ) {
+        level.ice_powerup_filter[type] = true;
+        S("Now Filtering ^2" + type + " ^7Powerup");
+    } else {
+        level.ice_powerup_filter[type] = undefined;
+        S("Not Longer Filtering ^2" + type + " ^7Powerup");
     }
 }
 
