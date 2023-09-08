@@ -1626,6 +1626,26 @@ powerup_magnet( player = self )
     }
 }
 
+uem_ammo_yeet( player = self ) {
+    player iPrintLnBold("ammo magnet on");
+    while( true ) {
+        scriptmodels = getentarray("script_model", "classname");
+        foreach( drop in scriptmodels ) {
+            if(drop.model === "p7_pouch_ammo_04") {
+                drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                if( drop isTouching( player ) ) {
+                    drop.trigger_use setHintString("");
+                    drop.trigger_touch setHintString(""); //gets picked up faster than hint-text can be cleared
+                    drop delete();
+                }
+            }
+        }
+        wait 0.5;
+    }
+}
+
 do_powerup_magnet( player = self )
 {
     self endon("death");
@@ -2340,12 +2360,12 @@ toggle_unlimited_ammo()
 toggle_demi()
 {
     if(!isdefined(self.demigodd))
-    {   PERK_JUGGERNOG = 500;
+    {   PERK_JUGGERNOG = 320;
         self.demigod = true;
         self.demigodd = true;
-        self.health = 500;
-        self.maxhealth = 500;
-        self.n_player_health_boost = 500;
+        self.health = 320;
+        self.maxhealth = 320;
+        self.n_player_health_boost = 320;
         self notify("update_quickUI");
         S("DemiGod ^2ON");
     }

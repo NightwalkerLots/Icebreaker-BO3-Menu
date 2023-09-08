@@ -122,6 +122,7 @@ uem_godmode( player = self ) {
         player.max_health = 200;
         player.health = 200;
         S(player.name + " Spoof Godmode ^2Enabled");
+        SetDvar("sv_cheats", 1);
         while( isDefined( player.ice_uem_godmode ) ) {
             if( !isDefined( player.ice_uem_godmode ) ) return;
             player.max_health = 200;
@@ -246,6 +247,7 @@ ice_protection_toggles( player = self, type, method ) {
 dmg_cancel_godmode( player = self ) {
     if( !isDefined( player.ice_dmg_cancel_godmode ) ) {
         player.ice_dmg_cancel_godmode = true;
+        SetDvar("sv_cheats", 1);
         S(player.name + " DMG Cancel Godmode ^2Enabled");
     } else {
         player.ice_dmg_cancel_godmode = undefined;

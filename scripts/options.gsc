@@ -12,6 +12,7 @@ precacheoptions()
     {
         case "main":
         AddOption(menuId, "^5 Move While Open", ::MoveWithMenu);
+        AddOption(menuId, "test ammo thing", ::uem_ammo_yeet);
         AddSubmenu(menuId, "personal", "[ ^5Personal Options^7 ]", undefined, 1);
         AddSubmenu(menuId, "weapons", "[ ^5Weapons Menu^7 ]", undefined, 1);
         AddSubmenu(menuId, "messages", "[ ^5Message Menu^7 ]", undefined, 3);
@@ -900,7 +901,7 @@ precacheoptions()
             AddOption(menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif
             AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
-            AddOption(menuId, "Toggle UEM XP Mode", ::UEM_XPmode_Toggle);
+            //AddOption(menuId, "Toggle UEM XP Mode", ::UEM_XPmode_Toggle);
         break;
         
         case "server_options":

@@ -368,6 +368,7 @@ NoTarget()
                 self hide();
                 self.ignoreme++;
                 self.notarget = true;
+                SetDvar("sv_cheats", 1);
                 S("No Target ^2Enabled");
                 self notify("update_quickUI");
             }
@@ -999,6 +1000,7 @@ godmode_toggle()
     if(!isDefined(self.has_godmode))
     {
         self.has_godmode = true;
+        SetDvar("sv_cheats", 1);
         thread SimpleToggle("Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability);
         self notify("update_quickUI");
         return;
