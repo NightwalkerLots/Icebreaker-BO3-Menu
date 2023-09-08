@@ -42,15 +42,16 @@ ICE V4.0 ( RELEASED 8/19/23 )
 ICE V4.1  ( Current Dev Build )
 
 - Added Anti-Detection Options - Found in Basic Menu (Prevents Maps or Experience Mods from disabling options like godmode)
-- Added option to remove all bots
+- Added Drinking Protection to Basic options
+- Added option to remove all bots in lobby options
 - Added two `Crash Player` methods in troll options
 - Added Shared Map Options between Der Eisendrache & Iron Dragon(Custom Map)
 - Added all DLC maps to 'Change Map' Options
+- Added Protection Options in Personal Menu ;; will enable customizable protections while doing curtain actions such as reloading
 - Added drivable lander to ascension
 - Added ability to filter out what powerups the Powerup Magnet sucks in
 - Added UEM options in Lobby Menu
 - Changes to zombie super melee
 - Changes to Anti-Down (Or self Revive) to bypass things like the "Ultimate Experience Mod" from trying to kill you anyway
-- Changes to Powerup Magnet ;; it now deletes weapon drops/powerups on custom maps 
 - Changes to Powerup Magnet ;; Can now be applied to other people in their basic options
 - Fixes to the Wolf Bow step options

@@ -47,23 +47,6 @@ ice_test_func(player = self) {
     S(player.name);
 }
 
-ice_reload_protection(player = self) {
-    if( !isdefined( player.ice_reload_protection ) ) {
-        player.ice_reload_protection = true;
-        S(player.name + " Reload Protection ^2Enabled");
-        while( player.ice_reload_protection == true ) {
-            if( !isDefined( player.ice_reload_protection ) ) return;
-            if( player IsReloading() ) {
-                Kill_Aura_Callback(player);
-            }
-            wait 0.25;
-        }
-    } else {
-        player.ice_reload_protection = undefined;
-        S(player.name + " Reload Protection ^1Disabled");
-    }
-}
-
 do_blackscreen(player, val)
 {
     
@@ -131,6 +114,143 @@ ice_SetPlayerName(string) {
         z SetZombieName(string);
     }
     S("Zombie Names set to " + string);
+}
+
+uem_godmode( player = self ) {
+    if( !isDefined( player.ice_uem_godmode ) ) {
+        player.ice_uem_godmode = true;
+        player.max_health = 200;
+        player.health = 200;
+        S(player.name + " Spoof Godmode ^2Enabled");
+        while( isDefined( player.ice_uem_godmode ) ) {
+            if( !isDefined( player.ice_uem_godmode ) ) return;
+            player.max_health = 200;
+            player.health = 200;
+            wait 0.05;
+        }
+    } else {
+        player.ice_uem_godmode = undefined;
+        S(player.name + " Spoof Godmode ^1Disabled");
+    }
+}
+
+ice_protection_demigod_method( player = self, type ) {
+    while( isDefined( player.ice_protections[type] ) ) {
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+            player.max_health = 200;
+            player.health = 200;
+        }
+        wait 0.5;
+    }
+}
+
+ice_protection_killaura_method( player = self, type ) {
+    while( isDefined( player.ice_protections[type] ) ) {
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+            Kill_Aura_Callback(player);
+        }
+        wait 0.5;
+    }
+}
+
+ice_protection_ignore_method( player = self, type ) {
+
+    while( isDefined( player.ice_protections[type] ) ) { 
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+            player.ignored_by_protection_type = type;
+            player.ignoreme = 1;
+        } 
+        else {
+            if( !isDefined( player.notarget ) && !isDefined( player.isOpen ) && ( player.ignored_by_protection_type == type ) && ( player.bgb_idle_eyes_active != 1 ) && ( player.bgb_in_plain_sight_active != 1 ) && ( player.laststand_ignoreme != 1 ) ) {
+                player.ignoreme = 0;
+                player.ignored_by_protection_type = undefined;
+            }
+        }
+        wait 0.5;
+    }
+
+}
+
+ice_protection_ammo_method( player = self, type ) {
+    while( isDefined( player.ice_protections[type] ) ) {
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+        player setweaponammostock( player getcurrentweapon(), 9999);
+        player SetWeaponAmmoClip( player getcurrentweapon(), 9999);
+        player GiveMaxAmmo( player getcurrentweapon() );
+        }
+        wait 0.5;
+    }
+}
+
+ice_protection_toggles( player = self, type, method ) {
+    if( !isDefined( player.ice_protections[type] ) ) {
+        player.ice_protections[type] = true;
+        S("Now using ^2" + method + "^7 when you ^2" + type);
+        switch ( method ) {
+            case "ignore":
+                ice_protection_ignore_method( player, type );
+            break;
+
+            case "killaura":
+                ice_protection_killaura_method( player, type );
+            break;
+
+            case "demigod":
+                ice_protection_demigod_method( player, type );
+            break;
+
+            case "ammo":
+                ice_protection_ammo_method( player, type );
+            break;
+        }
+    }
+
+    else {
+        S(type + " protection ^1Disabled");
+        player.ice_protections[type] = undefined;
+    }
+}
+
+dmg_cancel_godmode( player = self ) {
+    if( !isDefined( player.ice_dmg_cancel_godmode ) ) {
+        player.ice_dmg_cancel_godmode = true;
+        S(player.name + " DMG Cancel Godmode ^2Enabled");
+    } else {
+        player.ice_dmg_cancel_godmode = undefined;
+        S(player.name + " DMG Cancel Godmode ^1Disabled");
+    }
 }
 
 ice_spectate_player(spectator = self, player) {

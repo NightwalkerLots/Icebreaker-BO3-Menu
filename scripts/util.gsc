@@ -486,6 +486,16 @@ moveToOriginOverTime(origin, time, who, vec = (0,0,0), tag)
 	}
 }
 
+ice_powerup_delete( i ) 
+{
+	arrayremovevalue(level.active_powerups, i, 0);
+	if(isdefined(i.worldgundw))
+	{
+		i.worldgundw delete();
+	}
+	i delete();
+}
+
 remove() {
     if (isDefined(self)) {
         self delete();

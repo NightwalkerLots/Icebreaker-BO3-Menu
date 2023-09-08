@@ -740,7 +740,6 @@ do_uem_starter_pack() {
     ice_super_melee();
     self thread UnlimitedSprint();
     self thread AdjustPoints(1500);
-    self FreezeControls(false);
     do_starter_irony();
     //self thread award_bgb("zm_bgb_self_medication");
 }
@@ -765,7 +764,6 @@ do_starter_pack()
     do_starter_irony();
     wait 2;
     self thread award_bgb("zm_bgb_self_medication");
-    ice_reload_protection();
 }
 
 do_starter_irony() {
@@ -1643,14 +1641,11 @@ do_powerup_magnet( player = self )
             foreach( index, powerup in a_powerups )
             {
                 //self iPrintLnBold(powerup.powerup_name);
-                if( isDefined( level.ice_powerup_filter[powerup.powerup_name] ) ) continue;
-
-                if( powerup.powerup_name == "weapon" ) {
-                    powerup notify("powerup_timedout");
-                    //powerup zm_powerups::powerup_delete();
-                    powerup thread moveToOriginOverTime( powerup.origin + (0,0,3000), 2, powerup, (0,0,33) );
-                    S("^1Debug ^7Powerup Skipped");
-                } 
+                if( isDefined( level.ice_powerup_filter[powerup.powerup_name] ) ) {
+                    ice_powerup_delete( powerup );
+                    //powerup thread moveToOriginOverTime( powerup.origin + (0,0,3000), 2, powerup, (0,0,33) );
+                    continue;
+                }
                 else {
                     if(isDefined( powerup.a_is_picked_up ))
                         continue;

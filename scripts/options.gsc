@@ -26,6 +26,7 @@ precacheoptions()
         case "personal":
         AddSubmenu(menuId, "quickmods", "[ ^5Quick Mods^7 ]");
         AddSubmenu(menuId, "basicpersonal", "[ ^5Basic Options^7 ]");
+        AddSubmenu(menuId, "action_protections", "[ ^5Protections^7 ]");
         AddSubmenu(menuId, "anti_detect_personal", "[ ^5Anti-Detections^7 ]");
         AddSubmenu(menuId, "set_health", "[ ^5Set Max Health^7 ]");
         AddSubmenu(menuId, "teleport", "[ ^5Teleport^7 ]", undefined, 2);
@@ -276,15 +277,13 @@ precacheoptions()
         break;
         
         case "basicpersonal":
+        AddSubmenu(menuId, "godmode_methods", "[ ^5Godmode Methods^7 ]");
         AddOption(menuId, "Toggle Tombstone", ::toggle_tombstone);
-        AddOption(menuId, "Godmode", ::godmode_toggle);
-        AddOption(menuId, "Demi God", ::toggle_demi);
         AddOption(menuId, "Lose No GobbleGums", ::LoseNoGums);
         AddOption(menuId, "Toggle Invisible", ::toggle_invis, self);
         AddOption(menuId, "Toggle Kill Aura", ::zmb_killaura, self);
         AddOption(menuId, "Toggle Snail Aura", ::ice_snail_zombies, self);
         AddOption(menuId, "Toggle Untouchable", ::Do_ZombYeet, self);
-        AddOption(menuId, "Toggle Reload Protection", ::ice_reload_protection, self);
         AddOption(menuId, "Infinite Ammo", ::toggle_unlimited_ammo);
         AddOption(menuId, "Refil Ammo", ::RefilAmmo, self);
         AddOption(menuId, "Refil Ammo Toggle", ::RefilAmmoToggle, self);
@@ -297,6 +296,13 @@ precacheoptions()
         AddOption(menuId, "Super Speed", ::toggle_superspeed);
         AddOption(menuId, "Third Person", ::toggle_thirdperson);
         #ifdef ZM AddOption(menuId, "No Target", ::NoTarget); #endif
+        break;
+
+        case "godmode_methods":
+        AddOption(menuId, "Godmode Invulnerable", ::godmode_toggle);
+        AddOption(menuId, "Godmode Health Spoof", ::uem_godmode);
+        AddOption(menuId, "Godmode DMG Cancel", ::dmg_cancel_godmode);
+        AddOption(menuId, "Demi God", ::toggle_demi);
         break;
         
         case "fovpersonal":
@@ -442,7 +448,6 @@ precacheoptions()
         AddSubmenu(menuId, "dvar_bg_gravity", "[ ^5bg_gravity^7 ]");
         AddSubmenu(menuId, "dvar_speed", "[ ^5SetMoveSpeedScale^7 ]");
         AddSubmenu(menuId, "dvar_perk_weapRateMultiplier", "[ ^5perk_weapRateMultiplier^7 ]");
-        AddSubmenu(menuId, "dvar_purchase_perks", "[ ^5purchase_perks^7 ]");
         AddSubmenu(menuId, "dvar_perk_weapReloadMultiplier", "[ ^5perk_weapReloadMultiplier^7 ]");
         AddSubmenu(menuId, "dvar_perk_bulletDamageSlide", "[ ^5perk_bulletDamageSlide^7 ]");
         AddSubmenu(menuId, "cg_fov_default_thirdperson", "[ ^5cg_fov_default_thirdperson^7 ]");
@@ -1458,6 +1463,49 @@ precacheoptions3()
         AddOption(menuId, "Godmode Protection", ::Anti_Detections, self, 2);
         break;
 
+        case "action_protections":
+        AddSubmenu(menuId, "reload_protections", "[ ^5Reloading^7 ]");
+        AddSubmenu(menuId, "drinking_protections", "[ ^5Drinking Perk^7 ]");
+        AddSubmenu(menuId, "crouch_protections", "[ ^5Crouching^7 ]");
+        AddSubmenu(menuId, "melee_protections", "[ ^5Meleeing^7 ]");
+        AddSubmenu(menuId, "slide_protections", "[ ^5Sliding^7 ]");
+        break;
+
+        case "slide_protections":
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "slide", "demigod");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "slide", "ignore");
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "slide", "killaura");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "slide", "ammo");
+        break;
+
+        case "melee_protections":
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "melee", "demigod");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "melee", "ignore");
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "melee", "killaura");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "melee", "ammo");
+        break;
+
+        case "crouch_protections":
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "crouch", "demigod");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "crouch", "ignore");
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "crouch", "killaura");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "crouch", "ammo");
+        break;
+
+        case "drinking_protections":
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "drink", "demigod");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "drink", "ignore");
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "drink", "killaura");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "drink", "ammo");
+        break;
+
+        case "reload_protections":
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "reload", "demigod");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "reload", "ignore");
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "reload", "killaura");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "reload", "ammo");
+        break;
+
         case "weap_projectile":   
         AddSubmenu(menuId, "bullet_dp", "[ ^5Shotgun Amount^7 ]");
         if(level.script == "zm_irondragon" || level.script == "zm_castle" ) AddSubmenu(menuId, "bow_projectiles", "[ ^5Bow Bullets^7 ]");
@@ -2021,12 +2069,12 @@ AddClientMenu(menu)
         case "basic":
         AddOption(menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
         AddOption(menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
+        AddOption(menu, "UEM Godmode", ::uem_godmode, player);
         AddOption(menu, "Demigod", ::player_demigod, player, 0);
         AddOption(menu, "Give Ammo", ::RefilAmmo, player);
         AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
         AddOption(menu, "Toggle Ammo Loop", ::RefilAmmoToggle, player);
         AddOption(menu, "Toggle Invisible", ::toggle_invis, player);
-        AddOption(menu, "Toggle Reload Protection", ::ice_reload_protection, player);
         AddOption(menu, "Toggle No Target", ::ice_player_ignore, player);
         AddOption(menu, "Toggle Kill Aura", ::zmb_killaura, player);
         AddOption(menu, "Toggle Snail Aura", ::ice_snail_zombies, player);

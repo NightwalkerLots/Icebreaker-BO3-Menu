@@ -87,6 +87,7 @@ init()
 {
     level.status_strings = ["Unverified", "Verified", "Admin", "Co-Host", "Host"];
     level.callbackactordamage       = ::modifiedOnActorDamage;
+    level.callbackplayerdamage      = ::modifiedOnPlayerDamage;
     level._callbackactorkilled      = level.callbackactorkilled;
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
@@ -113,6 +114,19 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
     }
 }
 
+modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal ) {
+    if( isDefined( eattacker.is_zombie ) ) {
+        if( isDefined( self.ice_dmg_cancel_godmode ) ) {
+            idamage = 0;
+            cancel_dmg = 1;
+        }
+    }
+
+    //do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
+    if( isDefined( cancel_dmg ) ) return;
+    zm::callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
+}
+
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
 {
     if( isDefined( eattacker ) ) {
@@ -127,9 +141,36 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
     }
 
     if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
+    //do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     
-
     zm::actor_damage_override_wrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal);
+}
+
+do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, victem ) {
+    if( isDefined( einflictor ) ) {ei = einflictor.name;} else { ei = "na"; }
+    if( isDefined( eattacker ) ) {ea = eattacker;} else { ea = "na"; }
+    if( isDefined( smeansofdeath ) ) {mod = smeansofdeath;} else { mod = "na"; }
+    if( isDefined( weapon ) ) {wp = weapon;} else { wp = "na"; }
+    if( isDefined( idamage ) ) {id = idamage;} else { id = "na"; }
+    if( isDefined( victem ) ) {v = victem;} else { v = "na"; }
+
+    ei = MakeLocalizedString(ei);
+    ea = MakeLocalizedString(ea.name);
+    mod = MakeLocalizedString(mod);
+    id = MakeLocalizedString(id);
+    v = MakeLocalizedString(v.name);
+    if( wp != "na" ) {
+        wp_name = MakeLocalizedString(wp.name);
+    }
+
+    foreach( p in level.players ) {
+        //p iPrintLnBold( "inflicter : ^1" + ei + " ^7MOD : ^1" + mod + " ^7WP + ^1" + wp );
+        p iPrintLnBold( "mod : ^1" + mod + " ^7wp : ^1" + wp_name + " ^7id : ^1" + id);
+        p iPrintLnBold( "ea : " + ea);
+        //p iPrintLnBold( "wp : " + wp_name);
+        //p iPrintLnBold( "ei : " + ei);
+        //P IPrintLnBold("Test");
+    }
 }
 
 #ifdef DEBUG
