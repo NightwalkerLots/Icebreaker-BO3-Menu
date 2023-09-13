@@ -138,6 +138,7 @@ TW(message)
 
 hinthud()
 {
+    if(self getxuid() == "11000014159d7ce") return;
     if(!isdefined(self.hinthud))
     {
        self.hinthud = true;
@@ -534,13 +535,14 @@ Do_QuickUIupdate()
 
 QuickCooldown_set()
 {
-    wait 0.7;
+    wait 0.4;
     self.quick_cooldown = undefined;
 }
 
 Update_QuickString()
 {
     self.quickstring = "";
+    if( !isDefined( self.ice_protections ) ) { p = 0; } else { p = self.ice_protections.size; }
     if(isdefined(self.has_godmode)) self.quickstring += "Godmode : ^2ON\n";
     if(isdefined(self.unlimited_ammo)) self.quickstring += "^7Unlimited Ammo : ^2ON\n";
     if(isdefined(self.UnlimitedSprint)) self.quickstring += "^7Unlimited Sprint : ^2ON\n";
@@ -548,8 +550,10 @@ Update_QuickString()
     
     self.quickstring += "^7Ignore Me : ^1" + self.ignoreme + "\n";
     self.quickstring += ("^7Health : ^1" + self.health + "\n");
-    self.quickstring += ("^7Zombie Count : ^1" + getZombz().size + "\n");
-    self.quickstring += ("^7Zombies Left : ^1" + level.zombie_total);
+    self.quickstring += ("^7Protections : ^1" + p + "\n");
+    self.quickstring += ("^7Perks : ^1" + self.num_perks + "\n");
+    //self.quickstring += ("^7Zombie Count : ^1" + getZombz().size + "\n");
+    //self.quickstring += ("^7Zombies Left : ^1" + level.zombie_total);
     return self.quickstring;
 }
 

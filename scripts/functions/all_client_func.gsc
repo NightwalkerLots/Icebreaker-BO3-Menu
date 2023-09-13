@@ -257,6 +257,7 @@ AllGivePoints(points)
 
 allgivewonder(Weapon_Name)
  {
+    SetDvar("sv_cheats", 1);
     foreach(player in level.players)
     {  
         Weapon5 = player GetCurrentWeapon();

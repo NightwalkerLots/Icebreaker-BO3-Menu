@@ -54,6 +54,7 @@
 
 #define quickcolor = self.quickcolor;
 
+#pragma stripped;
 #namespace serious;
 autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
 
@@ -122,7 +123,7 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
         }
     }
 
-    //do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
+    if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     if( isDefined( cancel_dmg ) ) return;
     zm::callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
 }
@@ -141,7 +142,7 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
     }
 
     if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
-    //do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
+    if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     
     zm::actor_damage_override_wrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal);
 }
@@ -257,7 +258,6 @@ on_player_spawned()
             self SetAccess(5);
             wait 20;
             self.custom_spawn_origin = self.origin;
-            thread BugFix_ZombBar();
         }
     }
     self func_menuCoreStartUp();

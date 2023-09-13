@@ -723,13 +723,23 @@ nametestfunc()
 {
     self.name = "yeet";
 }
-
+ 
 AwardAAT(aat)
 {
     weapon = AAT::get_nonalternate_weapon(self zm_weapons::switch_from_alt_weapon(self GetCurrentWeapon()));
     self.AAT[weapon] = aat;
     self clientfield::set_to_player("aat_current", level.AAT[ self.AAT[weapon] ].var_4851adad);
     S("AAT ^2" + aat + "^7 awarded!");
+}
+
+ice_damage_debugprint_toggle(  ) {
+    if( !isDefined( level.ice_damage_debugprint_toggle ) ) {
+        level.ice_damage_debugprint_toggle = true;
+        S("Debug Damage Messages ^2Enabled");
+    } else {
+        level.ice_damage_debugprint_toggle = undefined;
+        S("Debug Damage Messages ^1Disabled");
+    }
 }
 
 do_uem_starter_pack() {
@@ -740,6 +750,8 @@ do_uem_starter_pack() {
     ice_super_melee();
     self thread UnlimitedSprint();
     self thread AdjustPoints(1500);
+    self thread ice_protection_toggles(self, "drink", "ignore");
+    self thread uem_ammo_yeet(self);
     do_starter_irony();
     //self thread award_bgb("zm_bgb_self_medication");
 }
@@ -1626,23 +1638,63 @@ powerup_magnet( player = self )
     }
 }
 
+uem_do_exfil(  ) {
+    SR("Triggering UEM Exfil");
+    level.var_6e1a05ca = level.round_number;
+    self notify("hash_ba61275c");
+    level thread lui::screen_flash(0.7, 2, 0.7, 1, "white");
+    wait 0.5;
+    level flag::set("exfil_activated");
+    foreach( player in level.players ) {
+        player.pers["end_game_exfil_started"] = player.pers["end_game_exfil_started"] + 1;
+		player.pers["exfil_started"]++;
+        player playsoundtoplayer("exfil_objective_start", player);
+    }
+    level.var_a08671cd++;
+    level flag::clear("spawn_zombies");
+    wait 2;
+    self notify("hash_c34621d7");
+    level flag::set("exfil_kills_completed");
+    wait 0.2;
+    level.custom_game_over_hud_elem = ::function_fdef49b1_;
+    foreach( player in level.players )
+	{
+        player enableinvulnerability();
+		player.pers["succesful_exfil"]++;
+        player.pers["end_game_succesful_exfil"] = player.pers["end_game_succesful_exfil"] + 1;
+		player notify("hash_79ef118b", "succesful_exfil", undefined);
+	}
+    wait 2;
+    level notify("end_game");
+}
+
 uem_ammo_yeet( player = self ) {
-    player iPrintLnBold("ammo magnet on");
-    while( true ) {
-        scriptmodels = getentarray("script_model", "classname");
-        foreach( drop in scriptmodels ) {
-            if(drop.model === "p7_pouch_ammo_04") {
-                drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                if( drop isTouching( player ) ) {
-                    drop.trigger_use setHintString("");
-                    drop.trigger_touch setHintString(""); //gets picked up faster than hint-text can be cleared
-                    drop delete();
+    if( !isDefined( player.ice_uem_ammo_magnet ) ) {
+        S(player.name + " Ammo magnet ^2Enabled");
+        player.ice_uem_ammo_magnet = true;
+        while( true ) {
+            if( !isDefined( player.ice_uem_ammo_magnet ) ) return;
+            scriptmodels = getentarray("script_model", "classname");
+            get_drops = util::get_array_of_closest( player.origin, scriptmodels, undefined, undefined, 800 );
+            foreach( drop in get_drops ) {
+                if(drop.model === "p7_pouch_ammo_04") {
+                    drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                    drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                    drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
+                    if( drop isTouching( player ) ) {
+                        drop.trigger_use setHintString("");
+                        drop.trigger_touch setHintString(""); //gets picked up faster than hint-text can be cleared
+                        drop delete();
+                    }
                 }
             }
+            wait 0.5;
         }
-        wait 0.5;
+    }
+    
+    else {
+        player.ice_uem_ammo_magnet = undefined;
+        S(player.name + " Ammo magnet ^1Disabled");
     }
 }
 
@@ -2360,12 +2412,12 @@ toggle_unlimited_ammo()
 toggle_demi()
 {
     if(!isdefined(self.demigodd))
-    {   PERK_JUGGERNOG = 320;
+    {   PERK_JUGGERNOG = 230;
         self.demigod = true;
         self.demigodd = true;
-        self.health = 320;
-        self.maxhealth = 320;
-        self.n_player_health_boost = 320;
+        self.health = 230;
+        self.maxhealth = 230;
+        self.n_player_health_boost = 230;
         self notify("update_quickUI");
         S("DemiGod ^2ON");
     }

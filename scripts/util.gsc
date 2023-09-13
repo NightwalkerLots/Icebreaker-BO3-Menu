@@ -486,6 +486,80 @@ moveToOriginOverTime(origin, time, who, vec = (0,0,0), tag)
 	}
 }
 
+function_1239e0ad_(weapon) {
+    foreach(var_52bd8d74 in self.var_fb56a719)
+    {
+        if(var_52bd8d74.stored_weapon == weapon.rootweapon)
+        {
+            return var_52bd8d74;
+        }
+    }
+}
+
+function_fdef49b1_(player, game_over, survived)
+{
+	game_over.alignx = "center";
+	game_over.aligny = "middle";
+	game_over.horzalign = "center";
+	game_over.vertalign = "middle";
+	game_over.y = game_over.y - 130;
+	game_over.foreground = 1;
+	game_over.fontscale = 3;
+	game_over.alpha = 0;
+	game_over.color = (1, 1, 1);
+	game_over.hidewheninmenu = 1;
+	game_over settext("Succesfully Detonated M.O.A.B");
+	game_over fadeovertime(1);
+	game_over.alpha = 1;
+	if(player issplitscreen())
+	{
+		game_over.fontscale = 2;
+		game_over.y = game_over.y + 40;
+	}
+	survived.alignx = "center";
+	survived.aligny = "middle";
+	survived.horzalign = "center";
+	survived.vertalign = "middle";
+	survived.y = survived.y - 100;
+	survived.foreground = 1;
+	survived.fontscale = 2;
+	survived.alpha = 0;
+	survived.color = (1, 1, 1);
+	survived.hidewheninmenu = 1;
+	if(player issplitscreen())
+	{
+		survived.fontscale = 1.5;
+		survived.y = survived.y + 40;
+	}
+	if(level.round_number < 2)
+	{
+		if(level.script == "zm_moon")
+		{
+			if(!isdefined(level.left_nomans_land))
+			{
+				nomanslandtime = level.nml_best_time;
+				player_survival_time = int(nomanslandtime / 1000);
+				player_survival_time_in_mins = zm::to_mins(player_survival_time);
+				survived settext("ZOMBIE_SURVIVED_NOMANS", player_survival_time_in_mins);
+			}
+			else if(level.left_nomans_land == 2)
+			{
+				survived settext("ZOMBIE_SURVIVED_ROUND");
+			}
+		}
+		else
+		{
+			survived settext("ZOMBIE_SURVIVED_ROUND");
+		}
+	}
+	else
+	{
+		survived settext("ZOMBIE_SURVIVED_ROUNDS", level.round_number);
+	}
+	survived fadeovertime(1);
+	survived.alpha = 1;
+}
+
 ice_powerup_delete( i ) 
 {
 	arrayremovevalue(level.active_powerups, i, 0);

@@ -12,7 +12,6 @@ precacheoptions()
     {
         case "main":
         AddOption(menuId, "^5 Move While Open", ::MoveWithMenu);
-        AddOption(menuId, "test ammo thing", ::uem_ammo_yeet);
         AddSubmenu(menuId, "personal", "[ ^5Personal Options^7 ]", undefined, 1);
         AddSubmenu(menuId, "weapons", "[ ^5Weapons Menu^7 ]", undefined, 1);
         AddSubmenu(menuId, "messages", "[ ^5Message Menu^7 ]", undefined, 3);
@@ -217,14 +216,19 @@ precacheoptions()
         AddSubmenu(menuId, "background_color", "[ ^5Background Color^7 ]");
         AddSubmenu(menuId, "background_alpha", "[ ^5Background Alpha^7 ]");
         AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
+        AddSubmenu(menuId, "menu_when_open", "[ ^5When-Open Options^7 ]");
+        AddOption(menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
         AddOption(menuId, "Toggle LUI Alerts", ::do_lui_toggle);
+        AddOption(menuId, "Menu Promo Toggle", ::hinthud);
+        AddOption(menuId, "Toggle DoF Info", ::DoFInfo);
+        break;
+
+        case "menu_when_open":
+        AddOption(menuId, "NoTarget when-open Toggle", ::Menu_Notarget);
+        AddOption(menuId, "Freeze Controls when-open Toggle", ::Menu_Freeze_Controls);
         AddOption(menuId, "Toggle Minimize Menu", ::Toggle_Minimization);
         AddOption(menuId, "Menu Instructions/Tips Toggle", ::Menu_Instructions);
         AddOption(menuId, "UI Hide when-open Toggle", ::Menu_Hide_UI);
-        AddOption(menuId, "Menu Promo Toggle", ::hinthud);
-        AddOption(menuId, "Freeze Controls when-open Toggle", ::Menu_Freeze_Controls);
-        AddOption(menuId, "NoTarget when-open Toggle", ::Menu_Notarget);
-        AddOption(menuId, "Toggle DoF Info", ::DoFInfo);
         break;
         
         case "draw_crosshair":
@@ -460,6 +464,7 @@ precacheoptions()
         AddSubmenu(menuId, "give_power_up", "[ ^5Drop PowerUp^7 ]");
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
+        AddOption(menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
         AddOption(menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption(menuId, "Shoot Powerups", serious::SimpleToggle, "Shoot Powerups", serious::PowerupBullets);
         AddOption(menuId, "Rain Powerups", serious::SimpleToggle, "Rain Powerups", serious::RainPowerups);
@@ -706,6 +711,8 @@ precacheoptions()
         AddSubmenu(menuId, "weapon_damage_custom_self", "[ ^5Set Weapon Damage^7 ]");
         AddSubmenu(menuId, "weapon_damage_mult_global", "[ ^5Set Weapon Damage Multiplier^7 ]");
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
+        AddOption(menuId, "Toggle Unbreakable Shield", ::ice_unbreakable_shield, self);
+        AddOption(menuId, "UEM Upgrade Weapon", ::uem_pack_weapon, self);
         AddOption(menuId, "Toggle Magnet Nades", ::magnet_nade, self);
         AddOption(menuId, "Toggle Rapid Fire", ::ice_do_rapidfire, self);
         #ifdef ZM AddOption(menuId, "Upgrade Current Weapon", ::pap_action, self, self GetCurrentWeapon()); #endif
@@ -901,6 +908,7 @@ precacheoptions()
             AddOption(menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif
             AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
+            AddOption(menuId, "Start UEM Exfil", ::uem_do_exfil);
             //AddOption(menuId, "Toggle UEM XP Mode", ::UEM_XPmode_Toggle);
         break;
         
@@ -2019,6 +2027,9 @@ AddClientMenu(menu)
             if(!player IsTestClient()) { AddOption(menu, "Bots Follow Player", ::ice_BotFollow_Player, player); }
             if(player IsTestClient()) { AddSubmenu(menu, mToClient("bot_behavior", client), "[ ^5Bot Behavior^7 ]", player); }
             AddSubmenu(menu, mToClient("basic", client), "[ ^5Basic Options^7 ]", player);
+            AddSubmenu(menu, mToClient("player_advanced", client), "[ ^5Advanced Options^7 ]", player);
+            AddSubmenu(menu, mToClient("action_protections_player", client), "[ ^5Protections^7 ]", player);
+            AddSubmenu(menu, mToClient("player_control_options", client), "[ ^5Player Control^7 ]", player);
             AddSubmenu(menu, mToClient("give_gobble", client), "[ ^5Give Gobble^7 ]", player);
             AddSubmenu(menu, mToClient("player_weapons", client), "[ ^5Weapon Options^7 ]", player);
             AddSubmenu(menu, mToClient("player_fx_options", client), "[ ^5FX Options^7 ]", player);
@@ -2027,6 +2038,52 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("access", client), "[ ^5Access Options^7 ]", player);
             #ifdef ZM AddSubmenu(menu, mToClient("client_points", client), "[ ^5Score Options^7 ]", player); #endif
             #ifdef ZM AddSubmenu(menu, mToClient("client_perks", client), "[ ^5Perk Options^7 ]", player); #endif
+            break;
+
+            case "action_protections_player":
+            AddSubmenu(menu, mToClient("reload_protections_player", client), "[ ^5Reloading^7 ]", player);
+            AddSubmenu(menu, mToClient("drinking_protections_player", client), "[ ^5Drinking^7 ]", player);
+            AddSubmenu(menu, mToClient("crouch_protections_player", client), "[ ^5Crouching^7 ]", player);
+            AddSubmenu(menu, mToClient("melee_protections_player", client), "[ ^5Meleeing^7 ]", player);
+            AddSubmenu(menu, mToClient("slide_protections_player", client), "[ ^5Sliding^7 ]", player);
+            break;
+
+            case "slide_protections_player":
+            AddOption(menu, "Demigod", ::ice_protection_toggles, player, "slide", "demigod");
+            AddOption(menu, "Ignore", ::ice_protection_toggles, player, "slide", "ignore");
+            AddOption(menu, "KillAura", ::ice_protection_toggles, player, "slide", "killaura");
+            AddOption(menu, "Give Ammo", ::ice_protection_toggles, player, "slide", "ammo"); 
+            break;
+
+            case "melee_protections_player":
+            AddOption(menu, "Demigod", ::ice_protection_toggles, player, "melee", "demigod");
+            AddOption(menu, "Ignore", ::ice_protection_toggles, player, "melee", "ignore");
+            AddOption(menu, "KillAura", ::ice_protection_toggles, player, "melee", "killaura");
+            AddOption(menu, "Give Ammo", ::ice_protection_toggles, player, "melee", "ammo");  
+            break;
+
+            case "crouch_protections_player":
+            AddOption(menu, "Demigod", ::ice_protection_toggles, player, "crouch", "demigod");
+            AddOption(menu, "Ignore", ::ice_protection_toggles, player, "crouch", "ignore");
+            AddOption(menu, "KillAura", ::ice_protection_toggles, player, "crouch", "killaura");
+            AddOption(menu, "Give Ammo", ::ice_protection_toggles, player, "crouch", "ammo");  
+            break;
+
+            case "drinking_protections_player":
+            AddOption(menu, "Demigod", ::ice_protection_toggles, player, "drink", "demigod");
+            AddOption(menu, "Ignore", ::ice_protection_toggles, player, "drink", "ignore");
+            AddOption(menu, "KillAura", ::ice_protection_toggles, player, "drink", "killaura");
+            AddOption(menu, "Give Ammo", ::ice_protection_toggles, player, "drink", "ammo");  
+            break;
+
+            case "reload_protections_player":
+            AddOption(menu, "Demigod", ::ice_protection_toggles, player, "reload", "demigod");
+            AddOption(menu, "Ignore", ::ice_protection_toggles, player, "reload", "ignore");
+            AddOption(menu, "KillAura", ::ice_protection_toggles, player, "reload", "killaura");
+            AddOption(menu, "Give Ammo", ::ice_protection_toggles, player, "reload", "ammo");  
+            break;
+
+            case "player_control_options":
             AddOption(menu, "Spectate Player", ::ice_spectate_player, self, player);  
             AddOption(menu, "Toggle Player Info", ::draw_player_info, player); 
             AddOption(menu, "Toggle Shoot TP", ::ice_shoot_tp_toggle, player); 
@@ -2068,27 +2125,34 @@ AddClientMenu(menu)
             break;
             
         case "basic":
-        AddOption(menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
         AddOption(menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
-        AddOption(menu, "UEM Godmode", ::uem_godmode, player);
+        AddOption(menu, "Spoof Godmode", ::uem_godmode, player);
+        AddOption(menu, "DMG Cancel Godmode", ::dmg_cancel_godmode, player);
         AddOption(menu, "Demigod", ::player_demigod, player, 0);
+        AddOption(menu, "Toggle NoClip", ::ANoclipBind, player);
         AddOption(menu, "Give Ammo", ::RefilAmmo, player);
-        AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
         AddOption(menu, "Toggle Ammo Loop", ::RefilAmmoToggle, player);
         AddOption(menu, "Toggle Invisible", ::toggle_invis, player);
         AddOption(menu, "Toggle No Target", ::ice_player_ignore, player);
         AddOption(menu, "Toggle Kill Aura", ::zmb_killaura, player);
-        AddOption(menu, "Toggle Snail Aura", ::ice_snail_zombies, player);
         AddOption(menu, "Lose No GobbleGums", ::LoseNoGums, player);
         AddOption(menu, "Infinite Ammo", serious::SimpleToggle, "Infinite Ammo", serious::InfiniteAmmo, undefined, player);
         AddOption(menu, "Infinite Sprint", ::UnlimitedSprint, player);
         AddOption(menu, "Super Speed", serious::SimpleToggle, "Super Speed", serious::SpeedToggle, serious::SpeedToggle, player);
+        break;
+
+        case "player_advanced":
+        AddOption(menu, "Toggle Grenade Magnet", ::uem_ammo_yeet, player);
+        AddOption(menu, "Toggle UEM Ammo Magnet", ::uem_ammo_yeet, player);
+        AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
+        AddOption(menu, "Toggle Snail Aura", ::ice_snail_zombies, player);
         break;
         
         case "player_weapons":
             AddSubmenu(menu, mToClient("give_custom_standard_other", client), "[ ^5Non-Updgraded^7 ]", player);
             AddSubmenu(menu, mToClient("give_custom_upgraded_other", client), "[ ^5Upgraded^7 ]", player);
             AddSubmenu(menu, mToClient("weapon_damage_custom_player", client), "[ ^5Set Weapon Damage^7 ]", player);
+            AddOption(menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
             AddOption(menu, "Toggle Explosive Damage", ::ice_enable_explosive_damage, player);
             AddOption(menu, "Toggle Firework Damage", ::ice_enable_firework_damage, player);
             AddOption(menu, "Toggle Chain Electric Damage", ::ice_enable_electric_damage, player);

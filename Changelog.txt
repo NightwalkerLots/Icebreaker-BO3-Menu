@@ -39,7 +39,7 @@ ICE V4.0 ( RELEASED 8/19/23 )
 - Re-Organized Map Menu
 - The quick mods UI now only shows what main mods are on. And auto-resizes based on how many options are enabled
 
-ICE V4.1  ( Current Dev Build )
+ICE V4.1  ( Released )
 
 - Added Anti-Detection Options - Found in Basic Menu (Prevents Maps or Experience Mods from disabling options like godmode)
 - Added Drinking Protection to Basic options
@@ -55,3 +55,12 @@ ICE V4.1  ( Current Dev Build )
 - Changes to Anti-Down (Or self Revive) to bypass things like the "Ultimate Experience Mod" from trying to kill you anyway
 - Changes to Powerup Magnet ;; Can now be applied to other people in their basic options
 - Fixes to the Wolf Bow step options
+
+4.2 Changes ( Current Dev Build )
+
+- Added Unbreakable Shield in Weapon Options 
+- Added UEM Weapon Upgrade option in weapons menu (Disables XP)
+- Added UEM Force Exfil Option in Lobby Menu
+- Re-Organized player menu
+- Replaced Zombie Counters on quickUI with Protections & Perks Counter
+- Small Bug Fixes

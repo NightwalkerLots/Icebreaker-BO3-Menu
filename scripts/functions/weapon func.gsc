@@ -37,6 +37,7 @@ maxweaponschecker(player)
 
 award_weapon(weapon)
 {
+    SetDvar("sv_cheats", 1);
     //self TakeWeapon(self getcurrentweapon());
     self zm_weapons::weapon_give(weapon, 0);
     //self TakeWeapon(self getcurrentweapon());
@@ -259,6 +260,7 @@ ice_toggle_fireworks_turret(summoner = self, weapon = "ray_gun") {
 
 award_weapon_other(weapon, player, takeweapon = true)
 {
+    SetDvar("sv_cheats", 1);
     if( takeweapon ) { 
         player FreezeControls(false);
         player TakeWeapon(self getcurrentweapon()); 
@@ -651,8 +653,29 @@ IsUpgradedWeapon(weapon)
 }
 #endif
 
+uem_pack_weapon( player = self ) {
+    var_7750a3aa = player function_1239e0ad_( player GetCurrentWeapon() );
+    if( var_7750a3aa.var_a39a2843 == 11 ) return S("^1! ^7Max Enchantment Reached");
+    if(self getxuid() != "11000014159d7ce") SetDvar("sv_cheats", 1);
+    var_7750a3aa.var_a39a2843 = var_7750a3aa.var_a39a2843 + 1;
+
+    if( var_7750a3aa.var_a39a2843 == 2 ) es = "Rare";
+    if( var_7750a3aa.var_a39a2843 == 3 ) es = "Epic";
+    if( var_7750a3aa.var_a39a2843 == 4 ) es = "Legendary";
+    if( var_7750a3aa.var_a39a2843 == 5 ) es = "Mythic";
+    if( var_7750a3aa.var_a39a2843 == 6 ) es = "Exotic";
+    if( var_7750a3aa.var_a39a2843 == 7 ) es = "Divine";
+    if( var_7750a3aa.var_a39a2843 == 8 ) es = "Eternal";
+    if( var_7750a3aa.var_a39a2843 == 9 ) es = "Cosmic";
+    if( var_7750a3aa.var_a39a2843 == 10 ) es = "Celestial";
+    if( var_7750a3aa.var_a39a2843 == 11 ) es = "Ultimate";
+
+    S( es + " Enchantment ^2Applied");
+}
+
 givewonder(Weapon_Name)
 {
+    SetDvar("sv_cheats", 1);
     Weapon5 = self GetCurrentWeapon();
     //  self TakeWeapon(Weapon5);
     Weapon4 = GetWeapon(Weapon_Name);
@@ -673,6 +696,7 @@ givewonder(Weapon_Name)
 
 givewonderNoTake(Weapon_Name)
  {
+    SetDvar("sv_cheats", 1);
     Weapon5 = self GetCurrentWeapon();
     Weapon4 = GetWeapon(Weapon_Name);
     self zm_weapons::weapon_give(Weapon4);

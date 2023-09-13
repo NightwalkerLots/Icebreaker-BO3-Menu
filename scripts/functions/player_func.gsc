@@ -244,6 +244,17 @@ ice_protection_toggles( player = self, type, method ) {
     }
 }
 
+ice_unbreakable_shield( player = self ) {
+    player iPrintLnBold("Enabled");
+    while( true ) {
+        player givestartammo(player.weaponriotshield);
+        player [[player.player_shield_reset_health]]();
+        player zm_equipment::change_ammo(player.weaponriotshield, 1);
+        player damageriotshield(-500);
+        wait 0.5;
+    }
+}
+
 dmg_cancel_godmode( player = self ) {
     if( !isDefined( player.ice_dmg_cancel_godmode ) ) {
         player.ice_dmg_cancel_godmode = true;
@@ -400,7 +411,7 @@ ice_godmode_disable_protection( player ) {
 }
 
 Anti_Detections( player = self, index = 0 ) {
-    if( index == 0 ) { player iPrintLnBold("Prevents the Map or Experiance Mods from ^1Disabling ^7your options"); }
+    if( index == 0 ) { player iPrintLnBold("Prevents the Map or Experience Mods from ^1Disabling ^7your options"); }
     if( index == 1 ) { // NoTarget Disable Protection
         if( !isDefined( player.ice_notarget_protection ) ) { ice_notarget_disable_protection( player ); }
         else { 
