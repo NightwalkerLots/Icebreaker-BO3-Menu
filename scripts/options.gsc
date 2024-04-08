@@ -147,11 +147,18 @@ precacheoptions()
         AddSubmenu(menuId, "origin_ee_steps", "[ ^5EE Steps^7 ]", undefined, 3);
         AddSubmenu(menuId, "origin_crystals", "[ ^5Give Crystals^7 ]", undefined, 3);
         AddSubmenu(menuId, "tomb_sounds", "[ ^5Play Sounds^7 ]", undefined, 3);
+        AddSubmenu(menuId, "tomb_wheather", "[ ^5Set Weather^7 ]", undefined, 3);
         AddOption(menuId, "Give Maxis Drone", ::givewonder, "equip_dieseldrone");
         AddOption(menuId, "Toggle No Mud Slow", ::do_no_mud_slow);
         AddOption(menuId, "Turn On Generators", ::tomb_all_gen_on);
         AddOption(menuId, "Give Shovel", ::give_shovel_player, 0, self);
         AddOption(menuId, "One Inch Punch", ::givewonderNoTake, "one_inch_punch_upgraded");
+        break;
+
+        case "tomb_wheather":
+        AddOption(menuId, "Set Snow", ::tomb_set_weather, "snow");
+        AddOption(menuId, "Set Rain", ::tomb_set_weather, "rain");
+        AddOption(menuId, "Set Clear", ::tomb_set_weather, "clear");
         break;
 
         case "origin_perk_tp":
@@ -217,8 +224,10 @@ precacheoptions()
         AddSubmenu(menuId, "background_alpha", "[ ^5Background Alpha^7 ]");
         AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
         AddSubmenu(menuId, "menu_when_open", "[ ^5When-Open Options^7 ]");
-        AddOption(menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
+        AddOption(menuId, "Toggle Quick Binds", ::toggle_bind_listener);
         AddOption(menuId, "Toggle LUI Alerts", ::do_lui_toggle);
+        AddOption(menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
+        AddOption(menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
         AddOption(menuId, "Menu Promo Toggle", ::hinthud);
         AddOption(menuId, "Toggle DoF Info", ::DoFInfo);
         break;
@@ -307,7 +316,8 @@ precacheoptions()
         AddOption(menuId, "Godmode Invulnerable", ::godmode_toggle);
         AddOption(menuId, "Godmode Health Spoof", ::uem_godmode);
         AddOption(menuId, "Godmode DMG Cancel", ::dmg_cancel_godmode);
-        AddOption(menuId, "Demi God", ::toggle_demi);
+        AddOption(menuId, "Demi God - Health", ::toggle_demi);
+        AddOption(menuId, "Demi God - Reduced DMG", ::toggle_demi_reduced);
         break;
         
         case "fovpersonal":
@@ -432,6 +442,8 @@ precacheoptions()
         
         case "aimbot":
         AddOption(menuId, "Unfair Aimbot", ::UnfairAimbotToggle, self);
+        AddOption(menuId, "Silent Aimbot", ::SilentAimbot, self);
+        AddOption(menuId, "Silent Aimbot Legit", ::SilentLegitAimbot, self);
         AddOption(menuId, "Toggle Aimbot's MagicBullet", ::aimbot_magicbullet_toggle, self);
         AddOption(menuId, "Toggle Aimbot's Visual Check", ::aimbot_visualcheck_toggle, self);
         AddOption(menuId, "Grenade Aimbot", serious::SimpleToggle, "Grenade Aimbot", serious::GrenadeAimbot);
@@ -477,7 +489,8 @@ precacheoptions()
         AddOption(menuId, "Newtonian Negation", ::PO_Trigger, 3);
         AddOption(menuId, "Stock Option", ::PO_Trigger, 4);
         AddOption(menuId, "Slaughter Slide", ::PO_Trigger, 5);
-        AddOption(menuId, "Burned Out", ::PO_Trigger, 6);
+        AddOption(menuId, "Tone Death", ::PO_Trigger, 6);
+        AddOption(menuId, "Head Drama", ::ice_spoof_headdrama, self);
         break;
         
         case "give_infinite_power_up":
@@ -521,29 +534,6 @@ precacheoptions()
             AddOption(menuId, "Take 100 Points", serious::AdjustPoints, -100);
         #endif
         break;
-        
-        #ifdef ZM
-            case "perks":
-            AddOption(menuId, "Give all Perks", serious::SimpleToggle, "Zombie Perks", serious::ZombiePerksToggle, serious::ZombiePerksToggle); 
-            AddOption(menuId, "Perks While Downed", serious::SimpleToggle, "Perks While Downed", serious::PerksDownedToggle, serious::PerksDownedToggle); 
-            AddOption(menuId, "Super Perks", serious::SimpleToggle, "Magic Perks", serious::AllMagicPerksToggle, serious::AllMagicPerksToggle);
-            AddOption(menuId, "Summon Perk Machines", serious::SummonPerks);
-            AddOption(menuId, "Bottomless Clip", ::GivePerkOther, "specialty_ammodrainsfromstockfirst");
-            AddOption(menuId, "Flack Jacket", ::GivePerkOther, "specialty_flakjacket");
-            AddOption(menuId, "Fast Weapon Switch", ::GivePerkOther, "specialty_fastweaponswitch");
-            AddOption(menuId, "Extra Ammo", ::GivePerkOther, "specialty_extraammo");
-            AddOption(menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
-            AddOption(menuId, "Quick Revive", serious::GivePerk, "specialty_quickrevive");
-            AddOption(menuId, "Speed Cola", serious::GivePerk, "specialty_fastreload");
-            AddOption(menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
-            AddOption(menuId, "Double Tap", serious::GivePerk, "specialty_doubletap2");
-            AddOption(menuId, "Stamin-Up", serious::GivePerk, "specialty_staminup");
-            AddOption(menuId, "Deadshot Daiquiri", serious::GivePerk, "specialty_deadshot");
-            AddOption(menuId, "Mule Kick", serious::GivePerk, "specialty_additionalprimaryweapon");
-            AddOption(menuId, "Eletric Cherry", serious::GivePerk, "specialty_electriccherry");
-            AddOption(menuId, "Widows Wine", serious::GivePerk, "specialty_widowswine");
-            break;
-        #endif
     
         case "mystery_box":
         #ifdef ZM
@@ -568,16 +558,6 @@ precacheoptions()
             AddOption(menuId, "Box Price 10000", ::ChangeBoxPrice, 10000);
             AddOption(menuId, "Box Price 10000000", ::ChangeBoxPrice, 10000000);
         #endif
-        break;
-    
-        case "messages":
-        AddSubmenu(menuId, "message_custome", "[ ^5Custom Message^7 ]");
-        AddSubmenu(menuId, "message_style_tw", "[ ^5TypeWriter Style^7 ]");
-        AddSubmenu(menuId, "message_style_top_print", "[ ^5Top Print Style^7 ]");
-        AddSubmenu(menuId, "message_style_ui", "[ ^5UI Center Style^7 ]");
-        AddSubmenu(menuId, "message_style_fade", "[ ^5UI Fade Style^7 ]");
-        AddSubmenu(menuId, "pbar_test", "[ ^5Pbar Tests^7 ]");
-        AddOption(menuId, "Button Spam", ::Print_button_Loop);
         break;
         
         case "message_custome":
@@ -701,23 +681,38 @@ precacheoptions()
         case "weapons":
         AddSubmenu(menuId, "give_weapons", "[ ^5Give Guns^7 ]");
         AddSubmenu(menuId, "drop_weap", "[ ^5Drop Guns^7 ]");
-        AddSubmenu(menuId, "give_Attachments_Self", "[ ^5Give Attachments^7 ]");
-        AddSubmenu(menuId, "give_camo", "[ ^5Give Camo^7 ]");
+        AddSubmenu(menuId, "weap_edit", "[ ^5Edit Current Weapon^7 ]");
         AddSubmenu(menuId, "nades", "[ ^5Give Grenades^7 ]");
         AddSubmenu(menuId, "weap_projectile", "[ ^5Projectile Menu^7 ]");
-        AddSubmenu(menuId, "give_aat", "[ ^5Give AAT^7 ]");
         AddSubmenu(menuId, "wonder_toggles", "[ ^5Wonder Toggles^7 ]");
         AddSubmenu(menuId, "dvar_player_clipSizeMultiplier", "[ ^5Clip Size Multiplier^7 ]");
         AddSubmenu(menuId, "weapon_damage_custom_self", "[ ^5Set Weapon Damage^7 ]");
         AddSubmenu(menuId, "weapon_damage_mult_global", "[ ^5Set Weapon Damage Multiplier^7 ]");
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
+        AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
+        AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "weapon_adv_scripts":
         AddOption(menuId, "Toggle Unbreakable Shield", ::ice_unbreakable_shield, self);
-        AddOption(menuId, "UEM Upgrade Weapon", ::uem_pack_weapon, self);
-        AddOption(menuId, "Toggle Magnet Nades", ::magnet_nade, self);
+        AddOption(menuId, "Toggle No Spread", ::ReducedSpread, self);
         AddOption(menuId, "Toggle Rapid Fire", ::ice_do_rapidfire, self);
-        #ifdef ZM AddOption(menuId, "Upgrade Current Weapon", ::pap_action, self, self GetCurrentWeapon()); #endif
+        AddOption(menuId, "Toggle Destract Grenades", ::super_nades, self);
+        AddOption(menuId, "Toggle Magnet Nades", ::magnet_nade, self);
         AddOption(menuId, "^4D^6i^2s^5c^1o^7 Camo Toggle", ::StartCamoDisco);
+        break;
+
+        case "weap_edit":
+        AddSubmenu(menuId, "give_aat", "[ ^5Set AAT^7 ]");
+        AddSubmenu(menuId, "give_Attachments_Self", "[ ^5Give Attachments^7 ]");
+        AddSubmenu(menuId, "give_camo", "[ ^5Give Camo^7 ]");
+        AddOption(menuId, "UEM Upgrade Weapon", ::uem_pack_weapon, self);
+        #ifdef ZM AddOption(menuId, "Upgrade Current Weapon", ::pap_action, self, self GetCurrentWeapon()); #endif
+        break;
+
+        case "weap_debug":
         AddOption(menuId, "Print Current Weapon", ::Print_Current_Weapon);
+        AddOption(menuId, "Print Current Tactical", ::Print_Current_Tactical);
         AddOption(menuId, "Print Supported Attachments", ::Print_Supported_Attachments);
         break;
 
@@ -836,10 +831,17 @@ precacheoptions()
         }
         break;
 
+        case "beacon_set_model":
+        foreach(k, v in level.ice_model_array)
+        {
+            AddOption(menuId, v, ::ice_set_beacon_model, v);
+        }
+        break;
+
         case "firework_turrets":
-        AddOption(menuId, "Spawn RayGun Turret", ::ice_toggle_fireworks_turret);
-        AddOption(menuId, "Spawn MiniGun Turret", ::ice_toggle_fireworks_turret, undefined, "minigun");
-        AddOption(menuId, "Spawn Normal Turret", ::ice_toggle_fireworks_turret, undefined, self GetCurrentWeapon().rootweapon.name );
+        AddOption(menuId, "Spawn RayGun Turret", ::ice_toggle_fireworks_turret, self);
+        AddOption(menuId, "Spawn MiniGun Turret", ::ice_toggle_fireworks_turret, self, "minigun");
+        AddOption(menuId, "Spawn Normal Turret", ::ice_toggle_fireworks_turret, self, self GetCurrentWeapon().rootweapon.name );
         break;
 
         case "misc_fun":
@@ -874,8 +876,8 @@ precacheoptions()
         
         case "give_gums":
         foreach(bgb in getArrayKeys(level.bgb))
-        {
-            #ifdef ZM AddOption(menuId, MakeLocalizedString(bgb), serious::award_bgb, bgb); #endif
+        {  
+            AddOption(menuId, MakeLocalizedString( GobblegumName(level.bgb[bgb].name) ), serious::award_bgb, bgb);
         }
         break;
         
@@ -899,9 +901,11 @@ precacheoptions()
         AddSubmenu(menuId, "play_sounds", "[ ^5Sound Options^7 ]");
         AddSubmenu(menuId, "dvar_options", "[ ^5Dvar Options^7 ]", undefined, 2);
         #ifdef ZM AddSubmenu(menuId, "set_rounds", "[ ^5Round Options^7 ]"); #endif
+        AddSubmenu(menuId, "debug_ice_funcs", "[ ^5Debug Options^7 ]", 4);
         break;
         
         case "lobby_options":
+            AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
             AddOption(menuId, "Add Bot", serious::ice_add_bot_player);
             AddOption(menuId, "Remove all Bots", ::zbot_remove);
             AddOption(menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
@@ -971,11 +975,8 @@ precacheoptions()
             AddSubmenu(menuId, "zombie_health", "[ ^5Set Zombie Health^7 ]", undefined, 3);
             AddSubmenu(menuId, "zombie_speed", "[ ^5Set Zombie Speed^7 ]", undefined ,3);
             AddSubmenu(menuId, "turned_zombie", "[ ^5Turned Zombies^7 ]", undefined ,3);
-            AddOption(menuId, "Toggle ForceField", ::realForceField);
-            AddOption(menuId, "Make all Harmless", ::ai_disable_melee);
-            AddOption(menuId, "Zap All Zombies", ::Electricute_All_Zombies);
-            AddOption(menuId, "Kill All Zombies", serious::KillAllZombies);
-            AddOption(menuId, "OneShot Zombies", ::OneShotKillZombie);
+            AddOption(menuId, "Toggle Zombie Count Bind", ::toggle_zc_bind);
+            AddOption(menuId, "Toggle Endless Zombies", ::toggle_unlimited_round);
         break;
         
         case "cham_zombie":
@@ -991,6 +992,13 @@ precacheoptions()
         AddOption(menuId, "Turn All Zombies", ::makeallturned);
         for (e = 1; e < 21; e++) {
             AddOption(menuId,"Turn " + e + " Zombies", ::makeallturned, e);
+        } 
+        break;
+
+        case "uem_xp_mult_options":
+        AddOption(menuId, "Disable XP Mult", ::ice_custom_uem_xp_mult, undefined, 0, 0);
+        for (e = 1; e < 11; e++) {
+            AddOption(menuId,"Set to " + e, ::ice_custom_uem_xp_mult, undefined, 0, e);
         } 
         break;
         
@@ -1013,14 +1021,13 @@ precacheoptions()
         AddSubmenu(menuId, "set_soe_beam", "[ ^5Keeper Beam States^7 ]", undefined ,3);
         AddSubmenu(menuId, "pod_options", "[ ^5Pod Options^7 ]", undefined, 3);
         AddSubmenu(menuId, "zod_sounds", "[ ^5Play Sounds^7 ]", undefined, 3);
+        AddSubmenu(menuId, "zod_progress", "[ ^5Progress Options^7 ]", undefined, 3);
         AddOption(menuId, "Show Wall Code", ::SOEShowCode); 
         AddOption(menuId, "Toggle EE Portal", ::toggle_soe_ee_portal); 
-        AddOption(menuId, "Ready Civil Protector", ::CivilProtector, self); 
         AddOption(menuId, "Give Fumigator", ::FumigatorGive, self);   
+        AddOption(menuId, "No Curse Sleep", ::zod_nocursesleep, self);
         AddOption(menuId, "Infinite Beast Form", ::InfiniteBeast, self);
         AddOption(menuId, "Enter Beast Form", ::BeastMode_SOE, self);
-        AddOption(menuId,"Open Swords Door", ::OpenSwords, self);
-        AddOption(menuId,"Give Summoning Key", ::SKeyGrab, self);
         break;
 
         case "soe_ee_steps":
@@ -1046,18 +1053,23 @@ precacheoptions()
         break;
     
         case "control_zombies":
+        AddOption(menuId, "Freeze All", serious::SimpleToggle, "Freeze AI", serious::AIToggle, serious::AIToggle);
+        AddOption(menuId, "Make all Harmless", ::ai_disable_melee);
+        AddOption(menuId, "Zap All Zombies", ::Electricute_All_Zombies);
+        AddOption(menuId, "Kill All Zombies", serious::KillAllZombies);
+        AddOption(menuId, "OneShot Zombies", ::OneShotKillZombie);
         AddOption(menuId, "Set Custom Spawn", ::BugFix_ZombBar);
-        AddOption(menuId, "Control a Zombie", serious::SimpleToggle, "Control a Zombie", serious::ZControl);
-        AddOption(menuId, "Freeze AI", serious::SimpleToggle, "Freeze AI", serious::AIToggle, serious::AIToggle);
         AddOption(menuId, "No Zombie Spawns", serious::SimpleToggle, "No Zombie Spawns", serious::ToggleZombSpawns, serious::ToggleZombSpawns);
         AddOption(menuId, "All to Crosshair", serious::AllZMToCrosshair);
         AddOption(menuId, "All to Me", serious::AllZMToMe);
         break;
     
         case "fun_zombie":
+        AddOption(menuId, "Spawn Boss Zombie", ::SpawnBossZomb);
         AddOption(menuId, "Make all Webbed", ::ww_allzombies, 1);
         AddOption(menuId, "Make all Crawlers", ::do_missing_legs);
         AddOption(menuId, "HeadShots Only", ::headshotsOnly);
+        AddOption(menuId, "Toggle ForceField", ::realForceField);
         AddOption(menuId, "Stack Zombies", serious::ZStack);
         AddOption(menuId, "Zombie Super Melee", ::all_SM_toggle);
         AddOption(menuId, "Zombie Terrorists", serious::ToggleZMExploders);
@@ -1094,9 +1106,19 @@ precacheoptions2() {
         case "zm_theater_options":
         AddSubmenu(menuId, "theater_perks_tp", "[ ^5TP to Perks^7 ]", undefined ,3);
         AddSubmenu(menuId, "theater_rooms_tp", "[ ^5Teleporter Rooms^7 ]", undefined ,3);
+        AddSubmenu(menuId, "theater_reels", "[ ^5Set Theater Screen^7 ]", undefined ,3);
+        AddOption(menuId, "TP to PAP Machine", ::ice_SetOrigin, self, ( -8.44981, -247.10, 320.13 ) );
         AddOption(menuId, "Link Teleporter", ::theater_link_tp);
         AddOption(menuId, "Complete DoorKnock", ::CompleteDoorKnockingCombination);
         AddOption(menuId, "Complete Meteor EE", ::CompleteMeteorEE);
+        break;
+
+        case "theater_reels":
+        AddOption(menuId, "Set ps1", ::Theater_SetMovieReel, 1);
+        AddOption(menuId, "Set ps2", ::Theater_SetMovieReel, 2);
+        AddOption(menuId, "Set ps3", ::Theater_SetMovieReel, 3);
+        AddOption(menuId, "Show PAP Cam", ::Theater_ShowPAPCam, 1);
+        AddOption(menuId, "Hide PAP Cam", ::Theater_ShowPAPCam, 0);
         break;
 
         case "theater_rooms_tp":
@@ -1114,6 +1136,29 @@ precacheoptions2() {
         AddOption(menuId, "Double Tap", ::ice_SetOrigin, self, ( -1668, -392.1, 0.2 ));
         AddOption(menuId, "Quick Revive", ::ice_SetOrigin, self, ( 457.8, -1258.1, 80.2 ));
         break;
+
+        #ifdef ZM
+            case "perks":
+            AddOption(menuId, "Give all Perks", serious::SimpleToggle, "Zombie Perks", serious::ZombiePerksToggle, serious::ZombiePerksToggle); 
+            AddOption(menuId, "Perks While Downed", serious::SimpleToggle, "Perks While Downed", serious::PerksDownedToggle, serious::PerksDownedToggle); 
+            AddOption(menuId, "Super Perks", serious::SimpleToggle, "Magic Perks", serious::AllMagicPerksToggle, serious::AllMagicPerksToggle);
+            AddOption(menuId, "Summon Perk Machines", serious::SummonPerks);
+            AddOption(menuId, "Bottomless Clip", ::GivePerkOther, "specialty_ammodrainsfromstockfirst");
+            AddOption(menuId, "Flack Jacket", ::GivePerkOther, "specialty_flakjacket");
+            AddOption(menuId, "Fast Weapon Switch", ::GivePerkOther, "specialty_fastweaponswitch");
+            AddOption(menuId, "Extra Ammo", ::GivePerkOther, "specialty_extraammo");
+            AddOption(menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
+            AddOption(menuId, "Quick Revive", serious::GivePerk, "specialty_quickrevive");
+            AddOption(menuId, "Speed Cola", serious::GivePerk, "specialty_fastreload");
+            AddOption(menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
+            AddOption(menuId, "Double Tap", serious::GivePerk, "specialty_doubletap2");
+            AddOption(menuId, "Stamin-Up", serious::GivePerk, "specialty_staminup");
+            AddOption(menuId, "Deadshot Daiquiri", serious::GivePerk, "specialty_deadshot");
+            AddOption(menuId, "Mule Kick", serious::GivePerk, "specialty_additionalprimaryweapon");
+            AddOption(menuId, "Eletric Cherry", serious::GivePerk, "specialty_electriccherry");
+            AddOption(menuId, "Widows Wine", serious::GivePerk, "specialty_widowswine");
+            break;
+        #endif
 
         case "map_change":
         AddOption(menuId, "Shadows of Evil", ::ice_change_map, "zm_zod");
@@ -1148,8 +1193,8 @@ precacheoptions2() {
         break;
 
         case "wolf_bow_steps":
-        AddOption(menuId, "All Wolf Paintings", ::ice_castle_painting_flags);
-        AddOption(menuId, "Shrine Flag Shot", ::Ice_WolfShootShrine);
+        AddOption(menuId, "All Wolf Paintings", ::wolf_painting_func);
+        AddOption(menuId, "Shrine Flag Shot", ::wolf_shrine_func);
         AddOption(menuId, "Wolf Escort", ::Ice_WolfEscortWolf);
         AddOption(menuId, "Forge Arrow", ::Ice_WolfForgeArrow);
         AddOption(menuId, "Build Bow", ::Ice_WolfBuildBow);
@@ -1465,6 +1510,16 @@ precacheoptions3()
     menuId = self GetMenu().i;
     switch(menuId)
     {
+        case "debug_ice_funcs":
+            AddOption(menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
+            AddOption(menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
+            AddOption(menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);
+            AddOption(menuId, "Print UEM XP", ::ice_test_uem_xpprint);
+            AddOption(menuId, "Test UEM Enable XP", ::ice_uem_enable_xp);
+            AddOption(menuId, "Enable Developer Mode", ::enable_dev_mode);
+            AddOption(menuId, "Event Notiv Test 1", ::HostHintText, "^4Test 1");
+            AddOption(menuId, "Event Notiv Test 2", ::HostHintText, "^9Test 2");
+        break;
 
         case "anti_detect_personal":
         AddOption(menuId, "?? What is this ??", ::Anti_Detections, self);
@@ -1478,13 +1533,26 @@ precacheoptions3()
         AddSubmenu(menuId, "crouch_protections", "[ ^5Crouching^7 ]");
         AddSubmenu(menuId, "melee_protections", "[ ^5Meleeing^7 ]");
         AddSubmenu(menuId, "slide_protections", "[ ^5Sliding^7 ]");
+        AddSubmenu(menuId, "hurt_protections", "[ ^5Getting Hurt^7 ]");
+        AddOption(menuId, "G_Spawn Error Protection", ::GEntityProtection);
+        break;
+
+        case "hurt_protections":
+        AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "get hurt", "killaura");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "get hurt", "ww");
+        AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "get hurt", "ammo");
+        AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "get hurt", "ignore");
+        AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "get hurt", "demigod");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "get hurt", "electric");
         break;
 
         case "slide_protections":
         AddOption(menuId, "Demigod", ::ice_protection_toggles, self, "slide", "demigod");
         AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "slide", "ignore");
         AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "slide", "killaura");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "slide", "ww");
         AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "slide", "ammo");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "slide", "electric");
         break;
 
         case "melee_protections":
@@ -1492,6 +1560,8 @@ precacheoptions3()
         AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "melee", "ignore");
         AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "melee", "killaura");
         AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "melee", "ammo");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "melee", "ww");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "melee", "electric");
         break;
 
         case "crouch_protections":
@@ -1499,6 +1569,8 @@ precacheoptions3()
         AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "crouch", "ignore");
         AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "crouch", "killaura");
         AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "crouch", "ammo");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "crouch", "ww");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "crouch", "electric");
         break;
 
         case "drinking_protections":
@@ -1506,6 +1578,8 @@ precacheoptions3()
         AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "drink", "ignore");
         AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "drink", "killaura");
         AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "drink", "ammo");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "drink", "ww");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "drink", "electric");
         break;
 
         case "reload_protections":
@@ -1513,11 +1587,14 @@ precacheoptions3()
         AddOption(menuId, "Ignore", ::ice_protection_toggles, self, "reload", "ignore");
         AddOption(menuId, "KillAura", ::ice_protection_toggles, self, "reload", "killaura");
         AddOption(menuId, "Give Ammo", ::ice_protection_toggles, self, "reload", "ammo");
+        AddOption(menuId, "Widows Wine", ::ice_protection_toggles, self, "reload", "ww");
+        AddOption(menuId, "Electric", ::ice_protection_toggles, self, "reload", "electric");
         break;
 
         case "weap_projectile":   
         AddSubmenu(menuId, "bullet_dp", "[ ^5Shotgun Amount^7 ]");
         if(level.script == "zm_irondragon" || level.script == "zm_castle" ) AddSubmenu(menuId, "bow_projectiles", "[ ^5Bow Bullets^7 ]");
+        if(level.script == "zm_tomb" ) AddSubmenu(menuId, "staff_projectiles", "[ ^5Staff Bullets^7 ]");        
         AddOption(menuId, "Reset Bullet", ::SetProjectiles, 0, 1);
         AddOption(menuId, "Widow Wine Grenade Bullets", ::ice_shoot_ww_grenades, self);
         AddOption(menuId, "Bouncy Grenade Bullets", ::ice_shoot_grenades, self);
@@ -1535,6 +1612,13 @@ precacheoptions3()
         AddOption(menuId, "Lightning Bow Bullets", ::SetProjectiles, "elemental_bow_storm4", 0, "Lightning Bow");
         AddOption(menuId, "Fire Bow Bullets", ::SetProjectiles, "elemental_bow_rune_prison4", 0, "Fire Bow");
         AddOption(menuId, "Void Bow Bullets", ::SetProjectiles, "elemental_bow_demongate4", 0, "Void Bow");
+        break;
+
+        case "staff_projectiles":
+        AddOption(menuId, "Wind Staff Bullets", ::SetProjectiles, "staff_air", 0, "Wind Staff");
+        AddOption(menuId, "Fire Staff Bullets", ::SetProjectiles, "staff_fire", 0, "Fire Staff");
+        AddOption(menuId, "Ice Staff Bullets", ::SetProjectiles, "staff_water", 0, "Ice Staff");
+        AddOption(menuId, "Lightning Staff Bullets", ::SetProjectiles, "staff_lightning", 0, "Lightning Staff");
         break;
         
         case "play_sounds":
@@ -1602,7 +1686,8 @@ precacheoptions3()
         AddSubmenu(menuId, "fx2_options", "[ ^5FX Particles^7 ]");
         break;
 
-        case "place_ka_beacon":
+        case "place_ka_beacon": 
+        AddSubmenu(menuId, "beacon_set_model", "[ ^5Set Beacon Model^7 ]");
         AddSubmenu(menuId, "fx_beacon_options", "[ ^5Set Beacon FX^7 ]");
         AddOption(menuId, "Toggle KillAura Beacon", ::ice_spawn_killaura_beacon);
         break;
@@ -1696,6 +1781,24 @@ precacheoptions3()
         AddOption(menuId, "zmb_giantrobot_fall", ::PlaySound_All, "zmb_giantrobot_fall");
         AddOption(menuId, "zmb_zombieblood_3rd_plane_explode", ::PlaySound_All, "zmb_zombieblood_3rd_plane_explode");
         break;
+
+        case "messages":
+        AddSubmenu(menuId, "message_custome", "[ ^5Custom Message^7 ]");
+        AddSubmenu(menuId, "message_style_tw", "[ ^5TypeWriter Style^7 ]");
+        AddSubmenu(menuId, "message_style_top_print", "[ ^5Top Print Style^7 ]");
+        AddSubmenu(menuId, "messant_hint_print", "[ ^5Hint Center Style^7 ]");
+        AddSubmenu(menuId, "message_style_ui", "[ ^5UI Center Style^7 ]");
+        AddSubmenu(menuId, "message_style_fade", "[ ^5UI Fade Style^7 ]");
+        AddSubmenu(menuId, "pbar_test", "[ ^5Pbar Tests^7 ]");
+        AddOption(menuId, "Button Spam", ::Do_ButtonSpam);
+        break;
+
+        case "messant_hint_print":
+        AddOption(menuId, "Random Yes", ::Display_yes_message, "hint");
+        AddOption(menuId, "Random No", ::Display_no_message, "hint");
+        AddOption(menuId, "Random Maybe", ::Display_maybe_message, "hint");
+        AddOption(menuId, "Random Meme Msg", ::Display_Random_ModMessage, "hint");
+        break;
         
         case "add_message_letter":
         AddOption(menuId, "A", ::Do_CustomMessage_UI, 0, "A");
@@ -1780,6 +1883,12 @@ precacheoptions3()
         AddOption(menuId, "Rocket Shield mk2", ::givewonder, "zod_riotshield_upgraded");
         AddOption(menuId, "Beast Grapple & Shock", ::givewonder, "zombie_beast_grapple_dwr");
         #endif
+        break;
+
+        case "zod_progress":
+        AddOption(menuId,"Power All Transformers", ::soe_enable_transformers);
+        AddOption(menuId,"Give Summoning Key", ::SKeyGrab, self);
+        AddOption(menuId, "Ready Civil Protector", ::CivilProtector, self); 
         break;
         
         case "give_weapons":
@@ -2084,7 +2193,8 @@ AddClientMenu(menu)
             break;
 
             case "player_control_options":
-            AddOption(menu, "Spectate Player", ::ice_spectate_player, self, player);  
+            AddOption(menu, "Toggle Spectate 3rd Person", ::ice_spectate_player, self, player); 
+            AddOption(menu, "Toggle Spectate 1st Person", ::ice_spectator_player_camera, self, player);   
             AddOption(menu, "Toggle Player Info", ::draw_player_info, player); 
             AddOption(menu, "Toggle Shoot TP", ::ice_shoot_tp_toggle, player); 
             AddOption(menu, "Player To Me", ::PlayerToMe, player); 
@@ -2109,6 +2219,7 @@ AddClientMenu(menu)
             AddOption(menu, "Pick Hunt Origin", ::ice_ChooseHuntOrigin, player);
             AddOption(menu, "Test Weapon Fire", ::ice_BotTestFire, player); 
             AddOption(menu, "Test Path to Power UP", ::ice_bot_pathto_powerup, player); 
+            AddOption(menu, "Test Path to Door", ::icebot_buydoor_callback, player); 
             break;
 
             case "player_fx_options":
@@ -2145,6 +2256,7 @@ AddClientMenu(menu)
         AddOption(menu, "Toggle Grenade Magnet", ::uem_ammo_yeet, player);
         AddOption(menu, "Toggle UEM Ammo Magnet", ::uem_ammo_yeet, player);
         AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
+        AddOption(menu, "Toggle Destract Nades", ::super_nades, player);
         AddOption(menu, "Toggle Snail Aura", ::ice_snail_zombies, player);
         break;
         
@@ -2153,6 +2265,7 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("give_custom_upgraded_other", client), "[ ^5Upgraded^7 ]", player);
             AddSubmenu(menu, mToClient("weapon_damage_custom_player", client), "[ ^5Set Weapon Damage^7 ]", player);
             AddOption(menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
+            AddOption(menu, "UEM Upgrade Weapon", ::uem_pack_weapon, player);
             AddOption(menu, "Toggle Explosive Damage", ::ice_enable_explosive_damage, player);
             AddOption(menu, "Toggle Firework Damage", ::ice_enable_firework_damage, player);
             AddOption(menu, "Toggle Chain Electric Damage", ::ice_enable_electric_damage, player);

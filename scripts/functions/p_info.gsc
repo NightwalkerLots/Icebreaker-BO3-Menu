@@ -47,6 +47,12 @@ Update_PInfo_String(player) {
     w = player GetCurrentWeapon();
     distance = distancesquared(self.origin, player.origin);
     i_dist = (distance / 1000);
+    bgb = "None";
+    //player_ip += StrTok(player.ice_ip, "Public Addr: ")[0];
+    if( player.bgb != "none" ) {
+        string = GobblegumName(player.bgb);
+        bgb = MakeLocalizedString(string);
+    }
 
     player.info_string = undefined;
     player.info_string = "";
@@ -60,7 +66,8 @@ Update_PInfo_String(player) {
     player.info_string += "^7Menu Access : " + m + "\n";
     player.info_string += "^7XUID : ^1" + player.ice_xuid + "\n";
     player.info_string += "^7SteamID64(Dec) : ^1" + player.ice_steam_id + "\n";
-    player.info_string += "^7" + player.ice_ip;
+    player.info_string += "^7" + player.ice_ip + "\n";
+    player.info_string += "^7BGB : " + bgb;
     return player.info_string;
 }
 

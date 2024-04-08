@@ -257,9 +257,9 @@ AllGivePoints(points)
 
 allgivewonder(Weapon_Name)
  {
-    SetDvar("sv_cheats", 1);
     foreach(player in level.players)
     {  
+        ice_uem_xp_disable( player );
         Weapon5 = player GetCurrentWeapon();
      //   player TakeWeapon(Weapon5);
         Weapon4 = GetWeapon(Weapon_Name);
@@ -324,7 +324,7 @@ AllUnlimitedSword(player)
         {
             foreach(player in level.players)
             {
-                player GadgetPowerSet(0, 100);
+                player GadgetPowerSet(0, 999);
                 wait 0.5;
             }   
         }

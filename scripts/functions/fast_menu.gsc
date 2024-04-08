@@ -26,10 +26,16 @@ Draw_BindMenu() {
         self thread BindMenu_Draw_Shaders();
         while( self.ice_bindmenu_open == true ) {
             if( !isDefined(self.ice_bindmenu_open) ) return;
-            wait 0.2;
+            wait 0.05;
             old_select = self.ice_bindmenu_option["select"];
-            if(self IsButtonPressed(SL_BUTTONS_ADS)) self.ice_bindmenu_option["select"] += 1;
-            if(self IsButtonPressed(SL_BUTTONS_ATTACK)) self.ice_bindmenu_option["select"] += -1;
+            if(self IsButtonPressed(SL_BUTTONS_ADS)) {
+                self.ice_bindmenu_option["select"] += 1;
+                wait 0.1;
+            }
+            if(self IsButtonPressed(SL_BUTTONS_ATTACK)) {
+                self.ice_bindmenu_option["select"] += -1;
+                wait 0.1;
+            }
             if(self IsButtonPressed(SL_BUTTONS_USE)) {
                 self thread BindMenu_Do_Selected_Option(); 
                 while ( self IsButtonPressed(SL_BUTTONS_USE) ) {
@@ -102,7 +108,7 @@ BindMenu_Draw_Shaders() {
 BindMenu_Do_Selected_Option() {
     if(Bind_Option_Selected(0)) { thread godmode_toggle(); }
     if(Bind_Option_Selected(1)) { thread toggle_demi(); }
-    if(Bind_Option_Selected(2)) { thread award_bgb("zm_bgb_perkaholic"); } 
+    if(Bind_Option_Selected(2)) { thread PlayerZombiePerksToggle(self); } 
     if(Bind_Option_Selected(3)) { thread UnlimitedSprint(); }
     if(Bind_Option_Selected(4)) { thread RefilAmmo(self); }
     if(Bind_Option_Selected(5)) { thread toggle_unlimited_ammo(); }
@@ -138,7 +144,7 @@ BindMenu_Updater() {
     self.ice_bindmenu_option["String"] = "";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(0) ? "^2" + "Godmode \n"            : "^7" + "Godmode \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(1) ? "^2" + "Demi-God \n"           : "^7" + "Demi-God \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(2) ? "^2" + "Give Perk-a-Holic \n"  : "^7" + "Give Perk-a-Holic \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(2) ? "^2" + "Give All Perks \n"     : "^7" + "Give All Perks \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(3) ? "^2" + "Infinite Sprint \n"    : "^7" + "Infinite Sprint \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(4) ? "^2" + "Refill Ammo \n"        : "^7" + "Refill Ammo \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(5) ? "^2" + "Unlimited Ammo \n"     : "^7" + "Unlimited Ammo \n";

@@ -59,6 +59,7 @@ do_sethealth(num)
     self.health = num;
     self.maxhealth = num;
     self.n_player_health_boost = (num - 100);
+    ice_uem_xp_disable(self);
     S("Max Health Set to ^2" + num);
 }
 

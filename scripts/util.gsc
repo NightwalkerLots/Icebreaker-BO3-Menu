@@ -158,6 +158,11 @@ removeFromArray( array, text )
     return new; 
 }
 
+GobblegumName(name)
+{
+    return TableLookupIString("gamedata/stats/zm/zm_statstable.csv", 4, name, 3);
+}
+
 // [CALLER] none
 // [variable] the variable to convert to an integer
 // Safely convert a variable to an integer (will never return undefined)
@@ -417,6 +422,18 @@ GetallModels() {
     }
 }
 
+HurtListener( player = self ) {
+    if( !isDefined( player.ice_hurt_checker ) ) {
+        while( true ) {
+            player waittill("ice_player_hit");
+            player.ice_ishurt = 1;
+            wait 0.7;
+            player.ice_ishurt = 0;
+            wait 0.05;
+        }
+    } else { return; }
+}
+
 array_delete( ID )
 {   
     foreach( item in ID )
@@ -426,7 +443,7 @@ array_delete( ID )
     }
 }
 
-spawnSM(origin, model,angles)
+spawnSM(origin, model, angles)
 {
     level.entityCount++;
     bog = spawn("script_model", origin);
@@ -436,16 +453,37 @@ spawnSM(origin, model,angles)
     return bog;
 }
 
-killZombiesWithinDistance(pos, dist, effect) {
+killZombiesWithinDistance(pos, dist, effect, player = self, explode = true) {
     zombz = GetAITeamArray(level.zombie_team);
-    player = self;
     for (a = 0; a < zombz.size; a++) {
         if (distance(pos, zombz[a].origin) < dist) {
             zpos = zombz[a].origin + vectorscale((0, 0, 1), 41);
-            player magicgrenadetype(level.var_77eb3698, zpos, (0, 0, 0), 0);
+            if( explode ) player magicgrenadetype(level.var_77eb3698, zpos, (0, 0, 0), 0);
             if( effect == "cloud" ) { playfx(level._effect["teleport_aoe_kill"], zpos); }
             zombz[a] DoDamage(zombz[a].maxhealth, zpos, player);
+            wait 0.01;
         }
+    }
+}
+
+ice_ondefaultmap() {
+    i = level.script;
+    if( i == "zm_zod" ) f = true;
+    if( i == "zm_tomb" ) f = true;
+    if( i == "zm_moon" ) f = true;
+    if( i == "zm_cosmodrome" ) f = true;
+    if( i == "zm_prototype" ) f = true;
+    if( i == "zm_sumpf" ) f = true;
+    if( i == "zm_temple" ) f = true;
+    if( i == "zm_asylum" ) f = true;
+    if( i == "zm_theater" ) f = true;
+    if( i == "zm_irondragon" ) f = true;
+    if( i == "zm_castle" ) f = true;
+
+    if( f == true ) {
+        level.ice_on_default_map = true;
+    } else {
+        level.ice_on_default_map = false;
     }
 }
 
@@ -558,6 +596,12 @@ function_fdef49b1_(player, game_over, survived)
 	}
 	survived fadeovertime(1);
 	survived.alpha = 1;
+}
+
+enable_dev_mode() {
+    S( "Developer Mode Enabled" );
+    SetDvar("sv_cheats", 1);
+    SetDvar("developer", 2);
 }
 
 ice_powerup_delete( i ) 

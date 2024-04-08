@@ -37,7 +37,7 @@ maxweaponschecker(player)
 
 award_weapon(weapon)
 {
-    SetDvar("sv_cheats", 1);
+    ice_uem_xp_disable( self );
     //self TakeWeapon(self getcurrentweapon());
     self zm_weapons::weapon_give(weapon, 0);
     //self TakeWeapon(self getcurrentweapon());
@@ -55,6 +55,7 @@ ice_custom_damage(player = self, value, mode = 0) {
             return;
         }
         player.ice_custom_weapon_damage = value;
+        ice_uem_xp_disable(player);
         S("Damage was set to " + value + " for ^2" + player.name);
     } 
     if(mode == 1) { //damage multiplier (global)
@@ -74,6 +75,11 @@ ReturnCurrentWeapon(SavedAlias, dvarname) {
     thread ice_CrossGameCache( SavedAlias, dvarname, w.rootweapon.name);
     wait 3;
     S("You will spawn with this weapon next game");
+}
+
+Print_Current_Tactical(player = self) {
+    nade = player zm_utility::get_player_tactical_grenade();
+    S(nade.name);
 }
 
 RetrieveCachedWeapon(player) {
@@ -162,7 +168,8 @@ Add_Weapon_Attachment(player = self, id) {
     S("Added " + id + " To Weapon");
 }
 
-ice_do_fireworks_summon_callback(player = self, weapon = "ray_gun", victim = self) {
+ice_do_fireworks_summon_callback(player = self, weapon = "ray_gun", victim = self, smeansofdeath) {
+    if( smeansofdeath == "MOD_UNKNOWN" ||smeansofdeath == "MOD_PROJECTILE" || smeansofdeath == "MOD_PROJECTILE_SPLASH" || smeansofdeath == "MOD_GRENADE" || smeansofdeath == "MOD_GRENADE_SPLASH" || smeansofdeath == "MOD_EXPLOSIVE" ) return;
     weapon_index = GetWeapon(weapon);
     victim zm_aat_fire_works::fire_works_summon(player, weapon_index);
 }
@@ -170,6 +177,7 @@ ice_do_fireworks_summon_callback(player = self, weapon = "ray_gun", victim = sel
 ice_enable_firework_damage(player = self) {
     if( !isDefined(player.ice_firework_damage) ) {
         player.ice_firework_damage = true;
+        ice_uem_xp_disable(player);
         S("Firework Damage ^2Enabled ^7for " + player.name);
     } else {
         player.ice_firework_damage = undefined;
@@ -182,19 +190,33 @@ ice_set_beacon_fx(fx) {
     S(fx + " ^2Applied");
 }
 
+ice_set_beacon_model( m ) {
+    model = MakeLocalizedString(m);
+    if( isDefined( level.mdl_beacon ) ) {
+        level.mdl_beacon SetModel( model );
+        level.ice_beacon_model = model;
+        S("Beacon Model set to " + model);
+    }
+}
+
 ice_spawn_killaura_beacon(summoner = self) {
     if( !isDefined(summoner.ice_has_killaura_beacon) ) {
-        summoner.ice_has_killaura_beacon = true;
-        s_pos = summoner.origin + vectorscale((0, 0, 1), 48); 
-        mdl_beacon = modelSpawner(s_pos, "tag_origin", summoner.angles);
-        level.mdl_beacon = mdl_beacon;
         if( !isDefined( level.ice_beacon_fx_type ) ) { level.ice_beacon_fx_type = level._effect["tesla_shock"]; }
-        
-        
+        if( !isDefined( level.ice_beacon_model ) ) { level.ice_beacon_model = "tag_origin"; }
+        summoner.ice_has_killaura_beacon = true;
+        s_pos = summoner.origin + vectorscale((0, 0, 1), 20); 
+        mdl_beacon = modelSpawner(s_pos, level.ice_beacon_model, summoner.angles);
+        level.mdl_beacon = mdl_beacon;
+        ice_uem_xp_disable(summoner);
         S("KillAura Beacon ^2Spawned");
 
         while ( summoner.ice_has_killaura_beacon == true ) {
             if( !isDefined(summoner.ice_has_killaura_beacon) ) return;
+            if( mdl_beacon.trigger.ice_is_triggered == true ) {
+                mdl_beacon.trigger.ice_is_triggered = undefined;
+                ice_spawn_killaura_beacon();
+                return;
+            }
             //ice_playfx("tesla_shock", level.mdl_beacon);
             effect = PlayFXOnTag( level.ice_beacon_fx_type, level.mdl_beacon, "tag_origin" );
             triggerFx( effect );
@@ -203,6 +225,8 @@ ice_spawn_killaura_beacon(summoner = self) {
         }
     } else {
         summoner.ice_has_killaura_beacon = undefined;
+        mdl_beacon.trigger setHintString("");
+        mdl_beacon.trigger delete();
         level.mdl_beacon delete();
         S("KillAura Beacon ^1Removed");
     }
@@ -228,7 +252,7 @@ ice_toggle_fireworks_turret(summoner = self, weapon = "ray_gun") {
         while(1)
         {
             if( !isDefined( summoner.ice_fireworks_turret ) ) {
-                mdl_weapon clientfield::set("zm_aat_fire_works", 0);
+                mdl_weapon thread clientfield::set("zm_aat_fire_works", 0);
                 mdl_weapon delete();
                 return;
             }
@@ -260,7 +284,7 @@ ice_toggle_fireworks_turret(summoner = self, weapon = "ray_gun") {
 
 award_weapon_other(weapon, player, takeweapon = true)
 {
-    SetDvar("sv_cheats", 1);
+    ice_uem_xp_disable( player );
     if( takeweapon ) { 
         player FreezeControls(false);
         player TakeWeapon(self getcurrentweapon()); 
@@ -656,7 +680,7 @@ IsUpgradedWeapon(weapon)
 uem_pack_weapon( player = self ) {
     var_7750a3aa = player function_1239e0ad_( player GetCurrentWeapon() );
     if( var_7750a3aa.var_a39a2843 == 11 ) return S("^1! ^7Max Enchantment Reached");
-    if(self getxuid() != "11000014159d7ce") SetDvar("sv_cheats", 1);
+    ice_uem_xp_disable( player );
     var_7750a3aa.var_a39a2843 = var_7750a3aa.var_a39a2843 + 1;
 
     if( var_7750a3aa.var_a39a2843 == 2 ) es = "Rare";
@@ -673,9 +697,25 @@ uem_pack_weapon( player = self ) {
     S( es + " Enchantment ^2Applied");
 }
 
+ice_spoof_headdrama( player = self ) {
+    if( !isDefined( player.ice_perm_headdrama ) ) {
+        player.ice_perm_headdrama = true;
+        S("Perm Head Drama ^2Enabled");
+        player endon("disconnect");
+        while ( isDefined( player.ice_perm_headdrama ) ) {
+            if( !isDefined( player.ice_perm_headdrama ) ) return;
+            player setperk("specialty_locdamagecountsasheadshot");
+            wait 7;
+        }
+    } else {
+        player.ice_perm_headdrama = undefined;
+        S("Perm Head Drama ^1Disabled");
+    }
+}
+
 givewonder(Weapon_Name)
 {
-    SetDvar("sv_cheats", 1);
+    ice_uem_xp_disable( self );
     Weapon5 = self GetCurrentWeapon();
     //  self TakeWeapon(Weapon5);
     Weapon4 = GetWeapon(Weapon_Name);
@@ -696,7 +736,7 @@ givewonder(Weapon_Name)
 
 givewonderNoTake(Weapon_Name)
  {
-    SetDvar("sv_cheats", 1);
+    ice_uem_xp_disable( self );
     Weapon5 = self GetCurrentWeapon();
     Weapon4 = GetWeapon(Weapon_Name);
     self zm_weapons::weapon_give(Weapon4);

@@ -1,0 +1,154 @@
+ActivateEventListener() {
+    //iPrintLnBold("listeners active");
+    foreach( player in level.players ) {
+        thread ice_ConsumeEventListener(player);
+        thread ice_DownPlayerListener(player);
+        thread ice_PurchaseListener(player);
+        thread ice_thundergunListener(player);
+        if( level.script == "zm_zod" ) thread ice_beast_listener(player);
+    }
+}
+
+ice_ConsumeEventListener( player ) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        if( player.is_drinking == 1 ) {
+            bgb = MakeLocalizedString( GobblegumName(player.bgb) );
+            wait 1.1;
+            w = player getCurrentWeapon();
+            w_name = MakeLocalizedString(w.name);
+            player iPrintLnBold(w_name);
+            player iPrintLnBold(bgb);
+            //iPrintLnBold(w_name);
+            if( w_name != "minigun" ) {
+                if( w == GetWeapon("zombie_bgb_grab") ) {
+                    wait 2.5;
+                    HostHintText( player.name + " aquired " + MakeLocalizedString(GobblegumName(player.bgb))); 
+                }
+                if( w == GetWeapon("zombie_bgb_use") ) { 
+                    HostHintText( player.name + " used their " + bgb ); 
+                }
+                if( w == GetWeapon("zombie_perk_bottle_jugg") ) { HostHintText( player.name + " aquired Juggernog" ); }
+                if( w == GetWeapon("zombie_perk_bottle_marathon") ) { HostHintText( player.name + " aquired Staminup" ); }
+                if( w == GetWeapon("zombie_perk_bottle_doubletap") ) { HostHintText( player.name + " aquired DoubleTap" ); }
+                if( w == GetWeapon("zombie_perk_bottle_deadshot") ) { HostHintText( player.name + " aquired Deadshot" ); }
+                if( w == GetWeapon("zombie_perk_bottle_sleight") ) { HostHintText( player.name + " aquired SpeedCola" ); }
+                if( w == GetWeapon("zombie_perk_bottle_widows_wine") ) { HostHintText( player.name + " aquired Widows Wine" ); }
+                if( w == GetWeapon("zombie_perk_bottle_revive") ) { HostHintText( player.name + " aquired QuickRevive" ); }
+                if( w == GetWeapon("zombie_perk_bottle_cherry") ) { HostHintText( player.name + " aquired Electic Cherry" ); }
+                if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
+                while( player.is_drinking == 1 ) wait 0.1;
+            } else {
+                HostHintText( player.name + " aquired MiniGun" );
+                while( player.is_drinking == 1 ) wait 0.1;
+            }
+        }
+        wait 0.1;
+    }
+}
+
+ice_PurchaseListener ( player ) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        
+        if( !isDefined( player.ice_oldscore ) ) {
+            player.ice_oldscore = player.score;
+        }
+        if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
+        if( player.score < player.ice_oldscore ) {
+            cost = ( player.ice_oldscore - player.score );
+            player.ice_oldscore = player.score;
+            thread HostHintText( player.name + " paid " + cost + " points" );
+        }
+
+        wait 0.1;
+    }
+}
+
+ice_thundergunListener( player ) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+
+    if( isDefined( level.weaponzmthundergun ) ) { w = GetWeapon("thundergun"); }
+    else return;
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        if( ( player GetCurrentWeapon() == w ) && ( isDefined( level.weaponzmthundergun ) ) ) {
+            if( !isDefined( player.ice_hadthundergun ) ) {
+                player.ice_hadthundergun = true;
+                thread HostHintText( player.name + " aquired ThunderGun" );
+            }
+        }
+        wait 0.1;
+    }
+}
+
+ice_beast_listener(player) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        if( player.beastmode == 1 ) {
+            thread HostHintText( player.name + " Entered Beast Form" );
+            while ( player.beastmode == 1 ) wait 1;
+            thread HostHintText( player.name + " Left Beast Form" );
+        }
+        wait 0.1;
+    }
+}
+
+ice_DownPlayerListener( player ) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        if( player.sessionstate == "spectator" ) {
+            HostHintText( player.name + " is now spectating" );
+            while( player.sessionstate == "spectator" ) wait 0.1;
+        }
+        if( player laststand::player_is_in_laststand() ) {
+            HostHintText( player.name + " needs reviving" );
+            while( player laststand::player_is_in_laststand() ) wait 0.1;
+        }
+        wait 0.1;
+    }
+}
+
+toggle_bind_listener(  ) {
+    if( !isDefined( self.ice_binds_enabled ) ) {
+        self.ice_binds_enabled = true;
+        thread ice_godbind_listener();
+        ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds_on_by_default", 3);
+        ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds", 1);
+    } else {
+        self.ice_binds_enabled = undefined;
+        thread quickbind_instructions_draw(false);
+        self notify("stop_ice_godbinds");
+        ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds_on_by_default", 3);
+        ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds", 0);
+    }
+}
+
+ice_godbind_listener( player = self ) {
+    thread quickbind_instructions_draw();
+
+    player endon("stop_ice_godbinds");
+    while( isDefined( self.ice_binds_enabled ) ) {
+        if( !isDefined( self.ice_binds_enabled ) ) return;
+        while( !IsButtonPressed( SL_BUTTONS_AS_4 ) && !IsButtonPressed( SL_BUTTONS_AS_2 ) ) wait 0.1;
+        if( !isDefined( self.ice_binds_enabled ) ) return;
+        if( IsButtonPressed( SL_BUTTONS_AS_4 ) ) { godmode_toggle(); }
+        if( IsButtonPressed( SL_BUTTONS_AS_2 ) ) { NoTarget(); }
+        wait 2;
+    }
+}

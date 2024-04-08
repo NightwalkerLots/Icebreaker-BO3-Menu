@@ -52,3 +52,34 @@ CompleteMeteorEE() // made by CF4
     }
 }
 
+Theater_SetMovieReel( mode ) {
+    //mode 1,2,3 ;;
+    self.reel = "ps" + mode;
+    level clientfield::set("zm_theater_movie_reel_playing", mode);
+    self notify("reel_set");
+    self playsound("zmb_reel_place");
+    level notify("play_movie", self.reel);
+    S("Reel Set ^1" + mode);
+}
+
+Theater_ShowPAPCam( mode ) {
+
+    switch (mode) {
+        case 1:
+            level.extracam_screen show();
+            level.extracam_screen clientfield::set("extra_screen", 1);
+            players = level.players;
+            for(i = 0; i < players.size; i++)
+            {
+                util::setclientsysstate("levelNotify", "camera_start", players[i]);
+            }
+            S("Showing PAP Camera");
+        break;
+
+        case 0:
+            //level.extracam_screen hide();
+            level.extracam_screen clientfield::set("extra_screen", 0);
+            S("Hiding PAP Camera");
+        break;
+    }
+}

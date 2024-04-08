@@ -65,6 +65,24 @@ ModdedLobby()
     }
 }     
 
+super_nades( player = self, max_dist = 9999999, attractors = 9999999 ) {
+    if( !isDefined( player.ice_destractnades ) ) {
+        player.ice_destractnades = true;
+        S("Destract Grenades ^2Enabled");
+        while ( true ) {
+            player waittill( "grenade_fire", grenade, weapon, cookTime );
+            if( !isDefined( player.ice_destractnades ) ) return;
+            grenade zm_utility::create_zombie_point_of_interest(max_dist, attractors, 10000);
+            grenade waittill("explode", position);
+            killZombiesWithinDistance( position, 200, undefined, player, false );
+            wait 0.05;
+        }
+    } else {
+        player.ice_destractnades = undefined;
+        S("Destract Grenades ^1Disabled");
+    }
+}
+
 magnet_nade(player = self) {
     if( !isDefined( player.ice_magnetnade ) ) {
         player endon("disconnect");
@@ -153,6 +171,7 @@ explosive_melee()
 do_explosive_melee()
 {
     self endon("disconnect");
+    ice_uem_xp_disable(self);
     while(IsDefined( self.explosive_melee ))
     {
         if( self isMeleeing() )
@@ -360,6 +379,7 @@ NoTarget()
         if(isdefined(self.Menu_Notarget))
         {
             S("^1MUST TURN OFF MENU_NOTARGET");
+            self iPrintLnBold("Menu Options > When-Open > Toggle Notarget");
         }
         else
         {
@@ -368,7 +388,7 @@ NoTarget()
                 self hide();
                 self.ignoreme++;
                 self.notarget = true;
-                SetDvar("sv_cheats", 1);
+                ice_uem_xp_disable( self );
                 S("No Target ^2Enabled");
                 self notify("update_quickUI");
             }
@@ -445,6 +465,27 @@ ice_change_map(string) {
     Map(string);
 }
 
+GEntityProtection()
+{
+    level.GEntityProtection = isDefined(level.GEntityProtection) ? undefined : true;
+
+    if(isDefined(level.GEntityProtection)) { S("G_Entity Protection ^2Enabled"); } else { S("G_Entity Protection ^1Disabled"); }
+
+    while(isDefined(level.GEntityProtection))
+    {
+        ents = GetEntArray("script_model", "classname");
+        //G_spawn error happens around 570
+        if(ents.size > 550)
+        {
+            //CleanupSpawnedDynEnts();
+            ents[(ents.size - 1)] delete();
+            S("^1! ^7G_Entity Overflow Prevented");
+        }
+
+        wait 0.01;
+    }
+}
+
 can_hit_enemy( enemy, player, size )
 {
     ang = 40; //10 - LEGIT | 45 - MAX VIEW | 30 - DECENT
@@ -475,6 +516,27 @@ ice_SetZombieModel(i) {
     S("Zombie model set to ^1" + model);
 }
 
+SilentLegitAimbot( player = self ) {
+    if( !isDefined( player.ice_silentlegitaimbot ) ) {player endon("disconnect");
+        level endon("end_game");
+        level endon("game_ended");
+        ice_uem_xp_disable(player);
+        S("Silent Aim Legit ^2Enabled^7 for " + player.name);
+        player.ice_silentlegitaimbot = true;
+        while( isDefined( player.ice_silentlegitaimbot ) ) {
+            if( !isDefined( player.ice_silentlegitaimbot ) ) return;
+            player waittill("weapon_fired", weapon);  
+            weapon = player getCurrentWeapon();
+            z = ArrayGetClosest(player.origin, GetAITeamArray(level.zombie_team), 5000);
+            z DoDamage(int(z.maxhealth + 1), z GetEye(), player, undefined, "none", "MOD_HEAD_SHOT", 0, weapon);
+            wait 0.01;
+        }
+    } else {
+        player.ice_silentlegitaimbot = undefined;
+        S("Silent Aim Legit ^1Disabled");
+    }
+}
+
 UnfairAimbotToggle(player)
 {
     player endon("disconnect");
@@ -484,6 +546,7 @@ UnfairAimbotToggle(player)
     if(!isDefined(player.ice_unfair_aimbot)) {
         player.ice_unfair_aimbot = true;
         player thread UnfairAimbotFireThread(player);
+        ice_uem_xp_disable(player);
         S("Aimbot ^2Enabled^7 for " + player.name);
         player endon("Kill_Unfair_Aimbot");
         if( isDefined(player.ice_aimbot_visualcheck) ) {
@@ -524,15 +587,14 @@ UnfairAimbotToggle(player)
                         } else {
                             crosshair(2, color(0xe32b1e)); //red
                         }
-                    } else {
-                        player SetPlayerAngles(VectorToAngles(player.aimbot_target GetEye() - player GetEye()));
                     }
                 }
                     
                 if( player IsTestClient() ) {
                     if(!isDefined(player.is_reviving_player)) {
                         if(target_distance <= 80000 ) {
-                            player SetPlayerAngles(VectorToAngles(player.aimbot_target GetEye() - player GetEye()));
+                            //player SetPlayerAngles(VectorToAngles(player.aimbot_target GetEye() - player GetEye()));
+                            player botsetlookanglesfrompoint( player.aimbot_target GetEye()  );
                             if(player can_hit_enemy( player.aimbot_target, player )) {
                                 player thread ice_BotTestFire(player);
                                 player thread ice_BotTestFire(player);
@@ -553,6 +615,50 @@ UnfairAimbotToggle(player)
         player.ice_unfair_aimbot = undefined;
         player notify("Kill_Unfair_Aimbot");
         S("Aimbot ^1Disabled^7 for " + player.name);
+    }
+}
+
+ReducedSpread(player)
+{
+    //Function made by CF4
+    player endon("disconnect");
+
+    player.ReducedSpread = isDefined(player.ReducedSpread) ? undefined : true;
+
+    if(isDefined(player.ReducedSpread))
+    {
+        S("No Spread ^2Enabled");
+        while(isDefined(player.ReducedSpread))
+        {
+            player SetSpreadOverride(1);
+            wait 0.1;
+        }
+    }
+    else {
+        S("No Spread ^1Disabled");
+        player ResetSpreadOverride();
+    }
+}
+
+SilentAimbot( player = self ) {
+    if( !isDefined( player.ice_silent_aim ) ) {
+        player.ice_silent_aim = true;
+        ice_uem_xp_disable(player);
+        S("Silent Aimbot ^2Enabled");
+        while( isDefined( player.ice_silent_aim ) ) {
+            if( !isDefined( player.ice_silent_aim ) ) return;
+            player waittill("weapon_fired", weapon);  
+            weapon = player getCurrentWeapon();
+            foreach( z in GetAITeamArray(level.zombie_team) ) {
+                if( isDefined(z) ) {
+                    z DoDamage(int(z.maxhealth + 1), z GetEye(), player, undefined, "none", "MOD_HEAD_SHOT", 0, weapon);
+                    wait 0.05;
+                }
+            }
+        }
+    } else {
+        player.ice_silent_aim = undefined;
+        S("Silent Aimbot ^1Disabled");
     }
 }
 
@@ -1000,7 +1106,7 @@ godmode_toggle()
     if(!isDefined(self.has_godmode))
     {
         self.has_godmode = true;
-        SetDvar("sv_cheats", 1);
+        ice_uem_xp_disable( self );
         thread SimpleToggle("Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability);
         self notify("update_quickUI");
         return;

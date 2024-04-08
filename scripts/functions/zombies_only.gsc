@@ -7,6 +7,7 @@
 #include scripts\zm\_zm_laststand;
 #include scripts\zm\_zm_spawner;
 #include scripts\shared\flag_shared;
+#include scripts\shared\scene_shared;
 #include scripts\zm\_zm_perk_juggernaut;
 #include scripts\zm\_zm_blockers;
 #include scripts\zm\_zm_utility;
@@ -123,6 +124,7 @@ zmb_killaura(player) {
     if(!isDefined(player.ice_killaura)) {
         player.ice_killaura = true;
         S("Kill Aura ^2Enabled");
+        ice_uem_xp_disable(player);
         if(!isDefined(player.ice_killaura_count)) {
             player.ice_killaura_count = 0;
         }
@@ -257,6 +259,7 @@ ai_disable_melee() {
     setdvar("ai_meleeRange", 0);
 	setdvar("ai_meleeWidth", 0);
 	setdvar("ai_meleeHeight", 0);
+    ice_uem_xp_disable(self);
     foreach(zombie in GetAITeamArray(level.zombie_team)) 
     {
         if(isdefined(zombie))
@@ -410,18 +413,14 @@ PO_Trigger(val) {
             wait 0.05;
         }
     }
-    if(val == 6) {//Burned Out
-        if(self.ice_burnedout == 6) {
-            self.ice_burnedout = 0;
-            self notify("BurnedOut_off");
-            S("Burned Out ^1DISABLED");
-            return;
+    if(val == 6) {// Tone Death
+        if( !isDefined( self.ice_tone_death ) ) {
+            self.ice_tone_death = true;
+            S("Tone Death ^2Enabled");
+        } else {
+            self.ice_tone_death = undefined;
+            S("Tone Death ^1Disabled");
         }
-        self.ice_burnedout = 6;
-        S("Burned Out Triggered");
-        self playsound("zmb_bgb_powerup_burnedout");
-        self clientfield::increment_to_player(("zm_bgb_burned_out" + "_1p") + "toplayer");
-	    self clientfield::increment(("zm_bgb_burned_out" + "_3p") + "_allplayers");
     }
 }
 
@@ -505,6 +504,7 @@ ice_enable_explosive_damage(player = self) {
         //player.bgb = "zm_bgb_danger_closest";
         player.var_abd23dd0 = 6;
         player.ice_explosive_damage = true;
+        ice_uem_xp_disable(player);
         S("Exposive Damage ^2Enabled^7 for " + player.name);
     } else {
         //player.bgb = "zm_bgb_danger_closest";
@@ -515,22 +515,26 @@ ice_enable_explosive_damage(player = self) {
 }
 
 Electric_Damage_CallBack(attacker, victim) {
+    ice_uem_xp_disable(attacker);
     zombies = GetAITeamArray(level.zombie_team);
     weapon = attacker getCurrentWeapon();
     level.zm_aat_dead_wire_lightning_chain_params.weapon = weapon;
     level.ice_lightning_chain_params = lightning_chain::create_lightning_chain_params(5, 10, 300, 20, 75, 0.11, 5, 100, 4, 1, 1, undefined, 0, 0);
 
-    //foreach( z in zombies ) {
-    //    distance = DistanceSquared(victim.origin, z.origin) / 1000;
-    //    if(distance <= 10) {
-    //        z lightning_chain::arc_damage_ent(victim, 1, level.zm_aat_dead_wire_lightning_chain_params);
-    //    }
-    //}
 	attacker.tesla_enemies = undefined;
 	attacker.tesla_enemies_hit = 1;
 	attacker.tesla_arc_count = 0;
 	attacker.tesla_firing = 1;
     victim lightning_chain::arc_damage(victim, attacker, 1, level.ice_lightning_chain_params);
+    //wait 0.5;
+    //if( isDefined( victim ) ) victim lightning_chain::arc_damage(victim, attacker, 1, level.ice_lightning_chain_params);
+    //wait 3;
+    //victim doDamage( victim.max_health + 1, victim.origin );
+    //foreach( z in attacker.tesla_arc_count ) {
+    //    if( isDefined( z ) ) {
+    //        z doDamage( z.max_health + 1, z.origin );
+    //    }
+    //}
     attacker.tesla_enemies_hit = 0;
 	attacker.tesla_firing = 0;
 }
@@ -570,7 +574,7 @@ PowerupBullets()
     }
 }
 
-vision_wobble()
+vision_wobble(amount = 1)
 {
     S("Bluring");
     setdvar("r_poisonFX_debug_amount", 0);
@@ -584,7 +588,6 @@ vision_wobble()
     setdvar("r_poisonFX_blurMin", 1);
     setdvar("r_poisonFX_blurMax", 8);
     delta = 0.064;
-    amount = 1;
     setdvar("r_poisonFX_debug_amount", amount);
     waitrealtime(3);
     while(amount > 0)
@@ -742,18 +745,126 @@ ice_damage_debugprint_toggle(  ) {
     }
 }
 
+ice_uem_xp_monitor( player = self ) {
+    if( !isDefined( player.var_b74a3cd1["xp"] ) ) {
+        S("UEM is not loaded");
+        return;
+    }
+    if( !isDefined( player.ice_uem_xp_monitor ) ) { 
+        player.ice_uem_xp_monitor = true; 
+        S("UEM XP Monitor ^2Enabled");
+    } else {
+        player.ice_uem_xp_monitor = undefined;
+        S("UEM XP Monitor ^1Disabled");
+        return;
+    }
+    if( !isDefined( player.ice_uem_var["old_xp"] ) ) {
+        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
+    }
+    while( isDefined( player.ice_uem_xp_monitor ) ) {
+        if( !isDefined( player.ice_uem_xp_monitor ) ) return;
+        while( player.ice_uem_var["old_xp"] == player.var_b74a3cd1["xp"] ) wait 0.1;
+        given_xp = ( player.var_b74a3cd1["xp"] - player.ice_uem_var["old_xp"] );
+        player iPrintLnBold( "XP : ^1" + given_xp );
+        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
+        wait 0.01;
+    }
+}
+
+ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
+    if( mode == 0 ) { // set xp mult
+        S("UEM XP Mult set to ^2" + val);
+        level.ice_uem_xp_mult = val;
+    }
+    if ( mode == 1 ) { //do xp mult logic
+        if( !isDefined( level.ice_uem_xp_mult ) || ( level.ice_uem_xp_mult == 0 ) ) return;
+        m = level.ice_uem_xp_mult;
+        i = int(950);
+        xp = player.var_b74a3cd1["xp"];
+        new_xp = xp + ( i * m );
+        e = (i*m);
+        //player iPrintLnBold("^1" + e);
+        player.var_b74a3cd1["xp"] = new_xp;
+    }
+}
+
+ice_test_uem_xpprint(  ) {
+    i = self.var_b74a3cd1["xp"];
+    self iPrintLnBold(i);
+}
+
+ice_uem_enable_xp(  ) {
+    self iPrintLnBold("XP Test Enabled");
+    foreach( player in level.players ) {
+        player.var_230ba247 = 0;
+        player.var_ed43a11c = 0;
+        player.pers["cheated_runs"] = 0;
+    }
+}
+
+ice_uem_xp_disable( player = self ) {
+    xp_disabled = 1;
+    if(player getxuid() == "11000014159d7ce") xp_disabled = 0;
+    if(player getxuid() == "110000117191c71") xp_disabled = 0;
+    if(  xp_disabled == 1 ) SetDvar("sv_cheats", 1);
+}
+
+ice_uem_xpfreeze_print_toggle( player = self ) {
+    if( !isDefined( player.ice_print_uem_xpdisable ) ) {
+        player.ice_print_uem_xpdisable = true;
+        S("UEM XP Pause Detection ^2Enabled");
+    } else {
+        player.ice_print_uem_xpdisable = undefined;
+        S("UEM XP Pause Detection ^1Disabled");
+    }
+}
+
+ice_detect_uem_xpfreeze( player = self ) {
+    if( ( isDefined( player.ice_uemcheck_var92ks0d9 ) ) && ( player.ice_uemcheck_var92ks0d9 == 1 ) ) return;
+    if( !isDefined( player.var_b74a3cd1["xp"] ) ) return;
+    if( !isDefined( player.ice_uem_var["old_xp"] ) ) {
+        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
+        return;
+    }
+    player.ice_uemcheck_var92ks0d9 = 1;
+    wait 1;
+    if(player.ice_uem_var["old_xp"] == player.var_b74a3cd1["xp"]) {
+        player iPrintLnBold( "^1! ^7UEM XP Disable ^1Detected" );
+    }
+    player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
+    wait 0.05;
+    player.ice_uemcheck_var92ks0d9 = 0;
+}
+
 do_uem_starter_pack() {
-    self thread LoseNoGums();
+    //self thread LoseNoGums();
     self thread powerup_magnet();
-    self thread toggle_demi();
+    toggle_demi_reduced( self );
+    self thread ice_spoof_headdrama( self );
     wait 0.25;
-    ice_super_melee();
-    self thread UnlimitedSprint();
+    ice_super_melee( self );
+    //self thread UnlimitedSprint();
     self thread AdjustPoints(1500);
     self thread ice_protection_toggles(self, "drink", "ignore");
     self thread uem_ammo_yeet(self);
+    self thread super_nades( self );
     do_starter_irony();
-    //self thread award_bgb("zm_bgb_self_medication");
+}
+
+do_stealth_starter() {
+    wait 10;
+    thread SimpleToggle( "Anti-Quit", serious::ToggleAntiquit, serious::ToggleAntiquit );
+    self thread super_nades( self );
+    self thread LoseNoGums();
+    self thread ice_spoof_headdrama( self );
+    do_perklimitslider(20);
+    ice_super_melee();
+    toggle_demi_reduced( self );
+    self thread UnlimitedSprint();
+    self thread ReducedSpread( self );
+    thread ToggleHostNotivs();
+    self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
+    SR("Dev Stealth Starter Pack...");
 }
 
 do_starter_pack()
@@ -764,12 +875,17 @@ do_starter_pack()
     do_perklimitslider(20);
     self FreezeControls(false);
     ice_do_hitmarkers();
+    self thread super_nades( self );
     self thread LoseNoGums();
     self thread powerup_magnet();
+    self thread ice_spoof_headdrama( self );
     wait 0.25;
+    toggle_demi_reduced( self );
     ice_super_melee();
+    thread ToggleHostNotivs();
     self thread AdjustPoints(1500);
     self thread UnlimitedSprint();
+    self thread ReducedSpread( self );
     wait 0.25;
     self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
     self thread award_bgb("zm_bgb_perkaholic");
@@ -866,6 +982,40 @@ set_roundNumber(number)
     level.round_number = number;
     world.var_48b0db18 = number ^ 115;
     SetRoundsPlayed(number);
+}
+
+tomb_set_weather( mode ) {
+    level notify("hash_149fa2ac");
+    if(mode == "snow") {
+		level.weather_snow = 1;
+		level.weather_rain = 0;
+		level.weather_vision = 2;
+		level.last_snow_round = level.round_number;
+        level clientfield::set("snow_level", level.weather_snow);
+        foreach( player in level.players) {
+            level util::set_lighting_state(2);
+        }
+	}
+    if(mode == "rain") {
+        level.weather_snow = 0;
+        level.weather_rain = 1;
+        level.weather_vision = 1;
+        level.last_rain_round = level.round_number;
+        level clientfield::set("rain_level", level.weather_rain);
+        foreach( player in level.players) {
+            level util::set_lighting_state(1);
+        }
+    }
+    if(mode == "clear") {
+        level.weather_snow = 0;
+        level.weather_rain = 0;
+        level.weather_vision = 3;
+        foreach( player in level.players) {
+            level util::set_lighting_state(3);
+        }
+    }
+    self clientfield::set_to_player("player_weather_visionset", level.weather_vision);
+    S("Weather set to ^2" + mode);
 }
 
 tomb_ee_steps(val) {
@@ -1071,7 +1221,7 @@ tomb_do_ee() {
     wait 0.25;
     level._cur_stage_name = "step_6";
     level flag::set("ee_all_players_upgraded_punch");
-    level notify("hash_ee01811f");
+    level notify("hash_ee01811f");  
     level notify("little_girl_lost_step_6_over");
     level.n_ee_step++;
     S("Step 6 ^2COMPLETED");
@@ -1857,7 +2007,16 @@ SpawnZombieArray(player, count = 0)
     S("Spawning ^2Complete");
 }
 
-SpawnZombie(player)
+SpawnBossZomb(player = self) {
+    thread KillAllZombies();
+    //SimpleToggle( "No Zombie Spawns", serious::ToggleZombSpawns, serious::ToggleZombSpawns );
+    level waittill("ice_allzkilled");
+    level.zombie_total = 0;
+    thread SpawnZombie(player, true);
+    iPrintLnBold("ZOMBIE BOSS SPAWNED ^7!");
+}
+
+SpawnZombie(player, boss = false)
 {
     if(!isdefined(player))
         return;
@@ -1901,10 +2060,20 @@ SpawnZombie(player)
         ai.angles = player.angles + vectorScale((0, 1, 0), 180);
         ai zombie_utility::set_zombie_run_cycle("run");
 
-        ai forceteleport(trace["position"], player.angles + vectorScale((0, 1, 0), 180));
+        ai forceteleport(player GetTraceOrigin(), player.angles + vectorScale((0, 1, 0), 180));
         wait .1;
         ai.find_flesh_struct_string = "find_flesh";
         ai doDamage(1, ai.origin, player);
+        if(boss == true) {
+            health = ( 500 * get_roundnumber() );
+            ai.maxhealth    = health;
+            ai.health       = health;
+            ai.ice_isBoss   = true;
+            ai.allowpain    = false;
+            ai.no_gib       = true; 
+            while( isDefined(ai) ) wait 0.5;
+            iPrintLnBold("Boss Defeated!");
+        }
     }
 }
 
@@ -1997,6 +2166,22 @@ bugfix_testfunc1() {
     }
 }
 
+toggle_unlimited_round() {
+    if( !isDefined( level.ice_inf_round ) ) {
+        level.ice_inf_round = true;
+        S("Unlimited Zombies ^2Enabled");
+        while( isDefined( level.ice_inf_round ) ) {
+            if( !isDefined( level.ice_inf_round ) ) return;
+            if( level.zombie_total < 100 ) level.zombie_total = 100;
+            wait 2;
+        }
+    } else {
+        level.ice_inf_round = undefined;
+        level.zombie_total = 0;
+        S("Unlimited Zombies ^1Disabled");
+    }
+}
+
 BugFix_ZombBar() {
     
     //in_enabled_playable_area()  bool
@@ -2055,6 +2240,8 @@ KillAllZombies()
             zombie kill();
         }
     }
+    wait 0.2;
+    level notify("ice_allzkilled");
     S("All Zombies ^1Killed");
 }
 
@@ -2350,11 +2537,10 @@ ToggleAutoRes()
     }
 }
 
-
 HeadLess()
 {
         Zombz = GetAiSpeciesArray("axis","all");
-        for(i=0;i<Zombz.size;i++)
+        for(i=0; i < Zombz.size; i++)
         {
             Zombz[i] DetachAll();
         }
@@ -2400,6 +2586,7 @@ toggle_unlimited_ammo()
         self.unlimited_ammo = true;
         thread SimpleToggle("Infinite Ammo", serious::InfiniteAmmo);
         self notify("update_quickUI");
+        ice_uem_xp_disable(self);
     }
     else 
     {
@@ -2409,10 +2596,23 @@ toggle_unlimited_ammo()
     }
 }
 
+toggle_demi_reduced( player = self ) {
+    if( !isdefined( player.ice_demigod_reduced ) ) {
+        ice_uem_xp_disable( player );
+        player.ice_demigod_reduced = true;
+        S("DemiGod Reduced Damage ^2Enabled");
+    } else {
+        player.ice_demigod_reduced = undefined;
+        S("DemiGod Reduced Damage ^1Disabled");
+    }
+}
+
 toggle_demi()
 {
     if(!isdefined(self.demigodd))
-    {   PERK_JUGGERNOG = 230;
+    {   
+        ice_uem_xp_disable( self );
+        PERK_JUGGERNOG = 230;
         self.demigod = true;
         self.demigodd = true;
         self.health = 230;
@@ -2823,6 +3023,7 @@ SummonPowerUp(i)
 
 Do_ZombYeet(player, val) {
     //if(!IsDefined(player)) {return S("target not defined");}
+    ice_uem_xp_disable(player);
     if(!IsDefined(val)) {val = 0;}
     if(player IsHost()) {
         player = self;
@@ -3365,6 +3566,40 @@ ice_smokeman() {
         self.ice_smokeman = undefined;
         self notify("ice_smokeman");
         S("Smoke Man ^1Disabled");
+    }
+}
+
+soe_enable_transformers() {
+    power_trigs = getentarray("use_elec_switch", "targetname");
+    foreach( trig in power_trigs ) {
+        i = trig.script_int;
+        if( isdefined(trig.script_int) )
+		{
+			level flag::set("power_on" + i);
+			level clientfield::set("zombie_power_on", trig.script_int + 1);
+		}
+        i thread scene::play("p7_fxanim_zm_zod_power_box_bundle", trig);
+        i clientfield::set("transformer_light_switch", i);
+        i playsound("zmb_bm_interaction_machine_start");
+        i clientfield::set("bminteract", 0);
+    }
+}
+
+zod_nocursesleep(player) {
+    if( !isDefined( player.ice_nocursesleep ) ) {
+        player.ice_nocursesleep = true;
+        player endon("disconnect");
+        S("No Curse Sleep ^2Enabled");
+        while( isDefined(player.ice_nocursesleep) ) {
+            if(!isDefined(player.ice_nocursesleep)) return;
+            if(!isDefined(player)) return;
+            player.beastmana = 1;
+            player.beastlives = 1;
+            wait 1;
+        }
+    } else {
+        player.ice_nocursesleep = undefined;
+        S("No Curse Sleep ^1Disabled");
     }
 }
 

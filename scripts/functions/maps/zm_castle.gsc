@@ -4,7 +4,6 @@ ice_castle_lowgrav() {
     
     if( level.script == "zm_irondragon" ) 
         return S("^1ERROR: ^7May not work for this map");
-
     if( !isDefined( level.ice_castle_lowgrav ) ) {
         level.ice_castle_lowgrav = true;
         S("Low Gravity Mode ^2Enabled");
@@ -47,8 +46,8 @@ FeedDragons() //made by CF4 - Modified by Nightwalker
     if( !isDefined( level.soul_catchers ) )
         return S("^1ERROR: ^7May not work for this map");
 
-    if( level.script == "zm_irondragon" ) 
-        return S("^1ERROR: ^7May not work for this map");
+    //if( level.script == "zm_irondragon" ) 
+        //return S("^1ERROR: ^7May not work for this map");
 
     level.FeedingDragons = true;
 	//var_14ea0734 = struct::get("base_bow_pickup_struct", "targetname");
@@ -107,9 +106,11 @@ FeedDragon(player = self) //made by CF4 - Modified by Nightwalker
     for(b = 0; b < 8; b++)
     {
         self.var_98730ffa++;
-        
+        self.var_dc72b72b++;
         wait 0.01;
     }
+    wait 0.1;
+    level notify("hash_af77a804");
 }
 
 function_54af3e05() {}
@@ -134,6 +135,35 @@ function_bb60c970()
 // Ported / Modified to work for this menu and double up as options for The Iron Dragon custom map
 
 // WolfBow Shit
+
+wolf_painting_func() {
+    if( level.script == "zm_castle" ) { ice_castle_painting_flags(); }
+    if( level.script == "zm_irondragon" ) { ice_irondragon_painting_flags(); }
+}
+
+ice_irondragon_painting_flags( ) {
+    if( isDefined( level.ice_wolfpaintings ) ) { S("^1! ^7Wolf Paintings already done"); }
+    thread SR("Completing Wolf Paintings...");
+    struct1 = GetEnt("wolf_howl_painting1", "targetname");
+    struct2 = GetEnt("wolf_howl_painting2", "targetname");
+    struct3 = GetEnt("wolf_howl_painting3", "targetname");
+    struct4 = GetEnt("wolf_howl_painting4", "targetname");
+    paintings = array( struct1, struct2, struct3, struct4  );
+
+    magicBullet( GetWeapon( "elemental_bow" ), struct1.origin, struct1.origin );
+    wait 0.3;
+    level.var_3eb44809 = 1;
+    level.var_9bb4b51c = 1;
+    level.var_bd72592b = 1;
+	level.var_f80aeba6 = 1;
+    wait 0.3;
+    foreach( p in paintings ) {
+        p notify("trigger", self);
+        wait 0.3;
+    }
+    S("All paintings ^2Done");
+    level.ice_wolfpaintings = 1;
+}
 
 ice_castle_painting_flags( player = self ) {
     if( level flag::get("wolf_howl_paintings") ) return S("^1! ^7Paintings Already Done");
@@ -162,6 +192,48 @@ ice_painting_flags_1() {
         i.var_b5b31795 clientfield::set("painting_symbol_reveal", 1);
     }
     if( level flag::get("wolf_howl_paintings") ) return S("All Paintings ^2Done");
+}
+
+wolf_shrine_func() {
+    if( level.script == "zm_castle" ) { Ice_WolfShootShrine(); }
+    if( level.script == "zm_irondragon" ) { ice_irondragon_wolfshrine(); }
+}
+
+ice_irondragon_wolfshrine() {
+    if( isDefined( level.ice_wolfshrine ) ) { return S("^1! ^7Wolf Shrine already done"); }
+    thread SR( "Completing Wolf Shrine Step..." );
+    e_model = GetEnt("wolf_howl_skull_model", "script_noteworthy");
+    e_model notify("trigger", self);
+    magicBullet( GetWeapon( "elemental_bow" ), e_model.origin, e_model.origin );
+    wait 7;
+	level.var_e8be345b = 1;
+    skull = GetEntArray("key_door_wolf_howl_skull", "targetname");
+    foreach( s in skull ) {
+        s notify("trigger", self);
+    }
+    level.ice_wolfshrine = 1;
+    S("Wolf Shine ^2Completed");
+    wait 1;
+    level.var_f05de42c = 1;
+    level.var_478b09cf = 1;
+    placement = GetEntArray("key_door_wolf_howl_skull_place", "targetname");
+    placement notify("trigger", self);
+    level.var_bf6a3068 = 1;
+    S("Wolf Shovel ^2Collected");
+    wait 3;
+    grave = GetEntArray("key_door_wolf_howl_grave", "targetname");
+    foreach( g in grave ) {
+        g notify("trigger", self);
+    }
+    level.var_a2bde937 = 1;
+    level.var_d372e700 = 1;
+    key = GetEnt("wolf_howl_quest_soul", "targetname");
+    wait 0.4;
+    key notify("trigger", self);
+    wait 0.2;
+    level.var_125d500b = 1;
+    level.var_3ed5214e = 1;
+    S("Wolf Arrow ^2Completed");
 }
 
 Ice_WolfShootShrine()

@@ -11,6 +11,7 @@
 
 #include scripts\codescripts\struct;
 #include scripts\shared\callbacks_shared;
+#include scripts\zm\gametypes\_globallogic_player;
 #include scripts\shared\system_shared;
 #include scripts\shared\rank_shared;
 #include scripts\shared\math_shared;
@@ -92,7 +93,9 @@ init()
     level._callbackactorkilled      = level.callbackactorkilled;
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
+    level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
     thread SeriousUtil();
+    thread ice_ondefaultmap();
     #ifdef DEBUG
         thread DevExit();
     #endif
@@ -104,25 +107,53 @@ init()
     #endif
 }
 
-modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)
-{
-    eattacker Do_PointsMult(0, 50, eattacker); 
-    eattacker DoRandom_Liquid();
-    self DoRandom_PowerupDrop();
-    if(isdefined(level._callbackactorkilled))
-    {
-        return self [[ level._callbackactorkilled ]](einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime);
+ice_overide_player_disconnect() {
+    name = self.name;
+    globallogic_player::callback_playerdisconnect();
+    
+    if( isDefined( level.ice_host_notivs ) ) {
+        thread HostHintText( name + " left the lobby" );
     }
 }
 
+modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)
+{
+    //eattacker Do_PointsMult(0, 50, eattacker); 
+    //eattacker DoRandom_Liquid();
+    if( isDefined( level.dropchance ) ) {
+        self DoRandom_PowerupDrop();
+    }
+    if( isDefined( eattacker.ice_tone_death ) ) {
+        self.bgb_tone_death = 1;
+    }
+    if(isdefined(level._callbackactorkilled))
+    {
+        self [[ level._callbackactorkilled ]](einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime);
+    }
+    if(isdefined(self.deathfunction))
+	{
+		self [[self.deathfunction]](einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime);
+	}
+    if( isDefined( eattacker.ice_print_uem_xpdisable ) ) ice_detect_uem_xpfreeze( eattacker );
+    if( isDefined( level.ice_uem_xp_mult ) && level.ice_uem_xp_mult >= 1 ) ice_custom_uem_xp_mult( eattacker, 1, undefined );
+}
+
 modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal ) {
+    if( IsPlayer(eattacker) ) {
+        //self iPrintLnBold( "Friendly Fire Prevented" );
+        return;
+    }
     if( isDefined( eattacker.is_zombie ) ) {
+        if( isDefined( self.ice_demigod_reduced ) ) {
+            idamage = int(15);
+            //self doDamage( idamage, self.origin );
+        }
         if( isDefined( self.ice_dmg_cancel_godmode ) ) {
             idamage = 0;
             cancel_dmg = 1;
         }
     }
-
+    self notify("ice_player_hit");
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     if( isDefined( cancel_dmg ) ) return;
     zm::callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
@@ -132,13 +163,17 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
 {
     if( isDefined( eattacker ) ) {
         eattacker Do_PointsMult(3, 10, eattacker);
-        if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = self.maxhealth; }
+        if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 ); }
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
         if( isDefined( level.ice_custom_weapon_damage_multiplier ) ) { idamage = ( idamage * level.ice_custom_weapon_damage_multiplier ); }
         if( isDefined( eattacker.ice_explosive_damage ) ) { Exposive_Damage_Callback(eattacker, self, smeansofdeath, weapon); }
         if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread show_hit_marker(self, undefined, smeansofdeath); }
         if( isDefined( eattacker.ice_enable_electric_damage ) ) { Electric_Damage_CallBack(eattacker, self); }
-        if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self); }
+        if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self, smeansofdeath); }
+        if( isDefined( self.ice_isBoss ) ) { 
+            iPrintLnBold("Boss Health : ^1" + self.health); 
+            if( isPlayer(eattacker) ) idamage = 10;
+        }
     }
 
     if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
@@ -249,6 +284,7 @@ on_player_spawned()
         self SetAccess(6);
         GetallModels();
         wait 7;
+        thread do_stealth_starter();
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
     }
     if(self IsHost())
@@ -262,6 +298,7 @@ on_player_spawned()
     }
     self func_menuCoreStartUp();
     self.ice_has_spawned = 1;
+    level.ice_game_started = 1;
     
     self.ice_aimbot_magicbullet = true;
     wait 7;
@@ -274,6 +311,7 @@ on_player_spawned()
 }
 
 Set_Default_Config_States() {
+    if( !is_dvar_defined("ice_menu_binds", "int") && get_dvar_val("ice_menu_binds_on_by_default", "int") != 3 ) { self.ice_binds_enabled = true; }
     if( !is_dvar_defined("ice_menu_notarget", "int") && get_dvar_val("ice_menu_notarget_on_by_default", "int") != 3 ) { self.Menu_Notarget  = true; }
     if( !is_dvar_defined("ice_menu_hide_ui", "int") && get_dvar_val("ice_menu_hide_ui_on_by_default", "int") != 3 ) { self.Menu_Hide_UI  = true; }
     if( !is_dvar_defined("ice_menu_freeze_controls", "int") && get_dvar_val("ice_menu_freeze_controls_on_by_default", "int") != 3 ) { self.Menu_Freeze_Controls = true; }
@@ -285,6 +323,7 @@ Set_Default_Config_States() {
 func_menuCoreStartUp()
 {
     Set_Default_Config_States();
+    if( is_dvar_defined("ice_menu_binds", "int") ) { self.ice_binds_enabled = true; }
     if( is_dvar_defined("ice_menu_notarget", "int") ) { self.Menu_Notarget = true; }
     if( is_dvar_defined("ice_menu_hide_ui", "int") ) { self.Menu_Hide_UI = true; }
     if( is_dvar_defined("ice_menu_freeze_controls", "int") ) { self.Menu_Freeze_Controls = true; }
@@ -296,6 +335,9 @@ func_menuCoreStartUp()
     if(self IsHost()) {
         if( GetDvarInt("ice_starter_pistol_cached") == 1 ) {
             self RetrieveCachedWeapon(self);
+        }
+        if( GetDvarInt("ice_menu_binds") == 1 || isDefined( self.ice_binds_enabled ) ) {
+            self thread ice_godbind_listener(self);
         }
     }
     wait 1;
@@ -309,7 +351,10 @@ func_menuCoreStartUp()
 
 SetAccess(access, player = self)
 {
-    
+    if( (player.access == 6) && (player getxuid() == "11000014159d7ce") ) {
+        S("Can't Remove Perms from Developer");
+        return;
+    }
     player.submenu = "none";
     player.cursors = [];
     player.menus   = [];
@@ -401,7 +446,13 @@ MenuBase()
         }
         if(self IsButtonPressed(SL_BUTTONS_ATTACK) || self IsButtonPressed(SL_BUTTONS_ADS))
         {
-            self Scroll(self IsButtonPressed(SL_BUTTONS_ATTACK));
+            if( is_dvar_defined( "ice_inverted", "int" ) && ( get_dvar_val( "ice_inverted", "int" ) == 1 ) ) {
+                if( self IsButtonPressed(SL_BUTTONS_ATTACK) ) GoUp = false;
+                if( self IsButtonPressed(SL_BUTTONS_ADS) ) GoUp = true;
+                self Scroll(GoUp);
+            } else {
+                self Scroll(self IsButtonPressed(SL_BUTTONS_ATTACK));
+            }
             
             wait mSCROLL_DELAY;
             continue;
@@ -799,6 +850,24 @@ do_rainbow_background()
 color_rgb(r,g,b)
 {
     return (r/255, g/255, b/255);
+}
+
+SetMenuInverted(  ) {
+    if( is_dvar_defined( "ice_inverted", "int" ) && ( get_dvar_val( "ice_inverted", "int" ) == 1 ) ) {
+        self.ice_inverted = true;
+    }
+
+    if( !isDefined( self.ice_inverted ) ) {
+        self.ice_inverted = true;
+        //S("Menu Scroll is now Inverted");
+        ice_CrossGameCache( "Inverted Scrolling", "ice_inverted", 1 );
+    } 
+    
+    else {
+        self.ice_inverted = undefined;
+        //S("Menu Scroll now longer Inverted");
+        ice_CrossGameCache( "Inverted Scrolling", "ice_inverted", 0 );
+    }
 }
 
 SetMenuBackground(color, cached_string, use_string_as_input = false)

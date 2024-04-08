@@ -1,4 +1,4 @@
-ICE V4.0 ( RELEASED 8/19/23 )
+ICE V4.0 ( FREE RELEASED 8/19/23 )
 
 - Added Widows Wine Nades in weapon options
 - Added Sound Options in host menu
@@ -39,7 +39,7 @@ ICE V4.0 ( RELEASED 8/19/23 )
 - Re-Organized Map Menu
 - The quick mods UI now only shows what main mods are on. And auto-resizes based on how many options are enabled
 
-ICE V4.1  ( Released )
+ICE V4.1  
 
 - Added Anti-Detection Options - Found in Basic Menu (Prevents Maps or Experience Mods from disabling options like godmode)
 - Added Drinking Protection to Basic options
@@ -56,11 +56,64 @@ ICE V4.1  ( Released )
 - Changes to Powerup Magnet ;; Can now be applied to other people in their basic options
 - Fixes to the Wolf Bow step options
 
-4.2 Changes ( Current Dev Build )
+4.2 Changes 
 
-- Added Unbreakable Shield in Weapon Options 
+- Added Unbreakable Shield in Weapon Options  
 - Added UEM Weapon Upgrade option in weapons menu (Disables XP)
 - Added UEM Force Exfil Option in Lobby Menu
-- Re-Organized player menu
+- Added 'Set Model' Options for killaura beacon
+- Added New Message style in message menu
+- Added New Silent Aimbot
+- Added New options in protection menu
+- Added New Demi-God Method
+- Added Destraction Nades in weapons menu (Act like monkeys)
+- Added more 'trigger gobble gum' options inside misc menu
+- Smoother controls on Mini Quick Menu
+- Re-Organized client menu
 - Replaced Zombie Counters on quickUI with Protections & Perks Counter
+- "button spam" option in message menu is easier to spam
+- Fixes to super-melee
 - Small Bug Fixes
+
+4.3 Changes 
+- Added Debug Options in Host Menu
+- Added No Spread in weapon options
+- Added Staff Projectiles in weapons/projectiles menu on origins
+- Added G_Entity Prevention in Basic Mods / Protections menu
+- Added 1st person spectate player method
+- Added Client Event notifications via menu options (Notifys when any player leaves, gets or uses perk/gobblegum, is down or starts spectating)
+- Re-organized Weapons Menu
+- Spawned Bots now have a proper aiming AI rather than snapping to zombies.
+- Updated Welcome Animation
+- Fixes to Silent Aimbot
+- Fixes to Destraction Nades
+- Fixes to Developer Access Protections
+
+4.4 Changes ( Current Pub Build )
++ Updated "Spawn Boss Zombie" option 
++ Re-Organized zombie menu
++ Added Player Purchase Notifications to event listener
++ Added Player aquired thundergun Notifications to event listener
++ Added quick binds for godmode and notarget ( Action Slot 4 & 2)
++ Added printed controls for new quick binds
++ Added Endless Zombies in zombie options
++ Added Weather Changer option for Origins
++ Added options to control Theater Screen on Kino
++ Added Toggle-able bind to print 'Zombies Left' count inside zombies menu
++ Added "Silent Aim Legit" aimbot option (Shoots/Kills closest zombie)
++ Fixed a bug where powerup drop chances were artificially boosted
++ Fixed where random points were added for no reason
++ Fixed rare occurance where liquid would be recieved for interactions and not kills
+- Prevented the Fireworks Damage Overide from Chain Reacting to itself or explosions due to it causing crashes on higher rounds
+
+4.5 Changes ( Dev Build) 
++ Added `Player entered/left beast mode` notifications for SOE
++ Added hint message of how to turn off `Menu NoTarget` when wanting to toggle `NoTarget` by itself
++ Added player's GobbleGum inside player info window via control options
++ Added option to Invert scroll controls in Menu Options
++ Changed GobbleGum Menu to print Gum Display Names instead of Gum ID to make options easier to read
++ Changed the Player aquired/used gobblegum notification to display the specific gum used/aquired
++ Fixed the "thundergun aquired" notification false flaging on players
++ Fixed a crash that could occur when toggling the even listener in menu options
+
+

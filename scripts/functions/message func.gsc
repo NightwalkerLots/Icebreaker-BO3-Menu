@@ -9,8 +9,8 @@
 
 Print_button_Loop() {
     level._ice_buttons = ["^BBUTTON_ZM_VIAL_ICON^", "^BBUTTON_UNLOCK_TOKEN^", "^BBUTTON_UNLOCK_TOKEN_CP^", "^BBUTTON_CRYPTO_KEY_ICON^", "^BBUTTON_COD_POINT_ICON^", "^BBUTTON_REGISTERED_SYMBOL^"];
-    self endon("ice_stop_button_loop");
-    self.ice_button_loop["reset"] = 0;
+
+    reset = 0;
     while(1) {
         wait 0.2;
         self.ice_button_loop["old_select"] = self.ice_button_loop["select"];
@@ -23,9 +23,13 @@ Print_button_Loop() {
         if( self.ice_button_loop["select"] == self.ice_button_loop["old_select"] ) { self.ice_button_loop["select"] = RandomIntRange(0, 5); }
         i = level._ice_buttons[self.ice_button_loop["select"]];
         printforall(i + i + i + i + i + i + i);
-        self.ice_button_loop["reset"] = (self.ice_button_loop["reset"] + 1);
-        if(self.ice_button_loop["reset"] >= 10) return self notify("ice_stop_button_loop");
+        reset = (reset + 1);
+        if(reset >= 12) return;
     }
+}
+
+Do_ButtonSpam( player = self ) {
+    player thread Print_button_Loop();
 }
 
 print_origin(player) {
@@ -49,6 +53,18 @@ Print_Current_Weapon() {
     return i;
 }
 
+ToggleHostNotivs(  ) {
+    level.ice_host_notivs = isDefined(level.ice_host_notivs) ? undefined : true;
+    if( isDefined( level.ice_host_notivs) ) { 
+        S("Event notifications ^2Enabled"); 
+        ActivateEventListener();
+    }
+    else { 
+        S("Event notifications ^1Disabled"); 
+        level notify("stop_all_event_listeners");
+    }
+}
+
 S(i)
 {
     if(!isdefined(self.lui_alerts)) {
@@ -59,6 +75,7 @@ S(i)
             self iPrintLnBold(i);
             self notify("kill_lui");
             self closeluimenu(level.scene_error_hud);
+            
             return;
         }
         self thread lui_draw(i);
@@ -177,25 +194,31 @@ UserMessage_self(Message, player)
     }
 } 
 
-Display_yes_message() {
+Display_yes_message( method = "print" ) {
     random_messages = [ "Yes", "absolutely", "Sure", "For Sure", "affirmitive", "Yup", "I'm For it" ];
     i = Array::random(random_messages);
-    printforall(i);
+
+    if( method == "print" ) printforall(i);
+    if( method == "hint" ) CustomHintText(i);
 }
 
-Display_no_message() {
+Display_no_message( method = "print" ) {
     random_messages = [ "No", "Absolutely Not", "That'll be a no", "Nope", "I don't think so", "Negative" ];
     i = Array::random(random_messages);
-    printforall(i);
+
+    if( method == "print" ) printforall(i);
+    if( method == "hint" ) CustomHintText(i);
 }
 
-Display_maybe_message() {
+Display_maybe_message( method = "print" ) {
     random_messages = [ "Maybe", "Not sure", "Will have to think", "I'll think about it", "Hmm...", "Not sure on that" ];
     i = Array::random(random_messages);
-    printforall(i);
+
+    if( method == "print" ) printforall(i);
+    if( method == "hint" ) CustomHintText(i);
 }
 
-Display_Random_ModMessage() {
+Display_Random_ModMessage( method = "print" ) {
     level._ice_buttons = ["^BBUTTON_ZM_VIAL_ICON^ ", "^BBUTTON_UNLOCK_TOKEN^ ", "^BBUTTON_UNLOCK_TOKEN_CP^ ", "^BBUTTON_CRYPTO_KEY_ICON^ ", "^BBUTTON_COD_POINT_ICON^ ", "^BBUTTON_REGISTERED_SYMBOL^ "];
     b1 = Array::random(level._ice_buttons);
     b2 = Array::random(level._ice_buttons);
@@ -230,7 +253,8 @@ Display_Random_ModMessage() {
         b1 + b1 + cc + " ICEBREAKER V4 ^7" + b4 + b4
     ];
     i = Array::random(random_messages);
-    printforall(i);
+    if( method == "print" ) printforall(i);
+    if( method == "hint" ) CustomHintText(i);
 }
 
 Redraw_Quickui()
@@ -331,7 +355,7 @@ crosshair(bool, value) {
         if(!isdefined(self.draw_crosshair)) {
             S("Crosshair is now ^2ON");
             self.draw_crosshair = true;
-            
+            SetDvar("cg_drawCrosshair", 0);
             vertical = self createRectangle("CENTER", "CENTER", 0, 0, self.cross_thickness, self.cross_size_vertical, self.cross_color, 0, 0, "white");
             vertical FadeOverTime(.3);
             vertical.alpha = 1; 
@@ -347,6 +371,7 @@ crosshair(bool, value) {
             {
                 ui destroy();
             }  
+            SetDvar("cg_drawCrosshair", 1);
             self.draw_crosshair = undefined;
         }
     }
@@ -655,13 +680,67 @@ do_rainbow_message1()
     }
 }
 
+toggle_zc_bind( player = self ) {
+    if( !isDefined( player.zc_bind ) ) {
+        player.zc_bind = true;
+        thread S("Zombie Count Bind ^2Enabled");
+        player iPrintLnBold("Press ^1Interact ^7to print zombies left");
+
+        while( isDefined( player.zc_bind ) ) {
+            if( !isDefined( player.zc_bind ) ) return;
+            while( !IsButtonPressed( SL_BUTTONS_USE ) ) wait 0.1;
+            if( !isDefined( player.zc_bind ) ) return;
+            if( IsButtonPressed( SL_BUTTONS_USE ) && !isDefined(player.isOpen) ){
+                i = ( level.zombie_total + getZombz().size );
+                thread S("^1"+ i +" ^7Zombies Left");
+            }
+            wait 2;
+        }
+    } else {
+        player.zc_bind = undefined;
+        S("Zombie Count Bind ^1Disabled");
+    }
+}
+
+//font,fontSize, sorts, text, align, relative, x, y, alpha, color
+quickbind_instructions_draw( bool = true ) {
+    fadetime = int(1);
+    message = "^5QuickBinds ^7: ^5Press ^1[{+actionslot 4}] ^5for Godmode ^7/ ^1[{+actionslot 2}] ^5for NoTarget";
+    if( bool ) {
+        if( !isDefined( level.ice_game_started ) ) { while( level.ice_game_started != 1 ) wait 0.5; }
+        elm = self createText("small", 1, 1, message, "CENTER", "CENTER", 0, 235, 0,(1,1,1));
+        self.quickbindtext = elm;
+        elm FadeOverTime(fadetime);
+        elm.alpha = 1;
+    } else {
+        if( !isDefined(self.quickbindtext) ) return;
+        elm = self.quickbindtext;
+        elm FadeOverTime(fadetime);
+        elm.alpha = 0;
+        wait 1.1;
+        elm destroy();
+        self.quickbindtext = undefined;
+    }
+}
+
 //align, relative, x, y, width, height, color, sort, alpha, shader
 do_menu_welcome()
 {
     boxblack = self createRectangle("CENTER", "CENTER", 0, 190, 100, 10, (0,0,0), 0, 0, "white"); 
+    top_line = self createRectangle("CENTER", "CENTER", 0, 165, 90, 1, self.icecolor, 1, 0, "white");
+    bottom_line = self createRectangle("CENTER", "CENTER", 0, 217, 90, 1, self.icecolor, 1, 0, "white");
+
     boxblack FadeOverTime(fadetime);
     boxblack.alpha = 0.55; 
     boxblack ScaleOverTime(1.5, 390, 50);
+
+    top_line FadeOverTime(fadetime);
+    top_line.alpha = 0.75; 
+    top_line ScaleOverTime(1.5, 390, 5);
+
+    bottom_line FadeOverTime(fadetime);
+    bottom_line.alpha = 0.75; 
+    bottom_line ScaleOverTime(1.5, 390, 5);
     wait .10;
     welcome1 = self CustomFadeTop("WELCOME^7 " + self.name + " ^7TO ^5ICEBREAKER V4");
     wait .75;
@@ -672,14 +751,42 @@ do_menu_welcome()
     boxblack FadeOverTime(1.7);
     boxblack.alpha = 0;
     boxblack ScaleOverTime(1.7, 100, 10);
+
+    top_line ScaleOverTime(1.7, 10, 5);
+    top_line FadeOverTime(fadetime);
+    top_line.alpha = 0; 
+
+    bottom_line ScaleOverTime(1.7, 10, 5);
+    bottom_line FadeOverTime(fadetime);
+    bottom_line.alpha = 0; 
     wait 3;
-    boxblack destroy();
-    welcome1 destroy();
-    welcome2 destroy();
+    bottom_line destroy();
+    top_line    destroy();
+    boxblack    destroy();
+    welcome1    destroy();
+    welcome2    destroy();
     wait .1;
     thread hinthud();
 
 }
+
+CustomHintText( text, show_for_time = 5, font_scale = 1.75, ypos = 340 ) {
+    foreach(player in getplayers())
+	{
+		player thread zm_equipment::show_hint_text(text, show_for_time, font_scale, ypos);
+	}
+}
+
+HostHintText( text, show_for_time = 5, font_scale = 1.4, ypos = 340 ) {
+    foreach(player in getplayers()) {
+       if( player IsHost() ) {
+            player notify("hide_equipment_hint_text");
+            wait 0.01;
+            player zm_equipment::show_hint_text(text, show_for_time, font_scale, ypos);
+       }
+    }
+}
+
 CustomFadeTop(message)
 {
     element4 = self createText("default", 1.8, 1, message, "CENTER", "CENTER", 0, 190, 0,(1,1,1));

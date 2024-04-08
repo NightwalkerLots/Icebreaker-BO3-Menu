@@ -1,6 +1,5 @@
 PlayerToMe(player)
 {
-
   player SetOrigin(self.origin + (+10, 0, 0));
   S("Player ^2Summoned");
     
@@ -122,7 +121,7 @@ uem_godmode( player = self ) {
         player.max_health = 200;
         player.health = 200;
         S(player.name + " Spoof Godmode ^2Enabled");
-        SetDvar("sv_cheats", 1);
+        ice_uem_xp_disable( player );
         while( isDefined( player.ice_uem_godmode ) ) {
             if( !isDefined( player.ice_uem_godmode ) ) return;
             player.max_health = 200;
@@ -143,6 +142,7 @@ ice_protection_demigod_method( player = self, type ) {
         if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
         if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
         if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
         w = player getCurrentWeapon();
         w_name = MakeLocalizedString( w.name );
         if( action == true && ( w_name != "minigun" ) ) {
@@ -161,6 +161,7 @@ ice_protection_killaura_method( player = self, type ) {
         if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
         if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
         if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
         w = player getCurrentWeapon();
         w_name = MakeLocalizedString( w.name );
         if( action == true && ( w_name != "minigun" ) ) {
@@ -179,6 +180,7 @@ ice_protection_ignore_method( player = self, type ) {
         if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
         if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
         if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
         w = player getCurrentWeapon();
         w_name = MakeLocalizedString( w.name );
         if( action == true && ( w_name != "minigun" ) ) {
@@ -204,6 +206,7 @@ ice_protection_ammo_method( player = self, type ) {
         if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
         if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
         if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
         w = player getCurrentWeapon();
         w_name = MakeLocalizedString( w.name );
         if( action == true && ( w_name != "minigun" ) ) {
@@ -215,9 +218,64 @@ ice_protection_ammo_method( player = self, type ) {
     }
 }
 
+ice_protection_ww_method( player = self, type ) {
+    while( isDefined( player.ice_protections[type] ) ) {
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+            zombies = GetAITeamArray(level.zombie_team);
+            foreach( z in zombies ) {
+                if( distancesquared( z.origin, player.origin ) <= 20000 ) {
+                    if(isdefined(z))
+                    {
+                        z.b_widows_wine_slow = 1;
+                        z asmsetanimationrate(0.7);
+                        z clientfield::set("widows_wine_wrapping", 1);
+                    }
+                }
+            }
+        }
+        wait 0.05;
+    }
+}
+
+ice_protection_Electric_method( player = self, type ) {
+    while( isDefined( player.ice_protections[type] ) ) {
+        if( !isDefined( player.ice_protections[type] ) ) return;
+        if( type == "reload" ) { if( player IsReloading() ) action = true; else { action = false; } }
+        if( type == "drink" ) { if( player.is_drinking == 1 ) action = true; else { action = false; } }
+        if( type == "crouch" ) { if( player GetStance() == "crouch" ) action = true; else { action = false; } }
+        if( type == "melee" ) { if( player IsMeleeing() ) action = true; else { action = false; } }
+        if( type == "slide" ) { if( player IsSliding() ) action = true; else { action = false; } }
+        if( type == "get hurt" ) { if( player.ice_ishurt == 1 ) action = true; else { action = false; } }
+        w = player getCurrentWeapon();
+        w_name = MakeLocalizedString( w.name );
+        if( action == true && ( w_name != "minigun" ) ) {
+            zombies = GetAITeamArray(level.zombie_team);
+            foreach( z in zombies ) {
+                if( distancesquared( z.origin, player.origin ) <= 8000 ) {
+                    if(isdefined(z))
+                    {
+                        Electric_Damage_CallBack(player, z);
+                    }
+                }
+            }
+        }
+        wait 0.05;
+    }
+}
+
 ice_protection_toggles( player = self, type, method ) {
     if( !isDefined( player.ice_protections[type] ) ) {
         player.ice_protections[type] = true;
+        player thread HurtListener( player );
         S("Now using ^2" + method + "^7 when you ^2" + type);
         switch ( method ) {
             case "ignore":
@@ -234,6 +292,14 @@ ice_protection_toggles( player = self, type, method ) {
 
             case "ammo":
                 ice_protection_ammo_method( player, type );
+            break;
+
+            case "ww":
+                ice_protection_ww_method( player, type );
+            break;
+
+            case "electric":
+                ice_protection_Electric_method( player, type );
             break;
         }
     }
@@ -258,11 +324,40 @@ ice_unbreakable_shield( player = self ) {
 dmg_cancel_godmode( player = self ) {
     if( !isDefined( player.ice_dmg_cancel_godmode ) ) {
         player.ice_dmg_cancel_godmode = true;
-        SetDvar("sv_cheats", 1);
+        ice_uem_xp_disable( player );
         S(player.name + " DMG Cancel Godmode ^2Enabled");
     } else {
         player.ice_dmg_cancel_godmode = undefined;
         S(player.name + " DMG Cancel Godmode ^1Disabled");
+    }
+}
+
+ice_spectator_player_camera(spectator = self, player) {
+    if( isDefined(spectator.ice_is_spectating_player) ) {
+        return S("^1! ^7You're currently spectating in 3rd person");
+    }
+    if( !isDefined(spectator.ice_is_spectating_player_cam) ) {
+        player endon("disconnect");
+        S("Now Spectating " + player.name);
+        spectator.ice_is_spectating_player_cam = true;
+        spectator hide();
+        spectator EnableInvulnerability();
+        spectator.ignoreme = 1;
+        spectator CameraActivate( true );
+        while( isDefined(spectator.ice_is_spectating_player_cam) ) {
+            if(!isDefined(spectator.ice_is_spectating_player_cam)) return; 
+            pos = player GetWeaponMuzzlePoint() + (0,0,6);
+            angles = player GetAngles();
+            spectator CameraSetPosition(pos, angles);
+            wait 0.01;
+        }
+    } else {
+        S("No Longer Spectating " + player.name);
+        spectator show();
+        if(!isDefined(spectator.has_godmode)) spectator DisableInvulnerability();
+        if(!isDefined(spectator.notarget)) spectator.ignore = 0;
+        spectator.ice_is_spectating_player_cam = undefined;
+        spectator CameraActivate( false );
     }
 }
 
@@ -362,6 +457,8 @@ Crash_Game_Print( player = self ) { //Credits to zomboss for method idea
     if( player IsHost() ) return S("^1ERROR: ^7Can't Crash Player");
     if( !isDefined( player ) ) return;
     S("Crashing ^7" + player.name);
+    player iPrintlnBold("Get Crashed Nerd");
+    wait 1.5;
     player iPrintlnBold("^B");
 }
 
@@ -375,6 +472,8 @@ Crash_Game(player = self) {
     player endon("end_game");
     player endon("game_ended");
     S("Crashing ^7" + player.name);
+    player iPrintlnBold("Get Crashed Nerd");
+    wait 1.5;
     while( isDefined( player ) ) {
         if( !isDefined( player ) ) return;
         if( i != player ) return;
@@ -588,14 +687,27 @@ ice_fuck_player(player) {
     if(player getxuid() == "11000014159d7ce") {
         return S("Can't Troll Developer");
     }
-    SR("Fucking Up " + player.name);
+    thread SR("Fucking Up " + player.name);
+    wait 0.1;
     player thread PlayerTakeAmmo(player);
-    cli_AdjustPoints(player, -10000000);
+    cli_AdjustPoints(player, player.score);
+    wait 0.1;
     player DisableWeapons(player);
-    DerankPlayer(player);
+    player thread DerankPlayer(player);
+    wait 0.1;
+    thread ClanTagMod(player, "^B");
     player thread DownPlayer(player);
-    wait 0.6;
-    player zm_laststand::auto_revive(player);
+    wait 0.5;
+    player thread zm_laststand::auto_revive(player);
+    player thread ice_fuck_player_print(player);
+}
+
+ice_fuck_player_print(player) {
+    while( true ) {
+        if( !isDefined(player) ) return;
+        player iPrintLnBold("Get Fucked Asshole");
+        wait 0.5;
+    }
 }
 
 DerankPlayer(player)

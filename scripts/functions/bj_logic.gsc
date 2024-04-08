@@ -155,13 +155,13 @@ BlackJack(val1, val2)
             {
                 if(isdefined(self.BlackJack_Open))
                 {
-                    self.h1 = randomint( 11 );
+                    self.h1 = randomIntRange( 1, 11);
                     self.blackjack_ui["house"] SetText("^5?  " + h1);
                     self.started_game = true;
                     self.blackjack_double = undefined;
 
-                    C1 = randomint( 11 );
-                    C2 = randomint( 11 );
+                    C1 = randomIntRange( 1, 11);
+                    C2 = randomIntRange( 1, 11);
                     self.card1 = C1;
                     self.card2 = C2;
                     self.hand_val = (card1 + card2);
@@ -200,7 +200,7 @@ BlackJack(val1, val2)
                 }
                 if(isdefined(self.has_hand_val))
                 {
-                    C3 = randomint( 11 );
+                    C3 = randomIntRange( 1, 11);
                     self.hand_val = (hand_val + C3);
                     S("You draw a " + C3);
                     if(hand_val > 21)
@@ -279,7 +279,7 @@ BlackJack(val1, val2)
             }
             if(hand_val <= 21)
             {
-                h2 = randomint( 11 );
+                h2 = randomIntRange( 1, 11);
                 self.blackjack_ui["house"] SetText("^5" + h2 + "  " + h1);
                 self.house_val = (h1 + h2);
                 self notify("blackjack_ui_update");
@@ -308,7 +308,7 @@ BlackJack(val1, val2)
                     if(isdefined(self.started_game))
                     {
                         wait 1;
-                        h3 = randomint( 11 );
+                        h3 = randomIntRange( 1, 11);
                         self.house_val = (house_val + h3);
                         S("House drew " + h3);
                         if(house_val >= 17)
