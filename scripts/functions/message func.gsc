@@ -79,6 +79,7 @@ S(i)
             return;
         }
         self thread lui_draw(i);
+        self thread playsound("zmb_powerup_grabbed");
     }
 }
 
@@ -777,7 +778,7 @@ CustomHintText( text, show_for_time = 5, font_scale = 1.75, ypos = 340 ) {
 	}
 }
 
-HostHintText( text, show_for_time = 5, font_scale = 1.4, ypos = 340 ) {
+HostHintText1( text, show_for_time = 5, font_scale = 1.4, ypos = 340 ) {
     foreach(player in getplayers()) {
        if( player IsHost() ) {
             player notify("hide_equipment_hint_text");
@@ -785,6 +786,35 @@ HostHintText( text, show_for_time = 5, font_scale = 1.4, ypos = 340 ) {
             player zm_equipment::show_hint_text(text, show_for_time, font_scale, ypos);
        }
     }
+}
+
+HostHintText(text) {
+    thread HostHintText2(text);
+}
+
+HostHintText2( text, show_for_time = 5, font_scale = 1.4, xpos = -400, ypos = -85 ) {
+    i = self.notifications["text"].size;
+    if( isDefined( self.notifications["text"] ) ) {
+        foreach( ui in self.notifications["text"] ) {
+            ui MoveOverTime(0.5);
+            ui.y = ui.y - 14;
+        }
+    } else {
+        i = 0;
+    }
+    text = self createText("default", font_scale, 1, text, "TOPLEFT", "MIDDLE", xpos, ypos, 1, quickcolor);
+    self.notifications["text"][i] = text;
+    thread AutoDelHud( self.notifications["text"][i], 9 );
+
+    //iPrintLnBold(i);
+}
+
+AutoDelHud( elm, time = 5 ) {
+    wait time;
+    elm FadeOverTime(1);
+    elm.alpha = 0;
+    wait 2;
+    elm destroy();
 }
 
 CustomFadeTop(message)

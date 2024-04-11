@@ -94,6 +94,7 @@ init()
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
+    level.powerup_grab_get_players_override = ::ice_overide_powerupgrab;
     thread SeriousUtil();
     thread ice_ondefaultmap();
     #ifdef DEBUG
@@ -105,6 +106,11 @@ init()
         foreach(trig in GetEntArray("trigger_out_of_bounds", "classname"))
             trig delete();
     #endif
+}
+
+ice_overide_powerupgrab() {
+    iPrintLnBold("name : " + self.powerup_name);
+    iPrintLnBold("plr : " + self.powerup_player);
 }
 
 ice_overide_player_disconnect() {
@@ -158,7 +164,7 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
     self notify("ice_player_hit");
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     if( isDefined( cancel_dmg ) ) return; 
-    if( isDefined( self.ice_demigod_reduced ) && level.isUEM ) {
+    if( isDefined( self.ice_demigod_reduced ) && isDefined(level.isUEM) ) {
         //self.health = ( h - 15 );
         
         self zm::finishplayerdamagewrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);

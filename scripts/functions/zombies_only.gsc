@@ -855,7 +855,7 @@ do_uem_starter_pack() {
 
 do_stealth_starter() {
     wait 10;
-     if( level.isUEM ) {
+     if( isDefined(level.isUEM) ) {
         S("UEM Detected! Stealth Pack Canceled");
         wait 2;
         thread do_uem_starter_pack();
