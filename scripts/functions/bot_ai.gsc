@@ -259,8 +259,6 @@ icebot_buydoor_callback(bot) {
     }
 }
 
-
-
 ice_BotHunt(bot) {
     ice_Bot_StopCurrent_Activity(bot);
     if(!isDefined(bot.ice_bot_hunting)) {

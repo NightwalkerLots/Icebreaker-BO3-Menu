@@ -20,8 +20,8 @@ ice_ConsumeEventListener( player ) {
             wait 1.1;
             w = player getCurrentWeapon();
             w_name = MakeLocalizedString(w.name);
-            player iPrintLnBold(w_name);
-            player iPrintLnBold(bgb);
+            //player iPrintLnBold(w_name);
+            //player iPrintLnBold(bgb);
             //iPrintLnBold(w_name);
             if( w_name != "minigun" ) {
                 if( w == GetWeapon("zombie_bgb_grab") ) {

@@ -139,24 +139,37 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
 }
 
 modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal ) {
+    h = self.health;
     if( IsPlayer(eattacker) ) {
         //self iPrintLnBold( "Friendly Fire Prevented" );
         return;
     }
-    if( isDefined( eattacker.is_zombie ) ) {
-        if( isDefined( self.ice_demigod_reduced ) ) {
-            idamage = int(15);
-            //self doDamage( idamage, self.origin );
-        }
-        if( isDefined( self.ice_dmg_cancel_godmode ) ) {
-            idamage = 0;
-            cancel_dmg = 1;
-        }
+    //if( isDefined( eattacker.is_zombie ) ) {
+    //    
+    //}
+    if( isDefined( self.ice_demigod_reduced ) ) {
+        idamage = int(15);
+        //self doDamage( idamage, self.origin );
+    }
+    if( isDefined( self.ice_dmg_cancel_godmode ) ) {
+        idamage = 0;
+        cancel_dmg = 1;
     }
     self notify("ice_player_hit");
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
-    if( isDefined( cancel_dmg ) ) return;
+    if( isDefined( cancel_dmg ) ) return; 
+    if( isDefined( self.ice_demigod_reduced ) && level.isUEM ) {
+        //self.health = ( h - 15 );
+        
+        self zm::finishplayerdamagewrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
+        if( isDefined( level.ice_damage_debugprint_toggle ) ) {
+            new = h - self.health;
+            iPrintLnBold("PD : ^1" + new);
+        }
+        return;
+    }
     zm::callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
+   
 }
 
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
@@ -655,6 +668,9 @@ SetMenuOpen(isOpen)
         {
             self FreezeControls(true);
         }
+        if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
+            thread MenuHealthSpoof(self);
+        }
     }
     else
     {
@@ -675,6 +691,26 @@ SetMenuOpen(isOpen)
             self.ignoreme--;
             self.ignoreme = 0;
         }
+        if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
+            self notify("ice_menu_closed");
+        }
+    }
+}
+
+MenuHealthSpoof( player = self ) {
+    player endon("ice_menu_closed");
+    while ( player.isOpen ) {
+        if( !isDefined(player.isOpen) ) return;
+        player.health = 200;
+        wait 1;
+    }
+}
+
+Toggle_Menu_HealthSpoof( player = self ) {
+    if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
+        ice_CrossGameCache("Menu HealthSpoof", "ice_menu_healthspoof", 0);
+    } else {
+        ice_CrossGameCache("Menu HealthSpoof", "ice_menu_healthspoof", 1);
     }
 }
 

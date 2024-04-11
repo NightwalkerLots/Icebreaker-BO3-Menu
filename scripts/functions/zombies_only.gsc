@@ -838,6 +838,7 @@ ice_detect_uem_xpfreeze( player = self ) {
 
 do_uem_starter_pack() {
     //self thread LoseNoGums();
+    thread do_starter_irony();
     self thread powerup_magnet();
     toggle_demi_reduced( self );
     self thread ice_spoof_headdrama( self );
@@ -845,14 +846,21 @@ do_uem_starter_pack() {
     ice_super_melee( self );
     //self thread UnlimitedSprint();
     self thread AdjustPoints(1500);
-    self thread ice_protection_toggles(self, "drink", "ignore");
+    //self thread ice_protection_toggles(self, "drink", "ignore");
+    self thread SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
     self thread uem_ammo_yeet(self);
     self thread super_nades( self );
-    do_starter_irony();
+    self thread ReducedSpread( self );
 }
 
 do_stealth_starter() {
     wait 10;
+     if( level.isUEM ) {
+        S("UEM Detected! Stealth Pack Canceled");
+        wait 2;
+        thread do_uem_starter_pack();
+        return;
+    }
     thread SimpleToggle( "Anti-Quit", serious::ToggleAntiquit, serious::ToggleAntiquit );
     self thread super_nades( self );
     self thread LoseNoGums();
@@ -2598,7 +2606,7 @@ toggle_unlimited_ammo()
 
 toggle_demi_reduced( player = self ) {
     if( !isdefined( player.ice_demigod_reduced ) ) {
-        ice_uem_xp_disable( player );
+        //ice_uem_xp_disable( player );
         player.ice_demigod_reduced = true;
         S("DemiGod Reduced Damage ^2Enabled");
     } else {

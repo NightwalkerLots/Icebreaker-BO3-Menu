@@ -115,5 +115,5 @@ ICE V4.1
 + Changed the Player aquired/used gobblegum notification to display the specific gum used/aquired
 + Fixed the "thundergun aquired" notification false flaging on players
 + Fixed a crash that could occur when toggling the even listener in menu options
-
++ Patched Demi-God Reduced DMG Method to work with UEM properly (undetected)
 

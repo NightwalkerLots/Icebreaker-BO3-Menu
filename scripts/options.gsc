@@ -233,6 +233,7 @@ precacheoptions()
         break;
 
         case "menu_when_open":
+        AddOption(menuId, "HealthSpoof when-open Toggle", ::Toggle_Menu_HealthSpoof);
         AddOption(menuId, "NoTarget when-open Toggle", ::Menu_Notarget);
         AddOption(menuId, "Freeze Controls when-open Toggle", ::Menu_Freeze_Controls);
         AddOption(menuId, "Toggle Minimize Menu", ::Toggle_Minimization);
@@ -1894,12 +1895,20 @@ precacheoptions3()
         case "give_weapons":
         AddSubmenu(menuId, "give_custom_weapons", "[ ^5Custom Map Weapons^7 ]");
         AddSubmenu(menuId, "give_wonderweapons", "[ ^5Give Wonder Weapons^7 ]");
+        AddSubmenu(menuId, "other_weap", "[ ^5DLC / Other^7 ]");
         AddSubmenu(menuId, "shotguns", "[ ^5Shotguns^7 ]");
         AddSubmenu(menuId, "submachineguns", "[ ^5Submachine Guns^7 ]");
         AddSubmenu(menuId, "assaultrifles", "[ ^5Assault Rifiles^7 ]");
         AddSubmenu(menuId, "lightmachineguns", "[ ^5Light Machine Guns^7 ]");
         AddSubmenu(menuId, "sniper_rifles", "[ ^5Sniper Rifles^7 ]");
         AddSubmenu(menuId, "pistols", "[ ^5Pistols^7 ]");
+        break;
+
+        case "other_weap":
+        AddOption(menuId, "RPK", ::givewonder, "lmg_rpk");
+        AddOption(menuId, "FFR", ::givewonder, "dualoptic_ar_famas");
+        AddOption(menuId, "M16", ::givewonder, "ar_m16");
+        AddOption(menuId, "M14", ::givewonder, "ar_m14");
         break;
         
         case "shotguns":
