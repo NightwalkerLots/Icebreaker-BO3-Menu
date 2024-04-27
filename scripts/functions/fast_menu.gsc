@@ -12,11 +12,11 @@ FastBind() {
     }
 }
 
-Draw_BindMenu() {
+Draw_BindMenu() { //most primitive menu base you'll ever see
     if( !isdefined(self.ice_bindmenu_open) ) {
         self.ice_bindmenu_open = true;
         self.ice_bindmenu_option["select"] = 0;
-        self.ice_bindmenu_option["max"] = 9;
+        self.ice_bindmenu_option["max"] = 10;
         self.ignoreme = 1;
         if(isDefined(self.lui_alerts)) {
             self.lui_saved = 1;
@@ -108,14 +108,15 @@ BindMenu_Draw_Shaders() {
 BindMenu_Do_Selected_Option() {
     if(Bind_Option_Selected(0)) { thread godmode_toggle(); }
     if(Bind_Option_Selected(1)) { thread toggle_demi(); }
-    if(Bind_Option_Selected(2)) { thread PlayerZombiePerksToggle(self); } 
-    if(Bind_Option_Selected(3)) { thread UnlimitedSprint(); }
-    if(Bind_Option_Selected(4)) { thread RefilAmmo(self); }
-    if(Bind_Option_Selected(5)) { thread toggle_unlimited_ammo(); }
-    if(Bind_Option_Selected(6)) { thread toggle_tombstone(); }
-    if(Bind_Option_Selected(7)) { thread zmb_killaura(self); }
-    if(Bind_Option_Selected(8)) { map_restart(0); }
-    if(Bind_Option_Selected(9)) { thread EndTheGame(); }
+    if(Bind_Option_Selected(2)) { thread PO_Trigger(7); }
+    if(Bind_Option_Selected(3)) { thread PlayerZombiePerksToggle(self); } 
+    if(Bind_Option_Selected(4)) { thread UnlimitedSprint(); }
+    if(Bind_Option_Selected(5)) { thread RefilAmmo(self); }
+    if(Bind_Option_Selected(6)) { thread toggle_unlimited_ammo(); }
+    if(Bind_Option_Selected(7)) { thread toggle_tombstone(); }
+    if(Bind_Option_Selected(8)) { thread zmb_killaura(self); }
+    if(Bind_Option_Selected(9)) { map_restart(0); }
+    if(Bind_Option_Selected(10)) { thread EndTheGame(); }
 }
 
 lui_fastmenu_draw(str_msg)
@@ -125,7 +126,7 @@ lui_fastmenu_draw(str_msg)
     
     level.fastmenu_handle = self openluimenu("HudElementText");
     self setluimenudata(level.fastmenu_handle, "x", -230);
-    self setluimenudata(level.fastmenu_handle, "y", 80);
+    self setluimenudata(level.fastmenu_handle, "y", 70);
     self setluimenudata(level.fastmenu_handle, "scale", 0.5);
 
     self setluimenudata(level.fastmenu_handle, "alignment", 2);
@@ -144,14 +145,15 @@ BindMenu_Updater() {
     self.ice_bindmenu_option["String"] = "";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(0) ? "^2" + "Godmode \n"            : "^7" + "Godmode \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(1) ? "^2" + "Demi-God \n"           : "^7" + "Demi-God \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(2) ? "^2" + "Give All Perks \n"     : "^7" + "Give All Perks \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(3) ? "^2" + "Infinite Sprint \n"    : "^7" + "Infinite Sprint \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(4) ? "^2" + "Refill Ammo \n"        : "^7" + "Refill Ammo \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(5) ? "^2" + "Unlimited Ammo \n"     : "^7" + "Unlimited Ammo \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(6) ? "^2" + "Tombstone \n"          : "^7" + "Tombstone \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(7) ? "^2" + "Kill Aura \n"          : "^7" + "Kill Aura \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(8) ? "^2" + "Restart Game \n"       : "^7" + "Restart Game \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(9) ? "^2" + "End Game"              : "^7" + "End Game";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(2) ? "^2" + "Trigger PhoenixUP \n"     : "^7" + "Trigger PhoenixUP \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(3) ? "^2" + "Give All Perks \n"     : "^7" + "Give All Perks \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(4) ? "^2" + "Infinite Sprint \n"    : "^7" + "Infinite Sprint \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(5) ? "^2" + "Refill Ammo \n"        : "^7" + "Refill Ammo \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(6) ? "^2" + "Unlimited Ammo \n"     : "^7" + "Unlimited Ammo \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(7) ? "^2" + "Tombstone \n"          : "^7" + "Tombstone \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(8) ? "^2" + "Kill Aura \n"          : "^7" + "Kill Aura \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(9) ? "^2" + "Restart Game \n"       : "^7" + "Restart Game \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(10) ? "^2" + "End Game"              : "^7" + "End Game";
 
     self thread lui_fastmenu_draw(self.ice_bindmenu_option["String"]);
     

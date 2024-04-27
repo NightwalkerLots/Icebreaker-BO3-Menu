@@ -70,13 +70,13 @@ AdjustPlayerSword(player, type, noprint=false)
     }
 
     player.sword_power = 1;
-    player notify(#"hash_b29853d8");
+    player notify("hash_b29853d8");
     if(isdefined(player.var_c0d25105))
     {
         player.var_c0d25105 notify("returned_to_owner");
     }
     player.var_86a785ad = 1;
-    player notify(#"hash_b29853d8");
+    player notify("hash_b29853d8");
     player zm_weapons::weapon_give(weapon, 0, 0, 1);
     player GadgetPowerSet(0, 100);
     player.current_sword = player.current_hero_weapon;
@@ -197,7 +197,7 @@ toggle_soe_ee_portal() {
     }
 }
 
-do_soe_final_flags() {
+do_soe_final_flags() { 
     level.var_a6e16eb2 = 4;
     level clientfield::set("ee_superworm_state", 4);
     level clientfield::set("ee_quest_state", 4);
@@ -220,7 +220,7 @@ do_soe_final_flags() {
 	level flag::set("ee_ending_fade");
 }
 
-do_soe_complete_ee()
+do_soe_complete_ee() //worst ee script ever made -> but pasting is for pussies
 {
   SR("Running EE Script...");
   wait 1;

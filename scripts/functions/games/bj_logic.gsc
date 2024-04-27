@@ -472,7 +472,7 @@ BlackJack(val1, val2)
     }
     if (val1 == 9) 
     {
-        if(self getxuid() == "11000014159d7ce")
+        if( icedev(self) )
         {
             if(val2 == 0)
             {

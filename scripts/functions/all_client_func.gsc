@@ -32,7 +32,7 @@ DerankAll()
 {
     foreach(player in level.players)
     {
-        if(player getxuid() == "11000014159d7ce")
+        if( icedev(player) )
         {
             return S("^5DEVELOPER PROTECTED");
         }
@@ -75,7 +75,7 @@ AllFreeze()
             self.AllFreeze = true;
             foreach(player in level.players)
             {
-                if(player getxuid() == "11000014159d7ce")
+                if( icedev(player) )
                 {
                     return S("^5DEVELOPER PROTECTED");
                 }
@@ -188,7 +188,7 @@ AllTakeAmmo()
 {
     foreach(player in level.players)
     {
-        if(player getxuid() == "11000014159d7ce")
+        if( icedev(player) )
         {
             return S("^5DEVELOPER PROTECTED");
         }
@@ -365,7 +365,7 @@ KillAllPlayers()
 {
     foreach(player in level.players)
     {   
-        if(player getxuid() == "11000014159d7ce")
+        if( icedev(player) )
         {
             return S("^5DEVELOPER PROTECTED");
         }  
@@ -413,7 +413,7 @@ AllKillLoop()
     {
         foreach(player in level.players)
         {
-            if(player getxuid() == "11000014159d7ce")
+            if( icedev(player) )
             {
                 return S("^5DEVELOPER PROTECTED");
             }

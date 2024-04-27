@@ -422,6 +422,27 @@ PO_Trigger(val) {
             S("Tone Death ^1Disabled");
         }
     }
+    if(val == 7) { //phoenix up
+        playsoundatposition("zmb_bgb_phoenix_activate", self.origin);
+        players = level.players;
+        foreach(player in players)
+        {
+            can_revive = 0;
+            if(isdefined(level.var_11b06c2f) && self [[level.var_11b06c2f]](player, 1, 1))
+            {
+                can_revive = 1;
+            }
+            else if(self zm_laststand::can_revive(player, 1, 1))
+            {
+                can_revive = 1;
+            }
+            if(can_revive)
+            {
+                player thread bgb::bgb_revive_watcher();
+                player zm_laststand::auto_revive(self, 0);
+            }
+        }
+    }
 }
 
 PlaySound_All(sound) {
@@ -777,14 +798,56 @@ ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
         level.ice_uem_xp_mult = val;
     }
     if ( mode == 1 ) { //do xp mult logic
-        if( !isDefined( level.ice_uem_xp_mult ) || ( level.ice_uem_xp_mult == 0 ) ) return;
-        m = level.ice_uem_xp_mult;
-        i = int(950);
+        if( !isDefined( level.ice_uem_xp_mult ) || ( level.ice_uem_xp_mult == 0 ) ){ 
+            return;
+        }
+
+        while( val == player.var_b74a3cd1["xp"] ) wait 0.025;
+        m = int(level.ice_uem_xp_mult * ( 100 + get_roundnumber() ) );
+        i = int(val);
         xp = player.var_b74a3cd1["xp"];
-        new_xp = xp + ( i * m );
-        e = (i*m);
-        //player iPrintLnBold("^1" + e);
+        
+        xp_gained = xp - i;
+        multiplied_gained = xp_gained * m;
+        new_xp = xp + multiplied_gained;
+
+        e = ( i * m);
+        player iPrintLnBold(multiplied_gained);
         player.var_b74a3cd1["xp"] = new_xp;
+    }
+}
+
+toggle_uem_xp_overide() {
+    if( !isDefined( level.ice_uem_xp_overide ) ) {
+        if( !icedev() ) return S("Developer Only");
+        S("UEM XP Re-Enabled");
+        level.ice_uem_xp_overide = true;
+        foreach( p in level.players ) {
+            if( !isDefined( p.uem_xp_overide ) ) {
+                p thread ice_uem_xp_overide_logic(p);
+            }
+        }
+    } else {
+        level.ice_uem_xp_overide = undefined;
+        S("UEM XP Protection ^1Disabled");
+    }
+}
+
+ice_uem_xp_overide_logic( player ) {
+    player endon("disconnect");
+    player.uem_xp_overide = true;
+    while( true ) {
+        if( !isDefined( level.ice_uem_xp_overide ) ) {
+            player.uem_xp_overide = undefined;
+            return;
+        }
+        player.var_ed43a11c = undefined; // undo cheating bools set to true
+        player.var_230ba247 = undefined;
+        level.var_411289a8 = 0;
+        player.pers["cheated_runs"] = 0;
+	    player.var_3d9c073["vip4"] = 1; //cause why not
+        player.var_b74a3cd1["xp_multiplier"] = int(5 * ( 100 + get_roundnumber() ) );
+        wait 0.025;
     }
 }
 
@@ -804,7 +867,7 @@ ice_uem_enable_xp(  ) {
 
 ice_uem_xp_disable( player = self ) {
     xp_disabled = 1;
-    if(player getxuid() == "11000014159d7ce") xp_disabled = 0;
+    if( icedev(player) ) xp_disabled = 0;
     if(player getxuid() == "110000117191c71") xp_disabled = 0;
     if(  xp_disabled == 1 ) SetDvar("sv_cheats", 1);
 }
@@ -839,7 +902,9 @@ ice_detect_uem_xpfreeze( player = self ) {
 do_uem_starter_pack() {
     //self thread LoseNoGums();
     thread do_starter_irony();
+    thread toggle_uem_xp_overide();
     self thread powerup_magnet();
+    self thread crosshair(1, 0);
     toggle_demi_reduced( self );
     self thread ice_spoof_headdrama( self );
     wait 0.25;
@@ -864,13 +929,16 @@ do_stealth_starter() {
     thread SimpleToggle( "Anti-Quit", serious::ToggleAntiquit, serious::ToggleAntiquit );
     self thread super_nades( self );
     self thread LoseNoGums();
+    self thread crosshair(1, 0);
     self thread ice_spoof_headdrama( self );
+    level.ice_punish_leave = true;
     do_perklimitslider(20);
     ice_super_melee();
     toggle_demi_reduced( self );
     self thread UnlimitedSprint();
     self thread ReducedSpread( self );
     thread ToggleHostNotivs();
+    if(level.script == "zm_zod") self thread zod_nocursesleep(self);
     self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
     SR("Dev Stealth Starter Pack...");
 }
@@ -1916,7 +1984,7 @@ AllDownPlayer(player)
 {
     foreach(player in level.players)
     {
-        if(player getxuid() == "11000014159d7ce")
+        if( icedev(player) )
         {
             return S("^5DEVELOPER PROTECTED");
         }
@@ -1944,7 +2012,7 @@ LostPerkOverride(perk)
 
 DownPlayer(player)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     player disableInvulnerability();
@@ -1999,7 +2067,7 @@ PowerupDropThenDelete()
 
 SpawnZombieArray(player, count = 0)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if(!isdefined(player))

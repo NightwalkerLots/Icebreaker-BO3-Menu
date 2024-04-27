@@ -170,6 +170,7 @@ Add_Weapon_Attachment(player = self, id) {
 
 ice_do_fireworks_summon_callback(player = self, weapon = "ray_gun", victim = self, smeansofdeath) {
     if( smeansofdeath == "MOD_UNKNOWN" ||smeansofdeath == "MOD_PROJECTILE" || smeansofdeath == "MOD_PROJECTILE_SPLASH" || smeansofdeath == "MOD_GRENADE" || smeansofdeath == "MOD_GRENADE_SPLASH" || smeansofdeath == "MOD_EXPLOSIVE" ) return;
+    //needs to avoid double trigger or will crash
     weapon_index = GetWeapon(weapon);
     victim zm_aat_fire_works::fire_works_summon(player, weapon_index);
 }
@@ -415,7 +416,7 @@ SetProjectiles(i, val, val2)
 
 
 do_aat_slider(mode, num)
-{
+{ //func is long asf for no reason
     if(!isdefined(self.has_customAAT))
     {
         self.aat_perc = .25;
@@ -870,11 +871,12 @@ Save_Setup() {
 }
 
 Give_Saved_Weapons() {
-    S("Giving Saved Weapons...");
+    thread SR("Giving Saved Weapons...");
     wait .5;
     if(!IsDefined(self.saved_weapons["1"])) {
         return S("^1No Weapons Saved");
     }
+    self takeAllWeapons();
     self zm_weapons::weapon_give(self.saved_weapons["1"]);
     wait .2;
     self zm_weapons::weapon_give(self.saved_weapons["2"]);
@@ -902,7 +904,7 @@ Give_Saved_Weapons() {
         self.tombtoggle = undefined;
         self thread toggle_tombstone();
     }
-    
+    //self.ice_weapons_saved = true;
 }
  
 InfiniteAmmo()

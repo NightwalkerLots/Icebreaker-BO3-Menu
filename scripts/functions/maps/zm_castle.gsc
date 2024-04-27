@@ -2,7 +2,7 @@
 
 ice_castle_lowgrav() {
     
-    if( level.script == "zm_irondragon" ) 
+    if( level.script == "zm_irondragon" ) //good map btw
         return S("^1ERROR: ^7May not work for this map");
     if( !isDefined( level.ice_castle_lowgrav ) ) {
         level.ice_castle_lowgrav = true;

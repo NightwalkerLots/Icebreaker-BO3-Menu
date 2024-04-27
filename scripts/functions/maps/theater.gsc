@@ -1,4 +1,4 @@
-CompleteDoorKnockingCombination() //made by Cf4
+CompleteDoorKnockingCombination() //Full credit to CF4
 {
     if(level flag::get("snd_zhdegg_activate"))
         return S("^1ERROR: ^7The Door Knocking Combination is Already done");
@@ -52,7 +52,7 @@ CompleteMeteorEE() // made by CF4
     }
 }
 
-Theater_SetMovieReel( mode ) {
+Theater_SetMovieReel( mode ) { //turns out, not a whole lot you can do
     //mode 1,2,3 ;;
     self.reel = "ps" + mode;
     level clientfield::set("zm_theater_movie_reel_playing", mode);

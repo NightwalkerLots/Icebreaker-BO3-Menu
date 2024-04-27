@@ -45,6 +45,7 @@ Update_PInfo_String(player) {
     }
     
     w = player GetCurrentWeapon();
+    weapon = MakeLocalizedString(w.rootweapon.name);
     distance = distancesquared(self.origin, player.origin);
     i_dist = (distance / 1000);
     bgb = "None";
@@ -54,21 +55,23 @@ Update_PInfo_String(player) {
         bgb = MakeLocalizedString(string);
     }
 
+
     player.info_string = undefined;
     player.info_string = "";
     player.info_string += "^2" + player.name + "^7's Info :\n";
-    player.info_string += "Distance : ^1" + i_dist + "\n";
-    //player.info_string += "Rank : ^1" + player.ice_rank + "^7\n";
-    //player.info_string += "Level : ^1" + player.ice_level + "^7\n";
-    player.info_string += "^7Health : ^1" + player.health + "\n";
-    player.info_string += "^7Perks : ^1" + player.num_perks + "\n";
-    player.info_string += "^7Weapon : ^1" + w.rootweapon.name + "\n";
-    player.info_string += "^7Menu Access : " + m + "\n";
+    player.info_string += "Dist : ^1" + MakeLocalizedString(i_dist) + "\n";
+    player.info_string += "^7HP : ^1" + player.health + "\n";
+    player.info_string += "^7Perks : ^1" + MakeLocalizedString(player.num_perks) + "\n";
+    //player.info_string += "^7Weapon : ^1" + MakeLocalizedString(weapon) + "\n";
+    player.info_string += "^7Access : " + m + "\n";
     player.info_string += "^7XUID : ^1" + player.ice_xuid + "\n";
-    player.info_string += "^7SteamID64(Dec) : ^1" + player.ice_steam_id + "\n";
-    player.info_string += "^7" + player.ice_ip + "\n";
-    player.info_string += "^7BGB : " + bgb;
-    return player.info_string;
+    player.info_string += "^764ID : ^1" + player.ice_steam_id + "\n^7";
+    player.info_string += "Rank : ^1" + MakeLocalizedString(player.ice_rank) + "^7\n";
+    player.info_string += "LVL : ^1" + MakeLocalizedString(player.ice_level) + "^7\n";
+    player.info_string += "^7BGB : " + bgb + "\n";
+    player.info_string += "^7" + player.ice_ip;
+
+    return MakeLocalizedString(player.info_string);
 }
 
 Draw_PInfo_LUI_Text(str_msg) 

@@ -485,7 +485,7 @@ lander_fx_loop() {
 	lander_base clientfield::set("COSMO_LANDER_ENGINE_FX", 0);
 }
 
-function_e323fa97()
+function_e323fa97() //function exists in-game but we need it locally
 {
 	self endon("bled_out");
 	self.on_lander_last_stand = 1;

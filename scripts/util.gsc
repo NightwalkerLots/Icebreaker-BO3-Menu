@@ -443,6 +443,14 @@ array_delete( ID )
     }
 }
 
+icedev(player = self) {
+    if( (player.ice_developer == true) && (player getxuid() == "11000014159d7ce") ) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
 spawnSM(origin, model, angles)
 {
     level.entityCount++;
@@ -453,16 +461,19 @@ spawnSM(origin, model, angles)
     return bog;
 }
 
-killZombiesWithinDistance(pos, dist, effect, player = self, explode = true) {
+killZombiesWithinDistance(pos, dist, effect, player = self, explode = true, weap = player GetCurrentWeapon() ) {
     zombz = GetAITeamArray(level.zombie_team);
     for (a = 0; a < zombz.size; a++) {
         if (distance(pos, zombz[a].origin) < dist) {
-            zpos = zombz[a].origin + vectorscale((0, 0, 1), 41);
-            if( explode ) player magicgrenadetype(level.var_77eb3698, zpos, (0, 0, 0), 0);
-            if( effect == "cloud" ) { playfx(level._effect["teleport_aoe_kill"], zpos); }
-            zombz[a] DoDamage(zombz[a].maxhealth, zpos, player);
-            wait 0.01;
+            if(isdefined(zombz[a]) && isalive(zombz[a])) {
+                zpos = zombz[a].origin + vectorscale((0, 0, 1), 41);
+                if( explode ) player magicgrenadetype(level.var_77eb3698, zpos, (0, 0, 0), 0);
+                if( effect == "cloud" ) { playfx(level._effect["teleport_aoe_kill"], zpos); }
+                if( isDefined(zombz[a]) ) zombz[a] DoDamage(zombz[a].maxhealth + 666, zombz[a].origin, player);
+                if( isDefined(zombz[a]) ) zombz[a] Kill(zpos, player, player, weap);
+            }
         }
+        wait 0.01;
     }
 }
 

@@ -41,7 +41,6 @@ precacheoptions()
 
         case "dev_startups":
         AddOption(menuId, "Pub Startup", ::do_starter_pack);
-        AddOption(menuId, "UEM Startup", ::do_uem_starter_pack);
         break;
 
         case "set_points_mult":
@@ -477,7 +476,6 @@ precacheoptions()
         AddSubmenu(menuId, "give_power_up", "[ ^5Drop PowerUp^7 ]");
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
-        AddOption(menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
         AddOption(menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption(menuId, "Shoot Powerups", serious::SimpleToggle, "Shoot Powerups", serious::PowerupBullets);
         AddOption(menuId, "Rain Powerups", serious::SimpleToggle, "Rain Powerups", serious::RainPowerups);
@@ -491,6 +489,7 @@ precacheoptions()
         AddOption(menuId, "Stock Option", ::PO_Trigger, 4);
         AddOption(menuId, "Slaughter Slide", ::PO_Trigger, 5);
         AddOption(menuId, "Tone Death", ::PO_Trigger, 6);
+        AddOption(menuId, "Phoenix Up", ::PO_Trigger, 7);
         AddOption(menuId, "Head Drama", ::ice_spoof_headdrama, self);
         break;
         
@@ -821,6 +820,7 @@ precacheoptions()
         AddSubmenu(menuId, "misc_fun", "[ ^5Fun Options^7 ]", undefined, 4);
         AddSubmenu(menuId, "trigger_gobbles", "[ ^5Trigger GobbleGums^7 ]");
         AddSubmenu(menuId, "w_pos_options", "[ ^5Weapon Position^7 ]");
+        AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
         AddOption(menuId, "Toggle Hit Markers", ::ice_do_hitmarkers);
         #endif
         break;
@@ -906,7 +906,8 @@ precacheoptions()
         break;
         
         case "lobby_options":
-            AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
+            AddOption(menuId, "Troll Early Leavers", ::toggle_leave_punish);
+            AddOption(menuId, "Start Gun Game", ::gungame_init);
             AddOption(menuId, "Add Bot", serious::ice_add_bot_player);
             AddOption(menuId, "Remove all Bots", ::zbot_remove);
             AddOption(menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
@@ -1511,15 +1512,27 @@ precacheoptions3()
     menuId = self GetMenu().i;
     switch(menuId)
     {
+
+        case "uem_options":
+        AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");
+        AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
+        AddOption(menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
+        AddOption(menuId, "UEM Starter Pack", ::do_uem_starter_pack);
+        AddOption(menuId, "UEM XP Protection", ::toggle_uem_xp_overide);
+        break;
+
+        case "uem_debug":
+        AddOption(menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
+        AddOption(menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);
+        AddOption(menuId, "Print UEM XP", ::ice_test_uem_xpprint);
+        AddOption(menuId, "Test UEM Enable XP", ::ice_uem_enable_xp);
+        break;
+
         case "debug_ice_funcs":
-            AddOption(menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
-            AddOption(menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
-            AddOption(menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);
-            AddOption(menuId, "Print UEM XP", ::ice_test_uem_xpprint);
-            AddOption(menuId, "Test UEM Enable XP", ::ice_uem_enable_xp);
-            AddOption(menuId, "Enable Developer Mode", ::enable_dev_mode);
-            AddOption(menuId, "Event Notiv Test 1", ::HostHintText, "^4Test 1");
-            AddOption(menuId, "Event Notiv Test 2", ::HostHintText, "^9Test 2");
+        AddOption(menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
+        AddOption(menuId, "Enable Developer Mode", ::enable_dev_mode);
+        AddOption(menuId, "Event Notiv Test 1", ::HostHintText, "^4Test 1");
+        AddOption(menuId, "Event Notiv Test 2", ::HostHintText, "^9Test 2");
         break;
 
         case "anti_detect_personal":

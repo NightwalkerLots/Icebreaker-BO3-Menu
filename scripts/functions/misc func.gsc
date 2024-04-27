@@ -74,7 +74,7 @@ super_nades( player = self, max_dist = 9999999, attractors = 9999999 ) {
             if( !isDefined( player.ice_destractnades ) ) return;
             grenade zm_utility::create_zombie_point_of_interest(max_dist, attractors, 10000);
             grenade waittill("explode", position);
-            killZombiesWithinDistance( position, 200, undefined, player, false );
+            thread killZombiesWithinDistance( position, 150, "none", player, false, undefined );
             wait 0.05;
         }
     } else {

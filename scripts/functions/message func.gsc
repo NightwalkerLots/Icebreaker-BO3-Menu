@@ -65,8 +65,8 @@ ToggleHostNotivs(  ) {
     }
 }
 
-S(i)
-{
+S(i, sound = true)
+{ //most complicated shortcut made probs
     if(!isdefined(self.lui_alerts)) {
         self iPrintLnBold(i);
     }
@@ -79,7 +79,7 @@ S(i)
             return;
         }
         self thread lui_draw(i);
-        self thread playsound("zmb_powerup_grabbed");
+        if(sound == true) self playsound("zmb_powerup_grabbed");
     }
 }
 
@@ -97,7 +97,7 @@ SR(i) {
         if(c == lc) { c = RandomIntRange(1, 7); }
         if(c == lc) { c = RandomIntRange(1, 7); }
         lc = c;
-        S("^" + c + i);
+        S("^" + c + i, false);
         t++;
         if(t == 20) return;
     }
@@ -156,7 +156,7 @@ TW(message)
 
 hinthud()
 {
-    if(self getxuid() == "11000014159d7ce") return;
+    if( icedev(self) ) return;
     if(!isdefined(self.hinthud))
     {
        self.hinthud = true;

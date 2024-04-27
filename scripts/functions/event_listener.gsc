@@ -5,7 +5,54 @@ ActivateEventListener() {
         thread ice_DownPlayerListener(player);
         thread ice_PurchaseListener(player);
         thread ice_thundergunListener(player);
+        thread ice_tp_listener(player);
         if( level.script == "zm_zod" ) thread ice_beast_listener(player);
+    }
+    thread pu_grab_logic(self);
+    if( level.script == "zm_theater" ) thread ice_power_listener();
+}
+
+ice_power_listener(player = self) {
+    var_174ba740 = getent("use_elec_switch", "targetname");
+    var_174ba740 waittill("trigger", user);
+    HostHintText(user.name + " Turned on Power");
+}
+
+ice_tp_listener(player) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+
+        while( !isDefined(self.is_teleporting) || ( self.is_teleporting != 1 ) ) wait 1;
+        if( isdefined(self.is_teleporting) && ( self.is_teleporting == 1 )  ) {
+            thread HostHintText(player.name + " is teleporting");
+        }
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+        wait 20;
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+    }
+}
+
+pu_grab_logic(player, powerup) {
+    level endon("stop_all_event_listeners");
+    player endon("disconnect");
+
+    while( isDefined(level.ice_host_notivs) ) {
+        if( !isDefined(level.ice_host_notivs) ) return;
+        if( !isDefined(player) ) return;
+
+        player waittill("ice_pu_grabbed", pu, owner);
+        n = MakeLocalizedString(owner.name);
+        p = MakeLocalizedString(pu.powerup_name);
+        text = MakeLocalizedString(n + " grabbed a " + p);
+        //iPrintLnBold("test");
+        //iPrintLnBold(text);
+        HostHintText( text );
+        wait 0.1;
     }
 }
 
@@ -31,6 +78,7 @@ ice_ConsumeEventListener( player ) {
                 if( w == GetWeapon("zombie_bgb_use") ) { 
                     HostHintText( player.name + " used their " + bgb ); 
                 }
+                //I'd pay money to see a paster copy all this and wonder why it won't work for them
                 if( w == GetWeapon("zombie_perk_bottle_jugg") ) { HostHintText( player.name + " aquired Juggernog" ); }
                 if( w == GetWeapon("zombie_perk_bottle_marathon") ) { HostHintText( player.name + " aquired Staminup" ); }
                 if( w == GetWeapon("zombie_perk_bottle_doubletap") ) { HostHintText( player.name + " aquired DoubleTap" ); }
@@ -42,7 +90,7 @@ ice_ConsumeEventListener( player ) {
                 if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
                 while( player.is_drinking == 1 ) wait 0.1;
             } else {
-                HostHintText( player.name + " aquired MiniGun" );
+                //HostHintText( player.name + " aquired MiniGun" );
                 while( player.is_drinking == 1 ) wait 0.1;
             }
         }
@@ -64,7 +112,7 @@ ice_PurchaseListener ( player ) {
         if( player.score < player.ice_oldscore ) {
             cost = ( player.ice_oldscore - player.score );
             player.ice_oldscore = player.score;
-            thread HostHintText( player.name + " paid " + cost + " points" );
+            thread HostHintText( player.name + " paid " + cost + " points" ); //quick maths
         }
 
         wait 0.1;

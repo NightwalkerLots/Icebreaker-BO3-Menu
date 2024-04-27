@@ -12,6 +12,8 @@ ice_add_bot_player() {
             continue;
         RespawnPlayer(bot);
         ClientGivePerk(bot, "specialty_quickrevive");
+        bot thread ice_custom_damage(bot, 999999);
+        bot thread ice_protection_toggles(bot, "melee", "killaura");
         wait 1;
         bot EnableInvulnerability();
         bot zm_weapons::weapon_give(GetWeapon("bowie_knife"));
@@ -20,7 +22,7 @@ ice_add_bot_player() {
         bot SwitchToWeapon(Weapon);
         bot.ice_isbot = 1;
         wait 1.5;
-        bot thread ice_BotRevive_Listener(bot);
+        bot thread ice_BotRevive_Listener(bot); //on by default
     }
 }
 
@@ -39,7 +41,7 @@ ice_bot_revive_loop(bot, player) {
     }
 }
 
-ice_BotRevive_Listener(bot) {
+ice_BotRevive_Listener(bot) { //overides all bot behavior
     while(1) {
         wait 0.025;
         bot EnableInvulnerability();
@@ -226,7 +228,7 @@ ice_ChooseHuntOrigin(bot) {
     }
 }
 
-icebot_buydoor_callback(bot) {	
+icebot_buydoor_callback(bot) {	//doesn't fukin work
     if( !isDefined(level.ice_dtargets) ) {
         doors1 = getEntArray("zombie_door","targetname");
         doors2 = getEntArray("zombie_debris","targetname");
@@ -264,13 +266,13 @@ ice_BotHunt(bot) {
     if(!isDefined(bot.ice_bot_hunting)) {
         bot.ice_bot_hunting = true;
         S(bot.name + " set to hunt");
-        bot thread bot::wait_bot_path_failed_loop();
+        bot thread bot::wait_bot_path_failed_loop(); //bugs tf out on kino's theater stairs
         while(bot.ice_bot_hunting == true) {
             if(!isDefined(bot.ice_bot_hunting)) return;
             S("Bot is Choosing Custon Origin");
             if( level.active_powerups.size >= 1 && isDefined(level.active_powerups)) {
                 ice_bot_pathto_powerup(bot);
-                S("Bot is pathing to a ^2Power UP");
+                //S("Bot is pathing to a ^2Power UP");
             } else {
                 ice_BotHunting_Callback(bot);
             }
@@ -307,7 +309,7 @@ ice_bot_pathto_powerup(bot) {
         p_target = ArrayGetClosest(bot.origin, level.active_powerups);
         wait 0.1;
         ice_MoveBot_toPOS(bot, p_target, 0);
-        //S("Bot is pathing to power up");
+        S("Bot is pathing to power up");
     } else { S("No Current Powerups"); }
 }
 

@@ -59,8 +59,7 @@ ice_moon_nolostperk() {
 }
 
 ice_moon_complete_sq() {
-    SR("Completing Easter Egg...");
-    wait 2;
+    thread SR("Completing Easter Egg...");
     pos = (-833.6, 344.4, -223);
     ice_SetOrigin(self, pos);
     ice_moon_sidequest_flags_rocket();
@@ -230,7 +229,7 @@ ice_moon_flagspam_tanks() {
     }
 }
 
-ice_moon_flagspam_rocket() {
+ice_moon_flagspam_rocket() { //because fuck timing
     foreach( flag in level._be_complete ) {
         level flag::set(level._be_complete[flag]);
     }
@@ -310,7 +309,7 @@ ice_send_clientnotify(digger_name, pause) //in-game function recreation
 	}
 }
 
-ice_trigger_dog_round() {
+ice_trigger_dog_round() { // i know this should be in theater, suck my ass
     if(level.dogs_enabled != 1) {
         return S("Dogs not enabled on Level");
     }
@@ -515,5 +514,6 @@ FastExcavators() //made by CF4 <3
     }
     else{
         level notify("EndFastExcavators");
-        S("Fast Diggers ^1Disabled");}
+        S("Fast Diggers ^1Disabled");
+    }
 }

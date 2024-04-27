@@ -19,7 +19,7 @@ IP(player)
 }
 
 set_p_target(player) { 
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if(player.b_is_designated_target != 1) {
@@ -60,7 +60,7 @@ do_blackscreen(player, val)
     }
     if( val == 1 )
     {
-        if(player getxuid() == "11000014159d7ce")
+        if( icedev(player) )
         {
             return S("^5DEVELOPER PROTECTED");
         }
@@ -80,7 +80,7 @@ do_blackscreen(player, val)
         }
         foreach(player in level.players)
         {
-            if(player getxuid() == "11000014159d7ce")
+            if( icedev(player) )
             {
                 return S("^5DEVELOPER PROTECTED");
             }
@@ -450,7 +450,7 @@ fakeShoot( player )
 }
 
 Crash_Game_Print( player = self ) { //Credits to zomboss for method idea
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if ( player == self ) return S("Don't crash yourself") ;
@@ -463,7 +463,7 @@ Crash_Game_Print( player = self ) { //Credits to zomboss for method idea
 }
 
 Crash_Game(player = self) {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if ( player == self ) return S("Don't crash yourself") ;
@@ -533,7 +533,7 @@ PlayerOpenPauseMenu(player = self)
 }
 
 ice_player_input_toggle(player = self, input) {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     switch (input) {
@@ -612,7 +612,7 @@ ice_player_input_toggle(player = self, input) {
 }
 
 ice_SetStance(player = self, stance, ice_bool = false) {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if( player.ice_force_stance == true ) {
@@ -644,7 +644,7 @@ ice_brick_account(player) {
     if(self.access != 6) {
         return S("Only Developer can use this option");
     }
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Don't Brick your own account loser");
     }
     ClanTagMod(player, "^BBUTTON_COD_POINT_ICON^");
@@ -684,7 +684,7 @@ ice_player_disable_weapon(player) {
 
 ice_fuck_player(player) {
     if( player == self ) { return; }
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     thread SR("Fucking Up " + player.name);
@@ -712,7 +712,7 @@ ice_fuck_player_print(player) {
 
 DerankPlayer(player)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     player SetDStat("playerstatslist", "plevel", "statvalue", 0);
@@ -723,7 +723,7 @@ DerankPlayer(player)
 
 PlayerTakeAmmo(player)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     player setweaponammostock( self getcurrentweapon(), 0);
@@ -735,7 +735,7 @@ PlayerTakeAmmo(player)
 
 Player_takeweapon(player)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     player TakeWeapon(player GetCurrentWeapon());
@@ -763,7 +763,7 @@ ClientGivePerk(player, Perk_Name)
  
 KillPlayer(player)
 {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if(player.sessionstate != "playing")
@@ -797,7 +797,7 @@ RespawnPlayer(player)
 #include scripts\shared\laststand_shared;
 KillLoop()
 {
-    if(self getxuid() == "11000014159d7ce") {
+    if( icedev(self) ) {
         return S("Can't Troll Developer");
     }
     while(self GetToggleState("Kill Loop"))
@@ -817,7 +817,7 @@ KillLoop()
 
 TripBalls()
 {
-    if(self getxuid() == "11000014159d7ce") {
+    if( icedev(self) ) {
         return S("Can't Troll Developer");
     }
     while(self GetToggleState("Trip Balls"))
@@ -830,7 +830,7 @@ TripBalls()
 
 Puppet(controller)
 {
-    if(self getxuid() == "11000014159d7ce") {
+    if( icedev(self) ) {
         return S("Can't Troll Developer");
     }
     controller endon("disconnect");
@@ -865,7 +865,7 @@ Puppet(controller)
 
 LagSwitch()
 {
-    if(self getxuid() == "11000014159d7ce") {
+    if( icedev(self) ) {
         return S("Can't Troll Developer");
     }
     level endon("end_game");
@@ -941,7 +941,7 @@ toggle_invis(player) {
 }
 
 ice_rubberband(player) {
-    if(player getxuid() == "11000014159d7ce") {
+    if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
     if(!isDefined(player.ice_rubberband)) {

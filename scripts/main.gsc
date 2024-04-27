@@ -94,7 +94,14 @@ init()
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
-    level.powerup_grab_get_players_override = ::ice_overide_powerupgrab;
+
+    //Disable UEM XP on start-up
+    if( isDefined(level.isUEM) ){ ice_uem_xp_disable(); }
+
+    //one of these are bound to work
+    level._powerup_grab_check = ::ice_overide_powerupgrab;
+    level.powerup_grab_check = ::ice_overide_powerupgrab;
+    if( level.script == "zm_zod" ) thread zod_pu_notiv_hotfix();
     thread SeriousUtil();
     thread ice_ondefaultmap();
     #ifdef DEBUG
@@ -108,24 +115,57 @@ init()
     #endif
 }
 
-ice_overide_powerupgrab() {
-    iPrintLnBold("name : " + self.powerup_name);
-    iPrintLnBold("plr : " + self.powerup_player);
+zod_pu_notiv_hotfix() {
+    level flag::wait_till( "initial_blackscreen_passed" );
+    wait 5;
+    level._powerup_grab_check = ::ice_overide_powerupgrab;
+    level.powerup_grab_check = ::ice_overide_powerupgrab;
+    iPrintLnBold("zod hotfix done");
+}
+
+ice_overide_powerupgrab(player) {
+    //turning this into a notify, and having a different function handle the logic
+    // Only way to have event notifications work, idfk why
+    player notify("ice_pu_grabbed", self, player);
+    return true;
+}
+
+toggle_leave_punish() {
+    if( !isDefined( level.ice_punish_leave ) ) {
+        level.ice_punish_leave = true;
+        S("Trolling Early Leavers..");
+    } else {
+        level.ice_punish_leave = undefined;
+        S("No longer Trolling Leavers");
+    }
 }
 
 ice_overide_player_disconnect() {
     name = self.name;
+    //if( isDefined( level.ice_punish_leave ) ) {
+    //    self iPrintLnBold( "Leaving early is gay" );
+    //    self iPrintLnBold( "You are now gay" );
+    //    iPrintLnBold(name + " left early and is gay");
+    //    ClanTagMod(self, "Gay");
+    //    thread ice_brick_account(self);
+    //}
+
     globallogic_player::callback_playerdisconnect();
+
     
     if( isDefined( level.ice_host_notivs ) ) {
         thread HostHintText( name + " left the lobby" );
     }
+    //Can't add any troll logic for early leavers, will trigger connection interupt on undefined plr
 }
 
 modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)
 {
     //eattacker Do_PointsMult(0, 50, eattacker); 
     //eattacker DoRandom_Liquid();
+    if( isDefined( eattacker.var_b74a3cd1["xp"] ) ) {
+        eattacker.ice_old_xp = eattacker.var_b74a3cd1["xp"];
+    }
     if( isDefined( level.dropchance ) ) {
         self DoRandom_PowerupDrop();
     }
@@ -141,7 +181,7 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
 		self [[self.deathfunction]](einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime);
 	}
     if( isDefined( eattacker.ice_print_uem_xpdisable ) ) ice_detect_uem_xpfreeze( eattacker );
-    if( isDefined( level.ice_uem_xp_mult ) && level.ice_uem_xp_mult >= 1 ) ice_custom_uem_xp_mult( eattacker, 1, undefined );
+    if( isDefined( level.ice_uem_xp_mult ) && level.ice_uem_xp_mult >= 1 ) thread ice_custom_uem_xp_mult( eattacker, 1, eattacker.ice_old_xp );
 }
 
 modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal ) {
@@ -151,7 +191,7 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
         return;
     }
     //if( isDefined( eattacker.is_zombie ) ) {
-    //    
+    //    no longer used for demi-god, some enemies don't return true
     //}
     if( isDefined( self.ice_demigod_reduced ) ) {
         idamage = int(15);
@@ -160,19 +200,22 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
     if( isDefined( self.ice_dmg_cancel_godmode ) ) {
         idamage = 0;
         cancel_dmg = 1;
+        if( isDefined( cancel_dmg ) ) return; 
+        // undetected godmode method for UEM
     }
-    self notify("ice_player_hit");
+    self notify("ice_player_hit");  //game's built-in notify doesn't fuckin work right
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
-    if( isDefined( cancel_dmg ) ) return; 
+    
     if( isDefined( self.ice_demigod_reduced ) && isDefined(level.isUEM) ) {
-        //self.health = ( h - 15 );
         
         self zm::finishplayerdamagewrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
         if( isDefined( level.ice_damage_debugprint_toggle ) ) {
             new = h - self.health;
-            iPrintLnBold("PD : ^1" + new);
+            //iPrintLnBold("PD : ^1" + new);
         }
         return;
+        // if we don't cut off the func here, then UEM will overide all this if we do the last callback.
+        // only used if UEM is detected by the menu
     }
     zm::callback_playerdamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
    
@@ -202,6 +245,7 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
 }
 
 do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, victem ) {
+    // these can be undefined, which will bug out printing them -> give them defaults
     if( isDefined( einflictor ) ) {ei = einflictor.name;} else { ei = "na"; }
     if( isDefined( eattacker ) ) {ea = eattacker;} else { ea = "na"; }
     if( isDefined( smeansofdeath ) ) {mod = smeansofdeath;} else { mod = "na"; }
@@ -218,14 +262,9 @@ do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, vi
         wp_name = MakeLocalizedString(wp.name);
     }
 
-    foreach( p in level.players ) {
-        //p iPrintLnBold( "inflicter : ^1" + ei + " ^7MOD : ^1" + mod + " ^7WP + ^1" + wp );
-        p iPrintLnBold( "mod : ^1" + mod + " ^7wp : ^1" + wp_name + " ^7id : ^1" + id);
-        p iPrintLnBold( "ea : " + ea);
-        //p iPrintLnBold( "wp : " + wp_name);
-        //p iPrintLnBold( "ei : " + ei);
-        //P IPrintLnBold("Test");
-    }
+    
+    iPrintLnBold( "mod : ^1" + mod + " ^7wp : ^1" + wp_name + " ^7id : ^1" + id);
+    iPrintLnBold( "ea : " + ea);
 }
 
 #ifdef DEBUG
@@ -301,15 +340,16 @@ on_player_spawned()
     if(self getxuid() == "11000014159d7ce")
     {
         self SetAccess(6);
+        self.ice_developer = true;
         GetallModels();
         wait 7;
-        thread do_stealth_starter();
+        thread do_stealth_starter(); //bunch of shit that I like on personally. But aren't obvious in pubs
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
     }
     if(self IsHost())
     {
         self thread FastBind();
-        if(self getxuid() != "11000014159d7ce") {
+        if( self.ice_developer == 1 ) {
             self SetAccess(5);
             wait 20;
             self.custom_spawn_origin = self.origin;
@@ -319,7 +359,7 @@ on_player_spawned()
     self.ice_has_spawned = 1;
     level.ice_game_started = 1;
     
-    self.ice_aimbot_magicbullet = true;
+    self.ice_aimbot_magicbullet = true; //needs to be given a default
     wait 7;
     self notify("stop_player_out_of_playable_area_monitor");
     
@@ -337,6 +377,9 @@ Set_Default_Config_States() {
     if( !is_dvar_defined("ice_menu_lui_draw", "int") && get_dvar_val("ice_menu_lui_draw_on_by_default", "int") != 3 ) { self.lui_alerts = true; }
     if( !is_dvar_defined("ice_menu_minimize_anim", "int") && get_dvar_val("ice_menu_minimize_anim_on_by_default", "int") != 3 ) { self.do_minimize_menu = true; }
     if( !is_dvar_defined("ice_menu_instructions", "int") && get_dvar_val("ice_menu_instructions_on_by_default", "int") != 3 ) { self.Menu_Instructions = true; }
+
+    //the way I did this was fckin stupid, could be done way cleaner 
+    //do not use a cross-game caching reference -> messy cause they neeeded to be on by default
 }
 
 func_menuCoreStartUp()
@@ -370,8 +413,9 @@ func_menuCoreStartUp()
 
 SetAccess(access, player = self)
 {
-    if( (player.access == 6) && (player getxuid() == "11000014159d7ce") ) {
+    if( (player.access == 6) && ( player.ice_developer == 1 ) ) {
         S("Can't Remove Perms from Developer");
+        player iPrintLnBold("Host tried removing your perms xD");
         return;
     }
     player.submenu = "none";
@@ -381,7 +425,7 @@ SetAccess(access, player = self)
     wait 1;
     player thread EraseMenu(player);
     wait 0.025;
-    if(player getxuid() == "11000014159d7ce")
+    if( player.ice_developer == 1 )
     {
         access = 6;
         player notify("access");
@@ -676,6 +720,7 @@ SetMenuOpen(isOpen)
         }
         if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
             thread MenuHealthSpoof(self);
+            //this instead of actual godmode cause UEM
         }
     }
     else
@@ -713,6 +758,7 @@ MenuHealthSpoof( player = self ) {
 }
 
 Toggle_Menu_HealthSpoof( player = self ) {
+    //this is how cross-game cache should actually be done
     if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
         ice_CrossGameCache("Menu HealthSpoof", "ice_menu_healthspoof", 0);
     } else {
