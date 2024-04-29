@@ -120,13 +120,12 @@ ICE V4.1
 + Added `rank` and `level` to player info window and the expense of `weapon`
 + Added UEM XP Protection in `Anti Detections` menu, prevents UEM from being able to turn off XP (will sometimes still not get full xp for kills. also this is developer only sorry)
 + Moved all UEM options into the Misc Menu, exept UEM upgrade weapon option
-+ Changed logic to UEM XP mult to work better
++ Changed logic to UEM XP multiplier to be more polished, and no longer bug out and make you skip levels. (mostly a developer option)
 + Changed GobbleGum Menu to print Gum Display Names instead of Gum ID to make options easier to read
 + Changed the Player aquired/used gobblegum notification to display the specific gum used/aquired
 + Fixed the "thundergun aquired" notification false flaging on players
 + Fixed a crash that could occur when toggling the event listener in menu options
 + Fixed a crash that could occur with using Destract Nades
++ Fixed a few unessessary looping functions that would randomly cause a `Connection Interupted` error
 + Patched Demi-God Reduced DMG Method to work with UEM properly (undetected)
 - UEM XP is now automatically manually disabled by the menu on start-up
-
-// uem xp mult math needs to be fixed 

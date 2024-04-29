@@ -803,17 +803,18 @@ ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
         }
 
         while( val == player.var_b74a3cd1["xp"] ) wait 0.025;
-        m = int(level.ice_uem_xp_mult * ( 100 + get_roundnumber() ) );
+        m = int(level.ice_uem_xp_mult);
         i = int(val);
         xp = player.var_b74a3cd1["xp"];
         
         xp_gained = xp - i;
         multiplied_gained = xp_gained * m;
         new_xp = xp + multiplied_gained;
-
-        e = ( i * m);
         player iPrintLnBold(multiplied_gained);
-        player.var_b74a3cd1["xp"] = new_xp;
+        if( multiplied_gained > 999999 ) { //do fuck all
+        } else {
+            player.var_b74a3cd1["xp"] = new_xp;
+        }
     }
 }
 
