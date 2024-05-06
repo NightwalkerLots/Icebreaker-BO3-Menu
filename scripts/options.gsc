@@ -212,10 +212,16 @@ precacheoptions()
             AddOption(menuId, "Bet " + int, ::BlackJack, 2, b);
         }
         break;
+
+        case "mini_games":
+        AddSubmenu(menuId, "blackjack", "[ ^5BlackJack Mini Game^7 ]");
+        AddSubmenu(menuId, "dice_roll", "[ ^5Dice Mini Game^7 ]");
+        AddOption(menuId, "Start Gun Game", ::gungame_init);
+        break;
         
         case "menu_options":
+        AddSubmenu(menuId, "mini_games", "[ ^5Mini Games^7 ]");
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
-        AddSubmenu(menuId, "blackjack", "[ ^5BlackJack Mini Game^7 ]");
         AddSubmenu(menuId, "menu_color", "[ ^5Menu Color^7 ]");
         AddSubmenu(menuId, "menu_alpha", "[ ^5Menu Alpha^7 ]");
         AddSubmenu(menuId, "menu_pos", "[ ^5Menu Position^7 ]");
@@ -907,7 +913,6 @@ precacheoptions()
         
         case "lobby_options":
             AddOption(menuId, "Troll Early Leavers", ::toggle_leave_punish);
-            AddOption(menuId, "Start Gun Game", ::gungame_init);
             AddOption(menuId, "Add Bot", serious::ice_add_bot_player);
             AddOption(menuId, "Remove all Bots", ::zbot_remove);
             AddOption(menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
@@ -1512,6 +1517,18 @@ precacheoptions3()
     menuId = self GetMenu().i;
     switch(menuId)
     {
+
+        case "dice_roll":
+        AddSubmenu(menuId, "dice_bet", "[ ^5Set Bet^7 ]");
+        AddOption(menuId, "Roll Dice", ::RollDice);
+        break;
+
+        case "dice_bet":
+        for(h = 100; h <= 2500; h += 100)
+        {
+            AddOption(menuId, "Set to " + h, ::SetDiceBet, h);
+        }
+        break;
 
         case "uem_options":
         AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");
