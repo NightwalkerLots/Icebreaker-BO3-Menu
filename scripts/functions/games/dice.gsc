@@ -7,9 +7,22 @@ DiceRandom(  ) {
     return d;
 }
 
-SetDiceBet( val ) {
+SetDiceBet( val, player = self ) {
+    if(!isDefined(player.ice_dicebal)) player.ice_dicebal = int(1000);
+    if( val > player.ice_dicebal ) {
+        player iPrintLnBold("^1! ^7Bet Can't be bigger than ballance");
+        return;
+    }
+
     self.ice_dicebet = val;
     S("Bet Amount set to " + val);
+}
+
+DiceCashOut( player = self ) {
+    cli_AdjustPoints(player, int(player.ice_dicebal));
+    player iPrintLnBold("Cashed Out. +^2" + player.ice_dicebal + " Points");
+    player.ice_dicebal = 100;
+    player iPrintLnBold("Ballance is now ^1" + (player.ice_dicebal));
 }
 
 RollDice( player = self ) {
@@ -21,7 +34,7 @@ RollDice( player = self ) {
     pt = int(pd1) + int(pd2);
     ht = int(hd1) + int(hd2);
     if(!isDefined(player.ice_dicebet)) player.ice_dicebet = int(200);
-    if(!isDefined(player.ice_dicebal)) player.ice_dicebal = int(2000);
+    if(!isDefined(player.ice_dicebal)) player.ice_dicebal = int(1000);
 
     if( player.ice_dicebal <= 0 ) {
         player iPrintLnBold("BankRupt :(");
@@ -42,7 +55,8 @@ RollDice( player = self ) {
         player.ice_dicebal = player.ice_dicebal + player.ice_dicebet;
         player iPrintLnBold("You Won! +^2" + int(player.ice_dicebet) + "^7 Bal: " + player.ice_dicebal);
     } else { //player lose
-        player.ice_dicebal = player.ice_dicebal - player.ice_dicebet;
-        player iPrintLnBold("You Lost! -^1" + int(player.ice_dicebet) + "^7 Bal: " + player.ice_dicebal);
+        bias = int(player.ice_dicebet) / 2;
+        player.ice_dicebal = player.ice_dicebal - bias;
+        player iPrintLnBold("You Lost! -^1" + int(bias) + "^7 Bal: " + player.ice_dicebal);
     }
 }

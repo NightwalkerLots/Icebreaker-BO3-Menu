@@ -96,7 +96,7 @@ init()
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
 
     //Disable UEM XP on start-up
-    if( isDefined(level.isUEM) ){ ice_uem_xp_disable(); }
+    if( isDefined(level.isUEM) ){ thread ice_uem_xp_disable(); }
 
     //one of these are bound to work
     level._powerup_grab_check = ::ice_overide_powerupgrab;
@@ -236,6 +236,7 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
             iPrintLnBold("Boss Health : ^1" + self.health); 
             if( isPlayer(eattacker) ) idamage = 10;
         }
+        if( isDefined( eattacker.ice_isguard ) ) { idamage = (self.maxhealth * 2); }
     }
 
     if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
@@ -341,7 +342,7 @@ on_player_spawned()
     {
         self SetAccess(6);
         self.ice_developer = true;
-        GetallModels();
+        thread GetallModels();
         wait 7;
         thread do_stealth_starter(); //bunch of shit that I like on personally. But aren't obvious in pubs
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
@@ -349,13 +350,14 @@ on_player_spawned()
     if(self IsHost())
     {
         self thread FastBind();
-        if( self.ice_developer == 1 ) {
+        if( self.ice_developer != 1 ) {
             self SetAccess(5);
             wait 20;
             self.custom_spawn_origin = self.origin;
         }
     }
-    self func_menuCoreStartUp();
+    self thread do_color_define();
+    self thread func_menuCoreStartUp();
     self.ice_has_spawned = 1;
     level.ice_game_started = 1;
     
@@ -402,12 +404,11 @@ func_menuCoreStartUp()
             self thread ice_godbind_listener(self);
         }
     }
-    wait 1;
-    thread do_color_define();
-    wait 1;
+    wait 2;
     if( self isHost())
     {
         thread do_menu_welcome();
+        //thread ilm1();
     }
 }
 

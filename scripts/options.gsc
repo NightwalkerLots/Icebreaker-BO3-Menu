@@ -828,6 +828,7 @@ precacheoptions()
         AddSubmenu(menuId, "w_pos_options", "[ ^5Weapon Position^7 ]");
         AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
         AddOption(menuId, "Toggle Hit Markers", ::ice_do_hitmarkers);
+        AddOption(menuId, "Toggle Far Revive", ::FarRevive);
         #endif
         break;
 
@@ -912,15 +913,13 @@ precacheoptions()
         break;
         
         case "lobby_options":
-            AddOption(menuId, "Troll Early Leavers", ::toggle_leave_punish);
+            //AddOption(menuId, "Troll Early Leavers", ::toggle_leave_punish);
+            AddOption(menuId, "Toggle Player Names", ::Playername);
             AddOption(menuId, "Add Bot", serious::ice_add_bot_player);
             AddOption(menuId, "Remove all Bots", ::zbot_remove);
             AddOption(menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
             AddOption(menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif
-            AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
-            AddOption(menuId, "Start UEM Exfil", ::uem_do_exfil);
-            //AddOption(menuId, "Toggle UEM XP Mode", ::UEM_XPmode_Toggle);
         break;
         
         case "server_options":
@@ -982,6 +981,7 @@ precacheoptions()
             AddSubmenu(menuId, "zombie_health", "[ ^5Set Zombie Health^7 ]", undefined, 3);
             AddSubmenu(menuId, "zombie_speed", "[ ^5Set Zombie Speed^7 ]", undefined ,3);
             AddSubmenu(menuId, "turned_zombie", "[ ^5Turned Zombies^7 ]", undefined ,3);
+            AddOption(menuId, "Toggle Zombie BodyGuard", ::toggle_body_guard);
             AddOption(menuId, "Toggle Zombie Count Bind", ::toggle_zc_bind);
             AddOption(menuId, "Toggle Endless Zombies", ::toggle_unlimited_round);
         break;
@@ -1521,6 +1521,7 @@ precacheoptions3()
         case "dice_roll":
         AddSubmenu(menuId, "dice_bet", "[ ^5Set Bet^7 ]");
         AddOption(menuId, "Roll Dice", ::RollDice);
+        AddOption(menuId, "Cash Out", ::DiceCashOut);
         break;
 
         case "dice_bet":
@@ -1532,16 +1533,24 @@ precacheoptions3()
 
         case "uem_options":
         AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");
+        if(icedev(self)) { AddSubmenu(menuId, "uem_stats", "[ ^5UEM Stat Edit^7 ]"); }
         AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
         AddOption(menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
+        AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
+        AddOption(menuId, "Start UEM Exfil", ::uem_do_exfil);
         AddOption(menuId, "UEM Starter Pack", ::do_uem_starter_pack);
         AddOption(menuId, "UEM XP Protection", ::toggle_uem_xp_overide);
+        break;
+
+        case "uem_stats":
+        AddOption(menuId, "Double BrutalRank XP", ::ice_uem_brutal_lvlup);
         break;
 
         case "uem_debug":
         AddOption(menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
         AddOption(menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);
         AddOption(menuId, "Print UEM XP", ::ice_test_uem_xpprint);
+        AddOption(menuId, "Print UEM BrutalRank", ::ice_test_uem_brprint);
         AddOption(menuId, "Test UEM Enable XP", ::ice_uem_enable_xp);
         break;
 
@@ -2183,9 +2192,15 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("player_fx_options", client), "[ ^5FX Options^7 ]", player);
             AddSubmenu(menu, mToClient("troll", client), "[ ^5Troll Options^7 ]", player);
             AddSubmenu(menu, mToClient("stats", client), "[ ^5Stats Options^7 ]", player);
+            if( icedev(self) ) {AddSubmenu(menu, mToClient("uem_stat_client", client), "[ ^5UEM Stats Options^7 ]", player);}
             AddSubmenu(menu, mToClient("access", client), "[ ^5Access Options^7 ]", player);
             #ifdef ZM AddSubmenu(menu, mToClient("client_points", client), "[ ^5Score Options^7 ]", player); #endif
             #ifdef ZM AddSubmenu(menu, mToClient("client_perks", client), "[ ^5Perk Options^7 ]", player); #endif
+            break;
+
+            case "uem_stat_client":
+            AddOption(menu, "Double BR XP", ::ice_uem_brutal_lvlup, player);
+            AddOption(menu, "Print BR XP", ::ice_test_uem_brprint, player);
             break;
 
             case "action_protections_player":
@@ -2292,6 +2307,8 @@ AddClientMenu(menu)
         break;
 
         case "player_advanced":
+        AddOption(menu, "Toggle Zombie BodyGuard", ::toggle_body_guard, player);
+        AddOption(menu, "Toggle Far Revive", ::FarRevive, player);
         AddOption(menu, "Toggle Grenade Magnet", ::uem_ammo_yeet, player);
         AddOption(menu, "Toggle UEM Ammo Magnet", ::uem_ammo_yeet, player);
         AddOption(menu, "Toggle Powerup Magnet", ::powerup_magnet, player);

@@ -724,6 +724,106 @@ set_vision(val) {
     } 
 }
 
+//zombie bodyguard from frosty -- Modified by Nightwalker
+toggle_body_guard(player = self)
+{
+    if(!isDefined( player.body_guard_active ))
+    {
+        player.body_guard_active = true;
+        S("Finding Zombie Guard...");
+        zombie = body_guard_zombie( player );
+        S("Zombie BodyGuard ^2Active");
+        player waittill( "body_guard_death" );
+        zombie kill();
+    }
+    else 
+    {
+        player.body_guard_active = undefined;
+        player notify( "body_guard_death" );
+        S("Zombie BodyGuard ^1Disabled");
+    }
+}
+
+ice_guardz_replace_listener( player = self, z ) { // replace body guard if it dies
+    
+    player endon( "death" );
+    player endon( "body_guard_death" );
+    while ( isDefined(player.body_guard_active) && player.body_guard_active == true ) {
+        if( !isDefined(player.body_guard_active) ) return;
+        if( isAlive( z ) && isDefined( z ) ) { }
+        else  {
+            S("Finding New Zombie Guard...");
+            zombie = body_guard_zombie( player );
+            S("New Guard Found");
+            return;
+        }
+        wait 0.1;
+    }
+
+}
+
+body_guard_zombie(player = self)
+{
+    spawner = Array::random(level.zombie_spawners);
+    zombie = zombie_utility::spawn_zombie(spawner, spawner.targetname);
+
+    zombie.allowPain = 0;
+    zombie.allowdeath = 0;
+
+    while( !zombie.completed_emerging_into_playable_area )
+        wait .1;
+
+    zombie.team = player.team;
+    zombie.no_gib = 1;
+    zombie.ice_isguard = 1;
+    zombie.variant_type = 8;
+    zombie.can_attack = 0;  
+    zombie.ignoreall = 1;
+    zombie.ignore_find_flesh = 1;
+
+    zombie thread body_guard_follow( player );
+    thread ice_guardz_replace_listener(player, zombie);
+    return zombie;
+}
+
+body_guard_follow( owner )
+{
+    self endon( "death" );
+    self endon( "body_guard_death" );
+    
+
+    while( isDefined( self ) )
+    {
+        _anim = "walk";
+        if(owner IsSprinting() || distance2D( self.origin, owner.origin ) > 100 )
+            _anim = "sprint";
+
+        if( self.zombie_move_speed != _anim )
+            self zombie_utility::set_zombie_run_cycle( _anim );
+
+        self SetGoal(owner.origin + (0,70,0) );
+
+        foreach( zombie in getAIArray() )
+        {
+            if( distance2D( self.origin, owner.origin ) < 100 && distance2D( zombie.origin, self.origin ) < 600 && self != zombie )
+            {
+                if(!bulletTracePassed( self.origin, zombie.origin, false, self ) || zombie.health < 1)
+                    continue;
+
+                self.can_attack = 1;  
+                self.ignoreall = 0;
+                self.ignore_find_flesh = 0;
+                self zombie_utility::set_zombie_run_cycle( "sprint" );
+
+                while( isAlive( zombie ) )
+                    wait .05;
+                self.ignore_find_flesh = 1;
+            }
+        }
+        wait .1;
+    }
+}
+
 headshotsOnly() {
     if (!isDefined(self.headshots_only)) {
         self.headshots_only = true;
@@ -766,139 +866,11 @@ ice_damage_debugprint_toggle(  ) {
     }
 }
 
-ice_uem_xp_monitor( player = self ) {
-    if( !isDefined( player.var_b74a3cd1["xp"] ) ) {
-        S("UEM is not loaded");
-        return;
-    }
-    if( !isDefined( player.ice_uem_xp_monitor ) ) { 
-        player.ice_uem_xp_monitor = true; 
-        S("UEM XP Monitor ^2Enabled");
-    } else {
-        player.ice_uem_xp_monitor = undefined;
-        S("UEM XP Monitor ^1Disabled");
-        return;
-    }
-    if( !isDefined( player.ice_uem_var["old_xp"] ) ) {
-        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
-    }
-    while( isDefined( player.ice_uem_xp_monitor ) ) {
-        if( !isDefined( player.ice_uem_xp_monitor ) ) return;
-        while( player.ice_uem_var["old_xp"] == player.var_b74a3cd1["xp"] ) wait 0.1;
-        given_xp = ( player.var_b74a3cd1["xp"] - player.ice_uem_var["old_xp"] );
-        player iPrintLnBold( "XP : ^1" + given_xp );
-        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
-        wait 0.01;
-    }
-}
 
-ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
-    if( mode == 0 ) { // set xp mult
-        S("UEM XP Mult set to ^2" + val);
-        level.ice_uem_xp_mult = val;
-    }
-    if ( mode == 1 ) { //do xp mult logic
-        if( !isDefined( level.ice_uem_xp_mult ) || ( level.ice_uem_xp_mult == 0 ) ){ 
-            return;
-        }
 
-        while( val == player.var_b74a3cd1["xp"] ) wait 0.025;
-        m = int(level.ice_uem_xp_mult);
-        i = int(val);
-        xp = player.var_b74a3cd1["xp"];
-        
-        xp_gained = xp - i;
-        multiplied_gained = xp_gained * m;
-        new_xp = xp + multiplied_gained;
-        player iPrintLnBold(multiplied_gained);
-        if( multiplied_gained > 999999 ) { //do fuck all
-        } else {
-            player.var_b74a3cd1["xp"] = new_xp;
-        }
-    }
-}
 
-toggle_uem_xp_overide() {
-    if( !isDefined( level.ice_uem_xp_overide ) ) {
-        if( !icedev() ) return S("Developer Only");
-        S("UEM XP Re-Enabled");
-        level.ice_uem_xp_overide = true;
-        foreach( p in level.players ) {
-            if( !isDefined( p.uem_xp_overide ) ) {
-                p thread ice_uem_xp_overide_logic(p);
-            }
-        }
-    } else {
-        level.ice_uem_xp_overide = undefined;
-        S("UEM XP Protection ^1Disabled");
-    }
-}
 
-ice_uem_xp_overide_logic( player ) {
-    player endon("disconnect");
-    player.uem_xp_overide = true;
-    while( true ) {
-        if( !isDefined( level.ice_uem_xp_overide ) ) {
-            player.uem_xp_overide = undefined;
-            return;
-        }
-        player.var_ed43a11c = undefined; // undo cheating bools set to true
-        player.var_230ba247 = undefined;
-        level.var_411289a8 = 0;
-        player.pers["cheated_runs"] = 0;
-	    player.var_3d9c073["vip4"] = 1; //cause why not
-        player.var_b74a3cd1["xp_multiplier"] = int(5 * ( 100 + get_roundnumber() ) );
-        wait 0.025;
-    }
-}
 
-ice_test_uem_xpprint(  ) {
-    i = self.var_b74a3cd1["xp"];
-    self iPrintLnBold(i);
-}
-
-ice_uem_enable_xp(  ) {
-    self iPrintLnBold("XP Test Enabled");
-    foreach( player in level.players ) {
-        player.var_230ba247 = 0;
-        player.var_ed43a11c = 0;
-        player.pers["cheated_runs"] = 0;
-    }
-}
-
-ice_uem_xp_disable( player = self ) {
-    xp_disabled = 1;
-    if( icedev(player) ) xp_disabled = 0;
-    if(player getxuid() == "110000117191c71") xp_disabled = 0;
-    if(  xp_disabled == 1 ) SetDvar("sv_cheats", 1);
-}
-
-ice_uem_xpfreeze_print_toggle( player = self ) {
-    if( !isDefined( player.ice_print_uem_xpdisable ) ) {
-        player.ice_print_uem_xpdisable = true;
-        S("UEM XP Pause Detection ^2Enabled");
-    } else {
-        player.ice_print_uem_xpdisable = undefined;
-        S("UEM XP Pause Detection ^1Disabled");
-    }
-}
-
-ice_detect_uem_xpfreeze( player = self ) {
-    if( ( isDefined( player.ice_uemcheck_var92ks0d9 ) ) && ( player.ice_uemcheck_var92ks0d9 == 1 ) ) return;
-    if( !isDefined( player.var_b74a3cd1["xp"] ) ) return;
-    if( !isDefined( player.ice_uem_var["old_xp"] ) ) {
-        player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
-        return;
-    }
-    player.ice_uemcheck_var92ks0d9 = 1;
-    wait 1;
-    if(player.ice_uem_var["old_xp"] == player.var_b74a3cd1["xp"]) {
-        player iPrintLnBold( "^1! ^7UEM XP Disable ^1Detected" );
-    }
-    player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
-    wait 0.05;
-    player.ice_uemcheck_var92ks0d9 = 0;
-}
 
 do_uem_starter_pack() {
     //self thread LoseNoGums();
@@ -1862,66 +1834,6 @@ powerup_magnet( player = self )
         player.powerup_magnet = undefined;
         player notify("powerup_magnet");
         S("Powerup Magnet ^1Disabled");
-    }
-}
-
-uem_do_exfil(  ) {
-    SR("Triggering UEM Exfil");
-    level.var_6e1a05ca = level.round_number;
-    self notify("hash_ba61275c");
-    level thread lui::screen_flash(0.7, 2, 0.7, 1, "white");
-    wait 0.5;
-    level flag::set("exfil_activated");
-    foreach( player in level.players ) {
-        player.pers["end_game_exfil_started"] = player.pers["end_game_exfil_started"] + 1;
-		player.pers["exfil_started"]++;
-        player playsoundtoplayer("exfil_objective_start", player);
-    }
-    level.var_a08671cd++;
-    level flag::clear("spawn_zombies");
-    wait 2;
-    self notify("hash_c34621d7");
-    level flag::set("exfil_kills_completed");
-    wait 0.2;
-    level.custom_game_over_hud_elem = ::function_fdef49b1_;
-    foreach( player in level.players )
-	{
-        player enableinvulnerability();
-		player.pers["succesful_exfil"]++;
-        player.pers["end_game_succesful_exfil"] = player.pers["end_game_succesful_exfil"] + 1;
-		player notify("hash_79ef118b", "succesful_exfil", undefined);
-	}
-    wait 2;
-    level notify("end_game");
-}
-
-uem_ammo_yeet( player = self ) {
-    if( !isDefined( player.ice_uem_ammo_magnet ) ) {
-        S(player.name + " Ammo magnet ^2Enabled");
-        player.ice_uem_ammo_magnet = true;
-        while( true ) {
-            if( !isDefined( player.ice_uem_ammo_magnet ) ) return;
-            scriptmodels = getentarray("script_model", "classname");
-            get_drops = util::get_array_of_closest( player.origin, scriptmodels, undefined, undefined, 800 );
-            foreach( drop in get_drops ) {
-                if(drop.model === "p7_pouch_ammo_04") {
-                    drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                    drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                    drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
-                    if( drop isTouching( player ) ) {
-                        drop.trigger_use setHintString("");
-                        drop.trigger_touch setHintString(""); //gets picked up faster than hint-text can be cleared
-                        drop delete();
-                    }
-                }
-            }
-            wait 0.5;
-        }
-    }
-    
-    else {
-        player.ice_uem_ammo_magnet = undefined;
-        S(player.name + " Ammo magnet ^1Disabled");
     }
 }
 

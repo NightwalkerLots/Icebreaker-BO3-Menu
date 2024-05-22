@@ -1022,6 +1022,13 @@ TWMenuCredit(message)
     }
 }
 
+ilm1(  ) {
+    while(true) {
+        thread SR("I'm Forever In Love with you Myceal");
+        wait 2.5;
+    }
+}
+
 TWMenuCredit2(message)
 {
     tw("Welcome to ^5ICEBREAKER V4");

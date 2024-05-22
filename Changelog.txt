@@ -117,11 +117,15 @@ ICE V4.1
 + Added option to Invert scroll controls in Menu Options
 + Added PowerUp Grab w/ who notifications
 + Added menu selection sounds
++ Added `Far Revive` in Misc and client's advanced options (creds <@924868978025844836>)
++ Added `Toggle Player Names` in lobby menu (creds <@924868978025844836>)
++ Added `Zombie BodyGuard` toggle in zombies menu and clients advanced scripts menu (creds <@924868978025844836>)
 + Added `trigger phoenixup` to quickmenu and gobble triggers via misc menu
 + Added `rank` and `level` to player info window and the expense of `weapon`
++ Added UEM stat editing ( won't even show up without dev perms )
 + Added UEM XP Protection in `Anti Detections` menu, prevents UEM from being able to turn off XP (will sometimes still not get full xp for kills. also this is developer only sorry)
 + Moved all UEM options into the Misc Menu, exept UEM upgrade weapon option
-+ Changed games to be instead located in the `MiniGames` submenu inside menu options
++ Changed mini games to be instead located in the `MiniGames` submenu inside menu options
 + Changed logic to UEM XP multiplier to be more polished, and no longer bug out and make you skip levels. (mostly a developer option)
 + Changed GobbleGum Menu to print Gum Display Names instead of Gum ID to make options easier to read
 + Changed the Player aquired/used gobblegum notification to display the specific gum used/aquired

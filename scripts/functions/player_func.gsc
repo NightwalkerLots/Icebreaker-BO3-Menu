@@ -532,6 +532,38 @@ PlayerOpenPauseMenu(player = self)
     player OpenMenu("StartMenu_Main");
 }
 
+Playername() //creds frosty -- idea
+{
+    if(!isDefined(level.NameBig))
+    {
+        level.NameBig = true;
+        setdvar("cg_disableplayernames", 1);
+        S("Player Names ^1Disabled");
+    }
+    else
+    {
+        level.NameBig = undefined;
+        setdvar("cg_disableplayernames", 0);
+        S("Player Names ^2Enabled");
+    }
+}
+
+FarRevive(player = self) // creds frosty
+{
+    if(!isDefined(player.FarRevive))
+    {
+        self.FarRevive = true;
+        SetDvar("revive_trigger_radius", "999");
+        S("Far Revive ^2Enabled");
+    }
+    else 
+    {
+        player.FarRevive = undefined;
+        SetDvar("revive_trigger_radius", "75");
+        S("Far Revive ^1Disabled");
+    }
+}
+
 ice_player_input_toggle(player = self, input) {
     if( icedev(player) ) {
         return S("Can't Troll Developer");
