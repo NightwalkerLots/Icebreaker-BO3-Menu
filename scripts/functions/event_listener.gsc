@@ -187,6 +187,34 @@ toggle_bind_listener(  ) {
     }
 }
 
+debug_keybind_current() {
+    iPrintLnBold("bind3 " + self.ice_keybind3);
+    iPrintLnBold("bind2 " + self.ice_keybind2);
+}
+
+ice_keybind_changer( bind, m ) {
+    
+    S("Keybind ^1" + bind + " ^7Changed to " + m);
+    if( bind == "3" ) {
+        self.ice_keybind3 = undefined;
+        self.ice_keybind3 = m;
+    }
+    if( bind == "2" ) {
+        self.ice_keybind2 = undefined;
+        self.ice_keybind2 = m;
+    }
+
+    elm = self.quickbindtext;
+    elm SetText("^5QuickBinds ^7: ^5Press ^1[{+actionslot 4}] ^5for " + MakeLocalizedString(self.ice_keybind3) + " ^7/ ^1[{+actionslot 2}] ^5for " + MakeLocalizedString(self.ice_keybind2));
+}
+
+ice_keybind_selector( bind ) {
+    if( bind == "2" ) i = self.ice_keybind2;
+    if( bind == "3" ) i = self.ice_keybind3;
+    if( i == "godmode" ) { godmode_toggle(); }
+    if( i == "notarget" ) { NoTarget(); }
+}
+
 ice_godbind_listener( player = self ) {
     thread quickbind_instructions_draw();
 
@@ -195,8 +223,8 @@ ice_godbind_listener( player = self ) {
         if( !isDefined( self.ice_binds_enabled ) ) return;
         while( !IsButtonPressed( SL_BUTTONS_AS_4 ) && !IsButtonPressed( SL_BUTTONS_AS_2 ) ) wait 0.1;
         if( !isDefined( self.ice_binds_enabled ) ) return;
-        if( IsButtonPressed( SL_BUTTONS_AS_4 ) ) { godmode_toggle(); }
-        if( IsButtonPressed( SL_BUTTONS_AS_2 ) ) { NoTarget(); }
+        if( IsButtonPressed( SL_BUTTONS_AS_4 ) ) { ice_keybind_selector( "3" ); }
+        if( IsButtonPressed( SL_BUTTONS_AS_2 ) ) { ice_keybind_selector( "2" ); }
         wait 2;
     }
 }

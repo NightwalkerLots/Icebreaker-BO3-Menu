@@ -89,7 +89,7 @@ ICE V4.1
 - Fixes to Destraction Nades
 - Fixes to Developer Access Protections
 
-4.4 Changes ( Current Pub Build )
+4.4 Changes 
 + Updated "Spawn Boss Zombie" option 
 + Re-Organized zombie menu
 + Added Player Purchase Notifications to event listener
@@ -106,7 +106,7 @@ ICE V4.1
 + Fixed rare occurance where liquid would be recieved for interactions and not kills
 - Prevented the Fireworks Damage Overide from Chain Reacting to itself or explosions due to it causing crashes on higher rounds
 
-4.5 Changes ( Dev Build) 
+4.5 Changes ( Pub Build) 
 + Added New GunGame in lobby options (works online)
 + Added New DiceRoll MiniGame
 + Added `Player entered/left beast mode` notifications for SOE
@@ -135,3 +135,14 @@ ICE V4.1
 + Fixed a few unessessary looping functions that would randomly cause a `Connection Interupted` error
 + Patched Demi-God Reduced DMG Method to work with UEM properly (undetected)
 - UEM XP is now automatically manually disabled by the menu on start-up
+
+
+4.6 Changes ( dev build )
++ Added `Blur Screen` to troll options (creds to frosty)
++ Redone BlackScreen in player troll options (creds to frosty)
++ Added water vision in misc menu
++ Added LSD mode in troll options
+
++ Changed ForceHost to be on by default
+- Completed removed menu promo at corner of screen
+- removed references of Infinity Loader

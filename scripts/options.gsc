@@ -220,6 +220,7 @@ precacheoptions()
         break;
         
         case "menu_options":
+        AddSubmenu(menuId, "edit_keybinds", "[ ^5Edit Quick Binds^7 ]");
         AddSubmenu(menuId, "mini_games", "[ ^5Mini Games^7 ]");
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
         AddSubmenu(menuId, "menu_color", "[ ^5Menu Color^7 ]");
@@ -233,7 +234,6 @@ precacheoptions()
         AddOption(menuId, "Toggle LUI Alerts", ::do_lui_toggle);
         AddOption(menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
         AddOption(menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
-        AddOption(menuId, "Menu Promo Toggle", ::hinthud);
         AddOption(menuId, "Toggle DoF Info", ::DoFInfo);
         break;
 
@@ -338,7 +338,7 @@ precacheoptions()
         AddSubmenu(menuId, "clancolorpersonal", "[ ^5ClanTag Color^7 ]");
         AddSubmenu(menuId, "clantextpersonal", "[ ^5ClanTag Text^7 ]");
         AddSubmenu(menuId, "clan_tag_youtube", "[ ^5ClanTag Youtube^7 ]");
-        AddSubmenu(menuId, "clan_tag_Infinity_Loader", "[ ^5ClanTag Infinity Loader^7 ]");
+        AddSubmenu(menuId, "clan_tag_Infinity_Loader", "[ ^5ClanTag Icebreaker^7 ]");
         break;
         
         case "statspersonal":
@@ -407,14 +407,14 @@ precacheoptions()
         break;
     
         case "clan_tag_Infinity_Loader":
-        AddOption(menuId, "IL", serious::ClanTagMod, self, "IL");
-        AddOption(menuId, "^1IL", serious::ClanTagMod, self, "^1IL");
-        AddOption(menuId, "^2IL", serious::ClanTagMod, self, "^2IL");
-        AddOption(menuId, "^3IL", serious::ClanTagMod, self, "^3IL");
-        AddOption(menuId, "^4IL", serious::ClanTagMod, self, "^4IL");
-        AddOption(menuId, "^5IL", serious::ClanTagMod, self, "^5IL");
-        AddOption(menuId, "^6IL", serious::ClanTagMod, self, "^6IL");
-        AddOption(menuId, "^0IL", serious::ClanTagMod, self, "^0IL");
+        AddOption(menuId, "IL", serious::ClanTagMod, self, "iB");
+        AddOption(menuId, "^1IL", serious::ClanTagMod, self, "^1iB");
+        AddOption(menuId, "^2IL", serious::ClanTagMod, self, "^2iB");
+        AddOption(menuId, "^3IL", serious::ClanTagMod, self, "^3iB");
+        AddOption(menuId, "^4IL", serious::ClanTagMod, self, "^4iB");
+        AddOption(menuId, "^5IL", serious::ClanTagMod, self, "^5iB");
+        AddOption(menuId, "^6IL", serious::ClanTagMod, self, "^6iB");
+        AddOption(menuId, "^0IL", serious::ClanTagMod, self, "^0iB");
         break;
         
         case "clancolorpersonal":
@@ -1422,7 +1422,7 @@ precacheoptions2() {
         AddOption(menuId, "Host Name", ::CreateTextCustom, HostsName());
         AddOption(menuId, "Modded Lobby?", ::CreateTextCustom, "Modded Lobby?");
         AddOption(menuId, "IceBreaker", ::CreateTextCustom, "ICEBREAKER V4");
-        AddOption(menuId, "Infinity Loader", ::CreateTextCustom, "Discord.gg/IL");
+        AddOption(menuId, "Join Discord", ::CreateTextCustom, "discord.gg/e6GKUsbFaE");
         AddOption(menuId, "Suck me", ::CreateTextCustom, "You can all suck off " + HostsName());
         AddOption(menuId, "Let's do EE", ::CreateTextCustom, "Let's Complete Easter Egg");
         AddOption(menuId, "Get hacked", ::CreateTextCustom, "Get hacked by " + HostsName());
@@ -1480,21 +1480,18 @@ precacheoptions2() {
         break;
 
         case "message_style_tw":
-        AddOption(menuId, "Toggle Menu Promo", ::hinthud);
         AddOption(menuId, "Creator Youtube", ::twforall, "^3Subscribe to ^2NightwalkerLots ^3on youtube");
         AddOption(menuId, "Menu Credit", ::TWMenuCredit);
         AddOption(menuId, "Your Host Is", ::twforall, self.name+"^1 is your host!");
         AddOption(menuId, "Still No Pickles", ::twforall, "^2Still no pickles");
         AddOption(menuId, "Modded Lobby?", ::twforall, "^5Who wants a ^2MODDED LOBBY^7?");
         AddOption(menuId, "Who's Hacking?'", ::twforall, "^5 WHO IS ^1HACKING?");
-        AddOption(menuId, "Infinity Loader", ::TWLoaderCredit);
         AddOption(menuId, "WHERE'S THE STORE?", ::twforall, "^5 ASK LIAM FOR THE ^1STORE^7!!");
         break;
         
         case "message_style_top_print":
         AddSubmenu(menuId, "randomized_messages", "[ ^5Randomized Messages^7 ]");
         AddOption(menuId, "Creator Youtube", serious::printforall, "^3Subscribe to ^2NightwalkerLots ^3on youtube");
-        AddOption(menuId, "Infinity Loader", ::LoaderCredit);
         AddOption(menuId, "Menu Credit", serious::MenuCredit);
         AddOption(menuId, "Your Host Is", serious::printforall, serious::HostsName()+"^1 is your host!");
         AddOption(menuId, "Lets find more players", serious::printforall, "^5LET'S FIND MORE PLAYERS");
@@ -1517,6 +1514,13 @@ precacheoptions3()
     menuId = self GetMenu().i;
     switch(menuId)
     {
+        case "edit_keybinds":
+        AddOption(menuId, "Test", ::debug_keybind_current);
+        AddOption(menuId, "Godmode to ^13", ::ice_keybind_changer, "3", "godmode");
+        AddOption(menuId, "Godmode to ^12", ::ice_keybind_changer, "2", "godmode");
+        AddOption(menuId, "NoTarget to ^13", ::ice_keybind_changer, "3", "notarget");
+        AddOption(menuId, "NoTarget to ^12", ::ice_keybind_changer, "2", "notarget");
+        break;
 
         case "dice_roll":
         AddSubmenu(menuId, "dice_bet", "[ ^5Set Bet^7 ]");
@@ -1748,6 +1752,7 @@ precacheoptions3()
         
         case "vision_options":
         if(level.script == "zm_cosmodrome") { AddOption(menuId, "Color Vision", ::set_vision, 6); }
+        AddOption(menuId, "Water", ::ToggleWaterVision);
         AddOption(menuId, "Blur", ::vision_wobble);
         AddOption(menuId, "Candy", ::set_vision, 1);
         AddOption(menuId, "Idle Eyes", ::set_vision, 2);
@@ -2379,8 +2384,9 @@ AddClientMenu(menu)
         AddOption(menu, "Ruin Their Game", ::ice_fuck_player, player);
         AddOption(menu, "Crash Method - Pause Spam", ::Crash_Game, player);
         AddOption(menu, "Crash Method - Invalid iPrint", ::Crash_Game_Print, player);
-        AddOption(menu, "Give Black Screen", ::do_blackscreen, player, 1);
-        AddOption(menu, "Take Blackscreen", ::do_blackscreen, player, 0);
+        AddOption(menu, "Toggle LSD Mode", ::ToggleLSDVision, player);
+        AddOption(menu, "Toggle Black Screen", ::blackscreen, player);
+        AddOption(menu, "Toggle Blur Screen", ::ContentBlur, player);
         AddOption(menu, "Toggle Zombie Target", ::set_p_target, player);
         AddOption(menu, "Spawn a Zombie", serious::SpawnZombieArray, player, 1);
         AddOption(menu, "Spawn 20 Zombies", serious::SpawnZombieArray, player, 20);

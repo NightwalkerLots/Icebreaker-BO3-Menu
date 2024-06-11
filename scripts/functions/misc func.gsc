@@ -1253,8 +1253,6 @@ resetOptions(player)
     thread SFreezeControls();
     self.tpsky = true;
     thread SkyTeleport();
-    self.hinthud = true;
-    thread hinthud();
     self.FloatingZombies = true;
     thread FloatingZombies();
     self.FreeStuff = true;

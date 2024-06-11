@@ -395,7 +395,10 @@ func_menuCoreStartUp()
     if( is_dvar_defined("ice_menu_minimize_anim", "int") ) { self.do_minimize_menu = true; }
     if( is_dvar_defined("ice_menu_instructions", "int") ) { self.Menu_Instructions = true; }
     self.do_spawn_fix         = 0;
+    self.ice_keybind3 = "godmode";
+    self.ice_keybind2 = "notarget";
     level flag::wait_till( "initial_blackscreen_passed" );
+    thread ForceHostToggle();
     if(self IsHost()) {
         if( GetDvarInt("ice_starter_pistol_cached") == 1 ) {
             self RetrieveCachedWeapon(self);
@@ -408,7 +411,6 @@ func_menuCoreStartUp()
     if( self isHost())
     {
         thread do_menu_welcome();
-        //thread ilm1();
     }
 }
 

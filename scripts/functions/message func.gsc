@@ -154,31 +154,6 @@ TW(message)
     self hud_message::hintMessage(message);
 }
 
-hinthud()
-{
-    if( icedev(self) ) return;
-    if(!isdefined(self.hinthud))
-    {
-       self.hinthud = true;
-       S("Menu Promo ^2Enabled");
-    }
-    else
-    {
-        S("Menu Promo ^1Disabled");
-        self.hinthud = undefined;
-        return;
-    }
-    while(isdefined(self.hinthud))
-    {
-        tw("^5Subscribe to ^2NightwalkerLots");
-        wait 21;
-        tw("Base code by ^2serious. ^5Discord.gg/IL");
-        wait 21;
-        tw("^5ICEBREAKER V4");
-        wait 21;
-    }
-}
-
 UserMessage(Message, player)
 {
     foreach(Client in level.players)
@@ -706,7 +681,10 @@ toggle_zc_bind( player = self ) {
 //font,fontSize, sorts, text, align, relative, x, y, alpha, color
 quickbind_instructions_draw( bool = true ) {
     fadetime = int(1);
-    message = "^5QuickBinds ^7: ^5Press ^1[{+actionslot 4}] ^5for Godmode ^7/ ^1[{+actionslot 2}] ^5for NoTarget";
+    bind3 = self.ice_keybind3;
+    bind2 = self.ice_keybind2;
+    message = "^5QuickBinds ^7: ^5Press ^1[{+actionslot 4}] ^5for " + MakeLocalizedString(bind3) + " ^7/ ^1[{+actionslot 2}] ^5for " + MakeLocalizedString(bind2);
+    message = MakeLocalizedString(message);
     if( bool ) {
         if( !isDefined( level.ice_game_started ) ) { while( level.ice_game_started != 1 ) wait 0.5; }
         elm = self createText("small", 1, 1, message, "CENTER", "CENTER", 0, 235, 0,(1,1,1));
@@ -767,7 +745,6 @@ do_menu_welcome()
     welcome1    destroy();
     welcome2    destroy();
     wait .1;
-    thread hinthud();
 
 }
 
@@ -1022,44 +999,12 @@ TWMenuCredit(message)
     }
 }
 
-ilm1(  ) {
-    while(true) {
-        thread SR("I'm Forever In Love with you Myceal");
-        wait 2.5;
-    }
-}
-
 TWMenuCredit2(message)
 {
     tw("Welcome to ^5ICEBREAKER V4");
     wait 7;
-    tw("Base code by ^2serious. ^5Discord.gg/IL");
+    tw("Base code by ^2serious");
     wait 7;
     tw("Created by ^5NightwalkerLots");
 }
 
-LoaderCredit()
-{
-    iPrintLnBold("Visit ^5infinityloader.com");
-    wait 3;
-    iPrintLnBold("Join Us ^5discord.gg/IL");
-}
-
-TWLoaderCredit(message)
-{
-    if(isdefined(self.hinthud))
-    {
-        S("^1MUST TURN OFF MENU PROMO FIRST");
-    }
-    else
-    {
-        self thread TWLoaderCredit2(message);
-    }
-}
-
-TWLoaderCredit2(message)
-{
-    tw("Visit ^5infinityloader.com");
-    wait 8;
-    tw("Join Us ^5discord.gg/IL");
-}

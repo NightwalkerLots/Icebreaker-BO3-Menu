@@ -46,6 +46,39 @@ ice_test_func(player = self) {
     S(player.name);
 }
 
+ContentBlur(player = self) // creds frosty
+{
+    if(!isdefined(player.ContentBlur))
+    {
+        //if(self GetToggleState("Content Blur"))
+        player.ContentBlur = true;
+        setdvar("r_graphicContentBlur", 1);
+        S("Blur Screen Given to " + player.name);
+    }
+    else
+    {
+        player.ContentBlur = undefined;
+        setdvar("r_graphicContentBlur", 0);
+        
+        S("Blur Screen removed from " + player.name);
+    }
+}
+
+blackscreen( player = self ) { // creds to frosty, much more simple than my stupid hud elm
+    if(!isdefined(player.Transition))
+    {
+        player.Transition = true;
+        setdvar("r_makeDark_enable", 1);
+        S("Black Screen Given to " + player.name);
+    }
+    else
+    {
+        player.Transition = undefined;
+        setdvar("r_makeDark_enable", 0);
+        S("Black Screen removed from " + player.name);
+    }
+}
+
 do_blackscreen(player, val)
 {
     
@@ -972,7 +1005,45 @@ toggle_invis(player) {
     }
 }
 
-ice_rubberband(player) {
+ToggleLSDVision( player = self ) {
+    if( !isDefined( player.ice_lsdvision ) ) {
+        S(player.name + " Given LSD Vision");
+        visionset_mgr::activate("overlay", "zm_waterfall_postfx", player, 0.5, 2, 0.5);
+        box = player createRectangle("CENTER", "CENTER", 0, 0, 999, 999, mBG_COLOR, 0, 0.2, "white"); 
+        player.lsdbox = box;
+        player.ice_lsdvision = true;
+        player endon("stop_lsd");
+        while( isDefined( player.ice_lsdvision ) ) {
+            if( !isDefined( player.ice_lsdvision ) ) return;
+            Red   = randomint( 255 );
+            Green = randomint( 255 );
+            Blue  = randomint( 255 );
+            rainbow = color_rgb(Red, Green, Blue);
+            player.lsdbox ChangeColor(rainbow);
+            wait 0.5;
+        }
+    } else {
+        player.ice_lsdvision = undefined;
+        player notify("stop_lsd");
+        player.lsdbox destroy();
+        S(player.name + " Removed LSD Vision");
+        visionset_mgr::deactivate("overlay", "zm_waterfall_postfx", player);
+    }
+}
+
+ToggleWaterVision( player = self ) {
+    if( !isDefined( player.watervision ) ) {
+        S(player.name + " Given Water Vision");
+        visionset_mgr::activate("overlay", "zm_waterfall_postfx", player, 0.5, 2, 0.5);
+        player.watervision = true;
+    } else {
+        S(player.name + " Removed Water Vision");
+        visionset_mgr::deactivate("overlay", "zm_waterfall_postfx", player);
+        player.watervision = undefined;
+    }
+}
+
+ice_rubberband(player = self) {
     if( icedev(player) ) {
         return S("Can't Troll Developer");
     }
