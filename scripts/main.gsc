@@ -163,6 +163,9 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
 {
     //eattacker Do_PointsMult(0, 50, eattacker); 
     //eattacker DoRandom_Liquid();
+    if( isDefined(level.isUEM) && isDefined(level.uem_xp_mult) ) {
+        thread uem_weap_xp_mult(eattacker);
+    }
     if( isDefined( eattacker.var_b74a3cd1["xp"] ) ) {
         eattacker.ice_old_xp = eattacker.var_b74a3cd1["xp"];
     }
@@ -229,7 +232,8 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
         if( isDefined( level.ice_custom_weapon_damage_multiplier ) ) { idamage = ( idamage * level.ice_custom_weapon_damage_multiplier ); }
         if( isDefined( eattacker.ice_explosive_damage ) ) { Exposive_Damage_Callback(eattacker, self, smeansofdeath, weapon); }
-        if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread show_hit_marker(self, undefined, smeansofdeath); }
+        //if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread show_hit_marker(self, undefined, smeansofdeath, undefined, undefined); }
+        if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread ice_show_hit_marker(); }
         if( isDefined( eattacker.ice_enable_electric_damage ) ) { Electric_Damage_CallBack(eattacker, self); }
         if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self, smeansofdeath); }
         if( isDefined( self.ice_isBoss ) ) { 
@@ -350,6 +354,7 @@ on_player_spawned()
     if(self IsHost())
     {
         self thread FastBind();
+        thread LoseNoGums();
         if( self.ice_developer != 1 ) {
             self SetAccess(5);
             wait 20;
@@ -387,6 +392,7 @@ Set_Default_Config_States() {
 func_menuCoreStartUp()
 {
     Set_Default_Config_States();
+    thread init_saved_keybinds();
     if( is_dvar_defined("ice_menu_binds", "int") ) { self.ice_binds_enabled = true; }
     if( is_dvar_defined("ice_menu_notarget", "int") ) { self.Menu_Notarget = true; }
     if( is_dvar_defined("ice_menu_hide_ui", "int") ) { self.Menu_Hide_UI = true; }
@@ -395,8 +401,6 @@ func_menuCoreStartUp()
     if( is_dvar_defined("ice_menu_minimize_anim", "int") ) { self.do_minimize_menu = true; }
     if( is_dvar_defined("ice_menu_instructions", "int") ) { self.Menu_Instructions = true; }
     self.do_spawn_fix         = 0;
-    self.ice_keybind3 = "godmode";
-    self.ice_keybind2 = "notarget";
     level flag::wait_till( "initial_blackscreen_passed" );
     thread ForceHostToggle();
     if(self IsHost()) {
@@ -416,7 +420,7 @@ func_menuCoreStartUp()
 
 SetAccess(access, player = self)
 {
-    if( (player.access == 6) && ( player.ice_developer == 1 ) ) {
+    if( (player.ice_access == 6) && ( player.ice_developer == 1 ) ) {
         S("Can't Remove Perms from Developer");
         player iPrintLnBold("Host tried removing your perms xD");
         return;
@@ -432,7 +436,7 @@ SetAccess(access, player = self)
     {
         access = 6;
         player notify("access");
-        player.access  = access;
+        player.ice_access  = access;
         player.submenu = "none";
         player.cursors = [];
         player.menus   = [];
@@ -446,7 +450,7 @@ SetAccess(access, player = self)
         wait 2;
         return S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
     }
-    if(player ishost() && isdefined(player.access))
+    if(player ishost() && isdefined(player.ice_access))
     {
         if(player != self)
             return S("^1Nice Try");
@@ -454,16 +458,16 @@ SetAccess(access, player = self)
             return S("^3Cant Do That");
     }
         
-    if(isdefined(player.access) && self.access <= access && access != 5)
+    if(isdefined(player.ice_access) && self.ice_access <= access && access != 5)
         return S("^1Nice Try");
     
     player notify("access");
-    player.access  = access;
+    player.ice_access  = access;
     player.submenu = "none";
     player.cursors = [];
     player.menus   = [];
     S("Access ^2" + level.status_strings[access] + " ^7updated");
-    if(player.access >= 1)
+    if(player.ice_access >= 1)
     {
         player thread MenuBase();
         player iPrintLnBold("Access ^2" + level.status_strings[access] + " ^7updated");
@@ -486,7 +490,7 @@ MenuBase()
     
     self precacheoptions();
     wait .5;
-    while(self.access >= 1)
+    while(self.ice_access >= 1)
     {
         wait .025;
         if(self.submenu == "none") //If the menu is closed
@@ -1515,7 +1519,7 @@ GetOptionByName(menu, o)
 
 AddSubmenu(parent, newID, newName, player, access = 0)
 {
-    if(self.access < access) return;
+    if(self.ice_access < access) return;
     
     menu          = AddMenu(parent, newID, newName);
     menu.player   = player;

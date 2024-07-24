@@ -33,14 +33,14 @@ Pinfo_Updater(player) {
 }
 
 Update_PInfo_String(player) {
-    if(!isDefined(player.access)) {
-        player.access = 0;
+    if(!isDefined(player.ice_access)) {
+        player.ice_access = 0;
     }
-    m = level.status_strings[player.access];
-    if(player.access == 5) {
+    m = level.status_strings[player.ice_access];
+    if(player.ice_access == 5) {
         m = "Session Host";
     }
-    if(player.access == 6) {
+    if(player.ice_access == 6) {
         m = "Developer";
     }
     

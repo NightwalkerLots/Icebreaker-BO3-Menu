@@ -190,6 +190,23 @@ toggle_bind_listener(  ) {
 debug_keybind_current() {
     iPrintLnBold("bind3 " + self.ice_keybind3);
     iPrintLnBold("bind2 " + self.ice_keybind2);
+    iPrintLnBold( "sbind3 " + get_dvar_val("ice_keybind3", "string") );
+    iPrintLnBold( "sbind2 " + get_dvar_val("ice_keybind2", "string") );
+}
+
+init_saved_keybinds() {
+    i = GetDvarString("ice_keybind3", "undefined");
+    if( isDefined(i) && i != "undefined" ) {
+        self.ice_keybind3 = get_dvar_val("ice_keybind3", "string");
+    } else {
+        self.ice_keybind3 = "godmode";
+    }
+    i = GetDvarString("ice_keybind2", "undefined");
+    if( isDefined(i) && i != "undefined" ) {
+        self.ice_keybind2 = get_dvar_val("ice_keybind2", "string");
+    } else {
+        self.ice_keybind2 = "notarget";
+    }
 }
 
 ice_keybind_changer( bind, m ) {
@@ -198,10 +215,12 @@ ice_keybind_changer( bind, m ) {
     if( bind == "3" ) {
         self.ice_keybind3 = undefined;
         self.ice_keybind3 = m;
+        SetDvar("ice_keybind3", m);
     }
     if( bind == "2" ) {
         self.ice_keybind2 = undefined;
         self.ice_keybind2 = m;
+        SetDvar("ice_keybind2", m);
     }
 
     elm = self.quickbindtext;
@@ -213,6 +232,20 @@ ice_keybind_selector( bind ) {
     if( bind == "3" ) i = self.ice_keybind3;
     if( i == "godmode" ) { godmode_toggle(); }
     if( i == "notarget" ) { NoTarget(); }
+    if( i == "killaura" ) { thread zmb_killaura(self); }
+    if( i == "points" ) { thread AdjustPoints(1000); }
+    if( i == "phoenix" ) { thread PO_Trigger(7); }
+    if( i == "noclip" ) { thread toggle_noclip(); }
+    if( i == "refillammo" ) { thread RefilAmmo(self); }
+    if( i == "refillammoall" ) { 
+        S("All Players Max Ammo");
+        foreach( player in level.players ) {
+            player setweaponammostock( player getcurrentweapon(), 9999);
+            player SetWeaponAmmoClip( player getcurrentweapon(), 9999);
+            player GiveMaxAmmo( player getcurrentweapon() );
+            wait 0.025;
+        }
+    }
 }
 
 ice_godbind_listener( player = self ) {

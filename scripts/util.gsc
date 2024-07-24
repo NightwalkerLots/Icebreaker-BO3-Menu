@@ -656,16 +656,36 @@ modelSpawner( origin, model, angles, time, scale )
     return obj;
 }
 
-show_hit_marker( victim, soundName = "mpl_hit_alert", meansOfDeath = "MOD_BULLET", weapon )
+show_hit_marker( victim, soundName = "mpl_hit_alert", meansOfDeath = "MOD_BULLET", weapon, hitalias = "mpl_hit_alert" )
 {
+    damageStage = damagefeedback::damage_feedback_get_stage( victim );
     if(!isDefined( weapon ))
         weapon = self getCurrentWeapon();
-
-    damageStage = damagefeedback::damage_feedback_get_stage( victim );
     if( laststand::player_is_in_laststand() || isAlive( victim ) )
         damageStage = 5;
-    self PlayHitMarker("mpl_hit_alert", damageStage, undefined, damagefeedback::damage_feedback_get_dead(victim, meansOfDeath, weapon, damageStage));
+        
+    self PlayHitMarker(hitalias, damageStage, undefined, damagefeedback::damage_feedback_get_dead(victim, meansOfDeath, weapon, damageStage));
     self thread damagefeedback::damage_feedback_growth(victim, meansOfDeath, weapon);
+}
+
+ice_show_hit_marker()
+{
+	if(isdefined(self) && isdefined(self.hud_damagefeedback))
+	{
+        if( self.ice_hitmarker_color == "rainbow" ) {
+            Red   = randomint( 255 );
+            Green = randomint( 255 );
+            Blue  = randomint( 255 );
+            self.hud_damagefeedback.color = color_rgb(Red, Green, Blue);
+        } else {
+            self.hud_damagefeedback.color = self.ice_hitmarker_color;
+        }
+
+		self.hud_damagefeedback setshader("damage_feedback", 24, 48);
+		self.hud_damagefeedback.alpha = 1;
+		self.hud_damagefeedback fadeovertime(1);
+		self.hud_damagefeedback.alpha = 0;
+	}
 }
 
 // [CALLER] none

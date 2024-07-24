@@ -207,3 +207,188 @@ uem_ammo_yeet( player = self ) {
         S(player.name + " Ammo magnet ^1Disabled");
     }
 }
+
+uem_give_weap_xp() {
+    if( !icedev() ) return S("Developer Only");
+    weap = getplayers()[0] function_1c1990e8(getplayers()[0] getcurrentweapon());
+    weap.var_79fe8f18 = weap.var_79fe8f18 + 500;
+    iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
+}
+
+uem_weap_xp_toggle() {
+    if( !isDefined(level.uem_xp_mult) ) {
+        level.uem_xp_mult = true;
+        S("UEM .3% times Weapon XP Mult ^2Enabled");
+    } else {
+        level.uem_xp_mult = undefined;
+        S("UEM .3% times Weapon XP Mult ^1Disabled");
+    }
+}
+
+uem_weap_xp_mult( player ) {
+    client = player getentitynumber();
+    //iPrintLnBold(client);
+    w_weapon = zm_weapons::get_nonalternate_weapon(player.damageweapon);
+    var_480fed80 = player function_1c1990e8(w_weapon);
+    weap = getplayers()[client] function_1c1990e8(getplayers()[client] getcurrentweapon());
+
+    new_xp = level.var_ce9bfb71[weap.var_4c25c2f2] * 0.003;
+    weap.var_79fe8f18 = weap.var_79fe8f18 + new_xp;
+    player thread function_e5bef058(var_480fed80.var_4c25c2f2);
+
+    //iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
+}
+
+function_1c1990e8(weapon) // utility function UEM uses for XP camo shit
+{
+	if(isdefined(self.var_3818be12) && self.var_3818be12.size > 0)
+	{
+		foreach(var_52bd8d74 in self.var_3818be12)
+		{
+			if(var_52bd8d74.stored_weapon == weapon.rootweapon || var_52bd8d74.stored_weapon.name == weapon.rootweapon.name)
+			{
+				return var_52bd8d74;
+			}
+		}
+	}
+	return undefined;
+}
+
+function_e5bef058(var_4c25c2f2) // hopes of getting uem camos to save after unlocking
+{
+	switch(var_4c25c2f2)
+	{
+		case 1:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 25;
+			self notify("hash_79ef118b", "camo_1_obtained", undefined);
+			break;
+		}
+		case 2:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 50;
+			self notify("hash_79ef118b", "camo_2_obtained", undefined);
+			break;
+		}
+		case 3:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 100;
+			self notify("hash_79ef118b", "camo_3_obtained", undefined);
+			break;
+		}
+		case 4:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 150;
+			self notify("hash_79ef118b", "camo_4_obtained", undefined);
+			break;
+		}
+		case 5:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 200;
+			self notify("hash_79ef118b", "camo_5_obtained", undefined);
+			break;
+		}
+		case 6:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 300;
+			self notify("hash_79ef118b", "camo_6_obtained", undefined);
+			break;
+		}
+		case 7:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 400;
+			self notify("hash_79ef118b", "camo_7_obtained", undefined);
+			break;
+		}
+		case 8:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 600;
+			self notify("hash_79ef118b", "camo_8_obtained", undefined);
+			break;
+		}
+		case 9:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 800;
+			self notify("hash_79ef118b", "camo_9_obtained", undefined);
+			break;
+		}
+		case 10:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1000;
+			self notify("hash_79ef118b", "camo_10_obtained", undefined);
+			break;
+		}
+		case 11:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1200;
+			self notify("hash_79ef118b", "camo_11_obtained", undefined);
+			break;
+		}
+		case 12:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1200;
+			self notify("hash_79ef118b", "camo_12_obtained", undefined);
+			break;
+		}
+		case 13:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1400;
+			self notify("hash_79ef118b", "camo_13_obtained", undefined);
+			break;
+		}
+		case 14:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1400;
+			self notify("hash_79ef118b", "camo_14_obtained", undefined);
+			break;
+		}
+		case 15:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1600;
+			self notify("hash_79ef118b", "camo_15_obtained", undefined);
+			break;
+		}
+		case 16:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1600;
+			self notify("hash_79ef118b", "camo_16_obtained", undefined);
+			break;
+		}
+		case 17:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1800;
+			self notify("hash_79ef118b", "camo_17_obtained", undefined);
+			break;
+		}
+		case 18:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 1800;
+			self notify("hash_79ef118b", "camo_18_obtained", undefined);
+			break;
+		}
+		case 19:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 2000;
+			self notify("hash_79ef118b", "camo_19_obtained", undefined);
+			break;
+		}
+		case 20:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 2000;
+			self notify("hash_79ef118b", "camo_20_obtained", undefined);
+			break;
+		}
+		case 21:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 2200;
+			self notify("hash_79ef118b", "camo_21_obtained", undefined);
+			break;
+		}
+		case 22:
+		{
+			self.pers["player_points"] = self.pers["player_points"] + 2200;
+			self notify("hash_79ef118b", "camo_22_obtained", undefined);
+			break;
+		}
+	}
+}

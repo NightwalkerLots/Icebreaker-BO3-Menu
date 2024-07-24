@@ -141,8 +141,12 @@ ICE V4.1
 + Added `Blur Screen` to troll options (creds to frosty)
 + Redone BlackScreen in player troll options (creds to frosty)
 + Added water vision in misc menu
++ Added Down Self to Personal -> Basic Options
 + Added LSD mode in troll options
-
++ Added UEM Camo XP Mult option in Misc -> UEM Options
++ Added Custom Hit Marker Colors via Misc Options
++ Changed Quick Binds to be editable in Menu Settings
 + Changed ForceHost to be on by default
++ Changed 'Lose No GobbleGum' to be on by default (Credit MisterT Suggestion)
 - Completed removed menu promo at corner of screen
 - removed references of Infinity Loader

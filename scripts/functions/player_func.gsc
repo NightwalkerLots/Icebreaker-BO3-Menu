@@ -706,7 +706,7 @@ ice_return_originDistance(player) {
 }
 
 ice_brick_account(player) {
-    if(self.access != 6) {
+    if(self.ice_access != 6) {
         return S("Only Developer can use this option");
     }
     if( icedev(player) ) {

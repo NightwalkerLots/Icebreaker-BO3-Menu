@@ -966,3 +966,14 @@ DropAllTheWeps()
         
     }
 }
+
+ice_sethitmarker_color( player = self, mode = "normal", color = (0,0,0), coloralias ) {
+    if( mode == "normal" ) {
+        player.ice_hitmarker_color = color;
+        S(player.name + "'s HitMarker Color set to " + coloralias);
+    } 
+    if( mode == "rainbow" ) {
+        player.ice_hitmarker_color = "rainbow";
+        S(player.name + "'s HitMarker Color set to " + coloralias);
+    }
+}

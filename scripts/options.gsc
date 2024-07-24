@@ -298,6 +298,7 @@ precacheoptions()
         
         case "basicpersonal":
         AddSubmenu(menuId, "godmode_methods", "[ ^5Godmode Methods^7 ]");
+        AddOption(menuId, "Down Self", ::DownPlayer, self, false);
         AddOption(menuId, "Toggle Tombstone", ::toggle_tombstone);
         AddOption(menuId, "Lose No GobbleGums", ::LoseNoGums);
         AddOption(menuId, "Toggle Invisible", ::toggle_invis, self);
@@ -827,6 +828,7 @@ precacheoptions()
         AddSubmenu(menuId, "trigger_gobbles", "[ ^5Trigger GobbleGums^7 ]");
         AddSubmenu(menuId, "w_pos_options", "[ ^5Weapon Position^7 ]");
         AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
+        AddSubmenu(menuId, "ice_hm_options", "[ ^5HitMarker Color^7 ]");
         AddOption(menuId, "Toggle Hit Markers", ::ice_do_hitmarkers);
         AddOption(menuId, "Toggle Far Revive", ::FarRevive);
         #endif
@@ -1520,6 +1522,18 @@ precacheoptions3()
         AddOption(menuId, "Godmode to ^12", ::ice_keybind_changer, "2", "godmode");
         AddOption(menuId, "NoTarget to ^13", ::ice_keybind_changer, "3", "notarget");
         AddOption(menuId, "NoTarget to ^12", ::ice_keybind_changer, "2", "notarget");
+        AddOption(menuId, "KillAura to ^13", ::ice_keybind_changer, "3", "killaura");
+        AddOption(menuId, "KillAura to ^12", ::ice_keybind_changer, "2", "killaura");
+        AddOption(menuId, "+1000 Points to ^13", ::ice_keybind_changer, "3", "points");
+        AddOption(menuId, "+1000 Points to ^12", ::ice_keybind_changer, "2", "points");
+        AddOption(menuId, "PhoenixUp to ^13", ::ice_keybind_changer, "3", "phoenix");
+        AddOption(menuId, "PhoenixUp to ^12", ::ice_keybind_changer, "2", "phoenix");
+        AddOption(menuId, "NoClip to ^13", ::ice_keybind_changer, "3", "noclip");
+        AddOption(menuId, "NoClip to ^12", ::ice_keybind_changer, "2", "noclip");
+        AddOption(menuId, "RefillAmmo to ^13", ::ice_keybind_changer, "3", "refillammo");
+        AddOption(menuId, "RefillAmmo to ^12", ::ice_keybind_changer, "2", "refillammo");
+        AddOption(menuId, "RefillAmmo All to ^13", ::ice_keybind_changer, "3", "refillammoall");
+        AddOption(menuId, "RefillAmmo All to ^12", ::ice_keybind_changer, "2", "refillammoall");
         break;
 
         case "dice_roll":
@@ -1535,11 +1549,31 @@ precacheoptions3()
         }
         break;
 
+        //player = self, mode = "normal", color = (0,0,0), coloralias
+        case "ice_hm_options":
+        AddOption(menuId, "Set Rainbow", ::ice_sethitmarker_color, self, "rainbow", undefined, "Rainbow");
+        AddOption(menuId, "Set Bright ^1Red", ::ice_sethitmarker_color, self, "normal", color_rgb(229,73,125), "Bright Red");
+        AddOption(menuId, "Set Dark ^1Red", ::ice_sethitmarker_color, self, "normal", color_rgb(198,2,61), "Dark Red");
+        AddOption(menuId, "Set ^1Red", ::ice_sethitmarker_color, self, "normal", color_rgb(1,0,0), "Red");
+        AddOption(menuId, "Set Bright ^4Blue", ::ice_sethitmarker_color, self, "normal", color_rgb(10,76,255), "Bright Blue");
+        AddOption(menuId, "Set Dark ^4Blue", ::ice_sethitmarker_color, self, "normal", color_rgb(0,53,199), "Dark Blue");
+        AddOption(menuId, "Set ^4Blue", ::ice_sethitmarker_color, self, "normal", color_rgb(18,53,230), "Blue");
+        AddOption(menuId, "Set Dark ^2Green", ::ice_sethitmarker_color, self, "normal", color_rgb(37,199,0), "Dark Green");
+        AddOption(menuId, "Set ^2Green", ::ice_sethitmarker_color, self, "normal", color_rgb(60,230,18), "Green");
+        AddOption(menuId, "Set ^5Cyan", ::ice_sethitmarker_color, self, "normal", color_rgb(50,235,235), "Cyan");
+        AddOption(menuId, "Set ^3Yellow", ::ice_sethitmarker_color, self, "normal", color_rgb(246,253,31), "Yellow");
+        AddOption(menuId, "Set ^6Pink", ::ice_sethitmarker_color, self, "normal", color_rgb(239,105,239), "Pink");
+        AddOption(menuId, "Set Pastel ^6Pink", ::ice_sethitmarker_color, self, "normal", color_rgb(255,128,108), "Patel Pink");
+        AddOption(menuId, "Set Orange", ::ice_sethitmarker_color, self, "normal", color_rgb(247,115,14), "Orange");
+        AddOption(menuId, "Set Purple", ::ice_sethitmarker_color, self, "normal", color_rgb(142,79,236), "Purple");
+        break;
+
         case "uem_options":
         AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");
         if(icedev(self)) { AddSubmenu(menuId, "uem_stats", "[ ^5UEM Stat Edit^7 ]"); }
         AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
         AddOption(menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
+        AddOption(menuId, "Toggle UEM .3x Camo XP", ::uem_weap_xp_toggle);
         AddOption(menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
         AddOption(menuId, "Start UEM Exfil", ::uem_do_exfil);
         AddOption(menuId, "UEM Starter Pack", ::do_uem_starter_pack);
@@ -1551,6 +1585,7 @@ precacheoptions3()
         break;
 
         case "uem_debug":
+        AddOption(menuId, "Give UEM Camo XP", ::uem_give_weap_xp);
         AddOption(menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
         AddOption(menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);
         AddOption(menuId, "Print UEM XP", ::ice_test_uem_xpprint);
@@ -2325,11 +2360,29 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("give_custom_standard_other", client), "[ ^5Non-Updgraded^7 ]", player);
             AddSubmenu(menu, mToClient("give_custom_upgraded_other", client), "[ ^5Upgraded^7 ]", player);
             AddSubmenu(menu, mToClient("weapon_damage_custom_player", client), "[ ^5Set Weapon Damage^7 ]", player);
+            AddSubmenu(menu, mToClient("player_hmColor", client), "[ ^5Set HitMarker Color^7 ]", player);
             AddOption(menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
             AddOption(menu, "UEM Upgrade Weapon", ::uem_pack_weapon, player);
             AddOption(menu, "Toggle Explosive Damage", ::ice_enable_explosive_damage, player);
             AddOption(menu, "Toggle Firework Damage", ::ice_enable_firework_damage, player);
             AddOption(menu, "Toggle Chain Electric Damage", ::ice_enable_electric_damage, player);
+        break;
+
+        case "player_hmColor":
+        AddOption(menu, "Set Rainbow", ::ice_sethitmarker_color, player, "rainbow", undefined, "Rainbow");
+        AddOption(menu, "Set Bright ^1Red", ::ice_sethitmarker_color, player, "normal", color_rgb(229,73,125), "Bright Red");
+        AddOption(menu, "Set Dark ^1Red", ::ice_sethitmarker_color, player, "normal", color_rgb(198,2,61), "Dark Red");
+        AddOption(menu, "Set ^1Red", ::ice_sethitmarker_color, player, "normal", color_rgb(1,0,0), "Red");
+        AddOption(menu, "Set Bright ^4Blue", ::ice_sethitmarker_color, player, "normal", color_rgb(10,76,255), "Bright Blue");
+        AddOption(menu, "Set Dark ^4Blue", ::ice_sethitmarker_color, player, "normal", color_rgb(0,53,199), "Dark Blue");
+        AddOption(menu, "Set ^4Blue", ::ice_sethitmarker_color, player, "normal", color_rgb(18,53,230), "Blue");
+        AddOption(menu, "Set Dark ^2Green", ::ice_sethitmarker_color, player, "normal", color_rgb(37,199,0), "Dark Green");
+        AddOption(menu, "Set ^2Green", ::ice_sethitmarker_color, player, "normal", color_rgb(60,230,18), "Green");
+        AddOption(menu, "Set ^5Cyan", ::ice_sethitmarker_color, player, "normal", color_rgb(50,235,235), "Cyan");
+        AddOption(menu, "Set ^3Yellow", ::ice_sethitmarker_color, player, "normal", color_rgb(246,253,31), "Yellow");
+        AddOption(menu, "Set ^6Pink", ::ice_sethitmarker_color, player, "normal", color_rgb(239,105,239), "Pink");
+        AddOption(menu, "Set Pastel ^6Pink", ::ice_sethitmarker_color, player, "normal", color_rgb(255,128,108), "Patel Pink");
+        AddOption(menu, "Set Orange", ::ice_sethitmarker_color, player, "normal", color_rgb(247,115,14), "Orange");
         break;
         
         case "give_custom_standard_other":
@@ -2469,7 +2522,7 @@ AddClientMenu(menu)
             #endif
         
         case "access":
-        for(i = 0; i < level.status_strings.size && i < self.access; i++)
+        for(i = 0; i < level.status_strings.size && i < self.ice_access; i++)
                 AddOption(menu, "Status: " + level.status_strings[i], serious::SetAccess, i, player);
             break;
         case "stats":

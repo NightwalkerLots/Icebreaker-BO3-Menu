@@ -246,7 +246,7 @@ move_mexican_wave()
 } 
 #endif
 
-RefilAmmo(player)
+RefilAmmo(player = self)
 {
     player setweaponammostock( player getcurrentweapon(), 9999);
     player SetWeaponAmmoClip( player getcurrentweapon(), 9999);

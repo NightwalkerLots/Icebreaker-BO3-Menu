@@ -117,7 +117,7 @@ LoseNoGums(player = self)
     {
         player.var_e610f362[bgb].var_b75c376 = -100;
     }
-    S("Lose no GobbleGums ^2Enabled ^7for " + player.name);
+    //S("Lose no GobbleGums ^2Enabled ^7for " + player.name);
 }
 
 zmb_killaura(player) {
@@ -879,6 +879,7 @@ do_uem_starter_pack() {
     self thread powerup_magnet();
     self thread crosshair(1, 0);
     toggle_demi_reduced( self );
+    uem_weap_xp_toggle();
     self thread ice_spoof_headdrama( self );
     wait 0.25;
     ice_super_melee( self );
@@ -893,7 +894,7 @@ do_uem_starter_pack() {
 
 do_stealth_starter() {
     wait 10;
-     if( isDefined(level.isUEM) ) {
+    if( isDefined(level.isUEM) ) {
         S("UEM Detected! Stealth Pack Canceled");
         wait 2;
         thread do_uem_starter_pack();
@@ -1923,14 +1924,19 @@ LostPerkOverride(perk)
     }
 }
 
-DownPlayer(player)
+DownPlayer(player = self, devskip = true)
 {
-    if( icedev(player) ) {
-        return S("Can't Troll Developer");
+    if( devskip ) {
+        if( icedev(player) ) {
+            return S("Can't Troll Developer");
+        }
     }
+    wait 0.025;
+    player thread CloseMenu();
+    wait 0.025;
     player disableInvulnerability();
     player dodamage(player.health + 1, player.origin);
-    S("Player ^1Downed");
+    S(player.name + " ^1Downed");
 }
 
 ZM_RevivePlayer(player)
