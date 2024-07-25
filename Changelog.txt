@@ -138,15 +138,15 @@ ICE V4.1
 
 
 4.6 Changes ( dev build )
-+ Added `Blur Screen` to troll options (creds to frosty)
-+ Redone BlackScreen in player troll options (creds to frosty)
 + Added water vision in misc menu
 + Added Down Self to Personal -> Basic Options
 + Added LSD mode in troll options
 + Added UEM Camo XP Mult option in Misc -> UEM Options
-+ Added Custom Hit Marker Colors via Misc Options
++ Added Custom Hit Marker Colors via Misc Options (can also change color for individual people via client menu)
 + Changed Quick Binds to be editable in Menu Settings
 + Changed ForceHost to be on by default
 + Changed 'Lose No GobbleGum' to be on by default (Credit MisterT Suggestion)
++ Changed DemiGod Method for client menu to be the UEM undetected version
++ Fixed the 'is cheating' UEM messages apon start-up (But will trigger if you toggle something that is detected)
 - Completed removed menu promo at corner of screen
 - removed references of Infinity Loader

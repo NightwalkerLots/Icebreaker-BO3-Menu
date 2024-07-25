@@ -2333,7 +2333,7 @@ AddClientMenu(menu)
         AddOption(menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
         AddOption(menu, "Spoof Godmode", ::uem_godmode, player);
         AddOption(menu, "DMG Cancel Godmode", ::dmg_cancel_godmode, player);
-        AddOption(menu, "Demigod", ::player_demigod, player, 0);
+        AddOption(menu, "Demigod", ::toggle_demi_reduced, player);
         AddOption(menu, "Toggle NoClip", ::ANoclipBind, player);
         AddOption(menu, "Give Ammo", ::RefilAmmo, player);
         AddOption(menu, "Toggle Ammo Loop", ::RefilAmmoToggle, player);
@@ -2438,8 +2438,8 @@ AddClientMenu(menu)
         AddOption(menu, "Crash Method - Pause Spam", ::Crash_Game, player);
         AddOption(menu, "Crash Method - Invalid iPrint", ::Crash_Game_Print, player);
         AddOption(menu, "Toggle LSD Mode", ::ToggleLSDVision, player);
-        AddOption(menu, "Toggle Black Screen", ::blackscreen, player);
-        AddOption(menu, "Toggle Blur Screen", ::ContentBlur, player);
+        AddOption(menu, "Toggle Black Screen", ::do_blackscreen, player, 1);
+        //AddOption(menu, "Toggle Blur Screen", ::ContentBlur, player);
         AddOption(menu, "Toggle Zombie Target", ::set_p_target, player);
         AddOption(menu, "Spawn a Zombie", serious::SpawnZombieArray, player, 1);
         AddOption(menu, "Spawn 20 Zombies", serious::SpawnZombieArray, player, 20);
