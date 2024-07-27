@@ -1912,19 +1912,19 @@ ToggleRapidFire()
     }
 }
 
-SFreezeControls()
+SFreezeControls(player = self)
 { 
-        if(!isDefined(self.Freeze))
+        if(!isDefined(player.Freeze))
         {
-            self.Freeze = true;
-            self FreezeControls(true);
-            S("Player ^2FROZEN!");
+            player.Freeze = true;
+            player FreezeControls(true);
+            S(player.name + " ^2FROZEN!");
         }
         else 
         {
-            self.Freeze = undefined;
-            self FreezeControls(false);
-            S("Player ^1UNFROZEN!");
+            player.Freeze = undefined;
+            player FreezeControls(false);
+            S(player.name + " ^1UNFROZEN!");
         }
     
 }

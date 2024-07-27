@@ -82,13 +82,14 @@ blackscreen( player = self ) { // creds to frosty, much more simple than my stup
 do_blackscreen(player, val)
 {
     if( player.has_ice_blackscreen == true ) {
-        S("Black Screen Was Removed from " + player.name);
+        S("Black Screen Was ^1Removed ^7from " + player.name);
         player.has_ice_blackscreen = undefined;
         foreach(player in level.players)
         {
             player.box Destroy();
             player.text Destroy();
         }
+        return;
     }
     
     if( val == 1 )
@@ -111,6 +112,11 @@ do_blackscreen(player, val)
         {
             player.blackscreenbox Destroy();
             player.blackscreentext Destroy();
+            if( isDefined( player.has_ice_blackscreen ) ) {
+                player.has_ice_blackscreen = undefined;
+                S("Black Screen Removed from all players");
+                return;
+            }
         }
         foreach(player in level.players)
         {
@@ -118,6 +124,7 @@ do_blackscreen(player, val)
             {
                 return S("^5DEVELOPER PROTECTED");
             }
+            player.has_ice_blackscreen = true;
             player.blackscreenbox  = player createRectangle("CENTER", "CENTER", 0, 0, 900, 900, mBG_COLOR, 0, 1, "white"); 
             player.blackscreentext = player createText("default", 3, 1, "^5        ICEBREAKER V4 \n^5    Created by ^2NightwalkerLots \n^7youtube.com/c/nightwalkerlots", "CENTER", "CENTER", 0, 0, 1, quickcolor);
             IPrintLnBold("Black Screen given to all players");

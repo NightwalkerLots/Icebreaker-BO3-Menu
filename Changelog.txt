@@ -138,15 +138,18 @@ ICE V4.1
 
 
 4.6 Changes ( dev build )
++ Added option tooltips that briefly explain the current selected option ( Has some updating issues when first entering a submenu. Scroll to update)
 + Added water vision in misc menu
 + Added Down Self to Personal -> Basic Options
 + Added LSD mode in troll options
-+ Added UEM Camo XP Mult option in Misc -> UEM Options
++ Added UEM Camo XP Multiplier option in Misc -> UEM Options
 + Added Custom Hit Marker Colors via Misc Options (can also change color for individual people via client menu)
 + Changed Quick Binds to be editable in Menu Settings
 + Changed ForceHost to be on by default
 + Changed 'Lose No GobbleGum' to be on by default (Credit MisterT Suggestion)
 + Changed DemiGod Method for client menu to be the UEM undetected version
 + Fixed the 'is cheating' UEM messages apon start-up (But will trigger if you toggle something that is detected)
-- Completed removed menu promo at corner of screen
++ Fixed various functions that didn't work properly 
+- Took out options where there would be two that did the same thing (ex: No Curse Sleep / Infinite Beast Form, ect...)
+- Completely removed menu promo at corner of screen
 - removed references of Infinity Loader

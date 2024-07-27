@@ -867,11 +867,6 @@ ice_damage_debugprint_toggle(  ) {
 }
 
 
-
-
-
-
-
 do_uem_starter_pack() {
     //self thread LoseNoGums();
     thread do_starter_irony();
@@ -2554,23 +2549,23 @@ ice_free_bgb_machine() {
     S("Free Gobble Machines ^2Enabled");
 }
     
-FreeShopping()
+FreeShopping(player = self)
 {
-    if(!isDefined(self.FreeStuff))
+    if(!isDefined(player.FreeStuff))
     {
-        self.FreeStuff = true;
-        self thread bgb::func_b107a7f3("zm_bgb_shopping_free", 0);
-        self bgb::register("zm_bgb_shopping_free", "time", 99999, undefined, undefined, undefined, undefined);
-        S("Free Shopping ^2ENABLED");
-        self notify("update_quickUI");
+        player.FreeStuff = true;
+        player thread bgb::func_b107a7f3("zm_bgb_shopping_free", 0);
+        player bgb::register("zm_bgb_shopping_free", "time", 99999, undefined, undefined, undefined, undefined);
+        S(player.name + " Free Shopping ^2ENABLED");
+        player notify("update_quickUI");
     }
     else
     {   
-        self.FreeStuff = undefined;
-        self thread bgb::func_b107a7f3("zm_bgb_shopping_free", 0);
-        self bgb::register("zm_bgb_shopping_free", "time", 2, undefined, undefined, undefined, undefined);
-        S("Free Shopping ^1DISABLED");
-        self notify("update_quickUI");
+        player.FreeStuff = undefined;
+        player thread bgb::func_b107a7f3("zm_bgb_shopping_free", 0);
+        player bgb::register("zm_bgb_shopping_free", "time", 2, undefined, undefined, undefined, undefined);
+        S(player.name + " Free Shopping ^1DISABLED");
+        player notify("update_quickUI");
     }
 }
 
@@ -2998,6 +2993,12 @@ reset_quick_mods()
     self.quick_notarget = undefined;
     self.has_saved_toggle = undefined;
     S("Custom Quick Mods ^2RESET");
+}
+
+all_pap_action() {
+    foreach( p in level.players ) {
+        pap_action( p, p GetCurrentWeapon());
+    }
 }
 
 pap_action(player, weapon)

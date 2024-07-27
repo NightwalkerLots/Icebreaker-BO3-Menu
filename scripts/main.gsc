@@ -402,7 +402,6 @@ func_menuCoreStartUp()
     if( is_dvar_defined("ice_menu_instructions", "int") ) { self.Menu_Instructions = true; }
     self.do_spawn_fix         = 0;
     level flag::wait_till( "initial_blackscreen_passed" );
-    thread ForceHostToggle();
     if(self IsHost()) {
         if( GetDvarInt("ice_starter_pistol_cached") == 1 ) {
             self RetrieveCachedWeapon(self);
@@ -415,6 +414,7 @@ func_menuCoreStartUp()
     if( self isHost())
     {
         thread do_menu_welcome();
+        thread ForceHostToggle();
     }
 }
 
@@ -570,6 +570,8 @@ Select(cursor, menu = self.submenu)
     slider FadeOverTime(mSCROLL_DELAY);
     slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
     slider.color = mSLIDE_COLOR;
+    wait 0.05;
+    PrintOptionTip();
 }
 
 Scroll(up)
@@ -577,6 +579,7 @@ Scroll(up)
     curs = self GetCursor();
     
     self SetCursor(self.submenu, curs - up + !up, curs);
+    PrintOptionTip();
 }
 
 GetCursor(menu = self.submenu)
@@ -655,7 +658,6 @@ SetCursor(menu = "none", value = 0, oldValue = value)
         new_elem      = Text("", -110 + mHUD_X_OFF, 60 + (add_index * 25) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, 0, 2, "CENTER", "TOP_RIGHT");
         new_elem.text = GetOption(str_index).o;
         new_elem SetText(new_elem.text);
-        
         new_elem FadeOverTime(mSCROLL_DELAY * 1.5);
         new_elem.alpha = mTEXT_ALPHA;
         
@@ -1348,6 +1350,10 @@ EraseMenu(player = self) {
         
 CloseMenu()
 {
+    if( isDefined( self.ice_tooltip_text ) ) {
+        self.ice_tooltip_text Destroy();
+        self.ice_tooltip_text = undefined;
+    }
     if(!isDefined(self.do_minimize_menu)) {
         self.mbg destroy();
         self.mTitle destroy();
@@ -1453,7 +1459,7 @@ AddMenu(parent = "main", newID = "", newName = newID)
     return menu;
 }
 
-AddOption(menu = "main", o = "Undefined Option", f, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+AddOption(tooltip, menu = "main", o = "Undefined Option", f, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
 {
     rMenu = self.menus[menu];
     if(!isdefined(rMenu))
@@ -1466,6 +1472,8 @@ AddOption(menu = "main", o = "Undefined Option", f, a0, a1, a2, a3, a4, a5, a6, 
     option.o = o;
     option.f = f;
     option.a = [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9];
+    if( !isDefined( tooltip ) ) { tooltip = "Option Description"; }
+    option.t = tooltip;
     
     if(!isdefined(self GetOptionByName(menu, o)))
         rMenu.options[rMenu.options.size] = option;
@@ -1523,7 +1531,7 @@ AddSubmenu(parent, newID, newName, player, access = 0)
     
     menu          = AddMenu(parent, newID, newName);
     menu.player   = player;
-    option        = AddOption(menu.m, menu.o, ::ExecMenu, menu.i);
+    option        = AddOption(undefined, menu.m, menu.o, ::ExecMenu, menu.i);
     option.player = player;
     
     return option;
