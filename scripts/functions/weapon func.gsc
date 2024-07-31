@@ -829,11 +829,9 @@ do_tombstone(){
         wait .4;
         self TakeAllWeapons();
         wait .2;
-        self thread bgb::func_b107a7f3("zm_bgb_perkaholic", 0);
+        
+        thread PlayerZombiePerksToggle(self);
         //self thread award_bgb("zm_bgb_perkaholic");
-        wait 3;
-        self thread bgb::func_b107a7f3("zm_bgb_self_medication", 0);
-        //self thread award_bgb("zm_bgb_self_medication");
         wait 3;
         if(IsDefined(self.saved_weapons["1"])) {
             return self thread Give_Saved_Weapons();

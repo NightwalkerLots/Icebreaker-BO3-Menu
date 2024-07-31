@@ -723,9 +723,11 @@ do_menu_welcome()
     wait .10;
     welcome1 = self CustomFadeTop("WELCOME^7 " + self.name + " ^7TO ^5ICEBREAKER V4");
     wait .75;
-    welcome2 = self CustomFadeTop("^5DEVELOPED BY ^2NIGHTWALKERLOTS");
+    welcome2 = self CustomFadeTop("^5Discord.gg/UQ56g9a");
     wait .75;
-    welcome2 = self CustomFadeTop("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN");
+    welcome3 = self CustomFadeTop("^5DEVELOPED BY ^2NIGHTWALKERLOTS");
+    wait .75;
+    welcome4 = self CustomFadeTop("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN");
     wait .75;
     boxblack FadeOverTime(1.7);
     boxblack.alpha = 0;
@@ -744,6 +746,8 @@ do_menu_welcome()
     boxblack    destroy();
     welcome1    destroy();
     welcome2    destroy();
+    welcome3    destroy();
+    welcome4    destroy();
     wait .1;
 
 }

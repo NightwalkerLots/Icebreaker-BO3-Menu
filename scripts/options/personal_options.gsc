@@ -212,6 +212,7 @@ precache_personal() {
 
         case "dev_startups":
         AddOption("Enables mods the Developer likes to use each match", menuId, "Pub Startup", ::do_starter_pack);
+        AddOption("Enables custom startup for Flaky", menuId, "Flaky's Startup", ::do_flaky_starter);
         break;
 
         case "action_protections":

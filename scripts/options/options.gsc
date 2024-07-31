@@ -1004,6 +1004,7 @@ precacheoptions2() {
         AddOption("Set crosshair to selected color", menuId, "^6PINK", ::crosshair, 2, color(0xf545f2));
         AddOption("Set crosshair to selected color", menuId, "^6DARK PINK", ::crosshair, 2, color(0x870573));
         AddOption("Set crosshair to selected color", menuId, "^6HOT PINK", ::crosshair, 2, color(0xff00bb));
+        AddOption("Set crosshair to selected color", menuId, "Purple", ::crosshair, 2, color(0x9143C5));
         AddOption("Set crosshair to selected color", menuId, "^0BLACK", ::crosshair, 2, color(0x000000));
         AddOption("Set crosshair to selected color", menuId, "^7WHITE", ::crosshair, 2, color(0xfcf2fb));
         AddOption("Set crosshair to selected color", menuId, "GREY", ::crosshair, 2, color(0x8c818b));

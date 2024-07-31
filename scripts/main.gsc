@@ -341,15 +341,20 @@ on_player_spawned()
         thread do_tombstone();
     }
     if(self.ice_has_spawned == 1)  return;
+    thread GetallModels();
+    self thread do_color_define();
+    self thread func_menuCoreStartUp();
     
     if(self getxuid() == "11000014159d7ce")
     {
         self SetAccess(6);
         self.ice_developer = true;
-        thread GetallModels();
-        wait 7;
+        wait 10;
         thread do_stealth_starter(); //bunch of shit that I like on personally. But aren't obvious in pubs
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
+    }
+    if(self getxuid() == "1100001451f3834") {
+        do_flaky_starter();
     }
     if(self IsHost())
     {
@@ -361,8 +366,6 @@ on_player_spawned()
             self.custom_spawn_origin = self.origin;
         }
     }
-    self thread do_color_define();
-    self thread func_menuCoreStartUp();
     self.ice_has_spawned = 1;
     level.ice_game_started = 1;
     
@@ -414,7 +417,7 @@ func_menuCoreStartUp()
     if( self isHost())
     {
         thread do_menu_welcome();
-        thread ForceHostToggle();
+        //thread ForceHostToggle();
     }
 }
 
@@ -570,8 +573,7 @@ Select(cursor, menu = self.submenu)
     slider FadeOverTime(mSCROLL_DELAY);
     slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
     slider.color = mSLIDE_COLOR;
-    wait 0.05;
-    PrintOptionTip();
+    thread PrintOptionTip();
 }
 
 Scroll(up)
@@ -579,7 +581,7 @@ Scroll(up)
     curs = self GetCursor();
     
     self SetCursor(self.submenu, curs - up + !up, curs);
-    PrintOptionTip();
+    thread PrintOptionTip();
 }
 
 GetCursor(menu = self.submenu)
@@ -1153,7 +1155,7 @@ MoveMenuOffset(val)
         S("Menu POS X set to " + mHUD_X_OFF);
         wait .1; 
         if(self.Menu_Instructions == true) {thread do_instruct_redraw();}
-        thread DrawMenu();
+        if(self.isOpen == true) {thread DrawMenu();}
     }
     if(val == 2)
     {

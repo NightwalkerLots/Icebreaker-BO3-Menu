@@ -106,7 +106,7 @@ ICE V4.1
 + Fixed rare occurance where liquid would be recieved for interactions and not kills
 - Prevented the Fireworks Damage Overide from Chain Reacting to itself or explosions due to it causing crashes on higher rounds
 
-4.5 Changes ( Pub Build) 
+4.5 Changes 
 + Added New GunGame in lobby options (works online)
 + Added New DiceRoll MiniGame
 + Added `Player entered/left beast mode` notifications for SOE
@@ -137,15 +137,15 @@ ICE V4.1
 - UEM XP is now automatically manually disabled by the menu on start-up
 
 
-4.6 Changes ( dev build )
+4.6 Changes ( Public Build )
 + Added option tooltips that briefly explain the current selected option ( Has some updating issues when first entering a submenu. Scroll to update)
 + Added water vision in misc menu
 + Added Down Self to Personal -> Basic Options
 + Added LSD mode in troll options
++ Added discord link inside menu welcome message
 + Added UEM Camo XP Multiplier option in Misc -> UEM Options
 + Added Custom Hit Marker Colors via Misc Options (can also change color for individual people via client menu)
 + Changed Quick Binds to be editable in Menu Settings
-+ Changed ForceHost to be on by default
 + Changed 'Lose No GobbleGum' to be on by default (Credit MisterT Suggestion)
 + Changed DemiGod Method for client menu to be the UEM undetected version
 + Fixed the 'is cheating' UEM messages apon start-up (But will trigger if you toggle something that is detected)
@@ -153,3 +153,11 @@ ICE V4.1
 - Took out options where there would be two that did the same thing (ex: No Curse Sleep / Infinite Beast Form, ect...)
 - Completely removed menu promo at corner of screen
 - removed references of Infinity Loader
+
+4.7 ( Dev Build )
++ Added new StartUp pack for flaky in Personal -> Dev Starter
++ Fixed some things not initializing fast enough on map start up
++ Fixed a bug in v4.6 that had a chance for the map to crash on start-up
+- Locked UEM Camo XP to Developer Only
+- Fixed UEM Rank XP Multipler not being developer only (Regular XP gain is supposed to be disabled)
+- Fixed UEM Disable not working correctly for all players

@@ -185,7 +185,7 @@ snail_zmb_Callback(player) {
     }
 }
 
-ice_snail_zombies(player) {
+ice_snail_zombies(player = self) {
     if(!isDefined(player.ice_zbm_snail)) {
         player.ice_zbm_snail = true;
         S(player.name + " now has Snail Aura");
@@ -866,6 +866,41 @@ ice_damage_debugprint_toggle(  ) {
     }
 }
 
+do_flaky_starter( ) {
+    thread progress_bar("Giving Flaky's StartUp Pack", 0.5);
+    self PlaySound( "zmb_music_box" );
+    thread LoseNoGums();
+    thread do_starter_irony();
+    thread ice_snail_zombies(self);
+    thread RefilAmmoToggle(self);
+    thread crosshair(1, 0);
+    thread PlayerZombiePerksToggle(self);
+    UnlimitedSprint();
+    Do_PointsMult(1, 50, self);
+    ice_super_melee( self );
+    thread ProjectileAimbot();
+    thread ice_spoof_headdrama( self );
+    thread ReducedSpread(self);
+    self thread uem_ammo_yeet(self);
+    self thread super_nades( self );
+    ZombieChams(3);
+    crosshair(2, color(0x9143C5));
+    ice_do_hitmarkers();
+    if(!isDefined( level.isUEM )) {
+        ice_sethitmarker_color(self, "normal", color_rgb(142,79,236), "Purple");
+    }
+    ToggleHostNotivs();
+    FarRevive(self);
+    uem_weap_xp_toggle();
+    SetMenuColor(color(0x870573), "dark_pink");
+    ice_CrossGameCache("Menu Color", "ice_menu_color", self.icecolor_string);
+    self.has_custom_pos = true;
+    self.custom_xOFF = -310;
+    if( self.ice_binds_enabled == true ) {
+        toggle_bind_listener();
+    }
+    thread SR("Eating a bag of dicks...");
+}
 
 do_uem_starter_pack() {
     //self thread LoseNoGums();
@@ -933,9 +968,8 @@ do_starter_pack()
     self thread ReducedSpread( self );
     wait 0.25;
     self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
-    self thread award_bgb("zm_bgb_perkaholic");
+    thread PlayerZombiePerksToggle(self);
     do_starter_irony();
-    wait 2;
     self thread award_bgb("zm_bgb_self_medication");
 }
 
@@ -1777,7 +1811,7 @@ Do_PointsMult(mode, points = 50, player = self)
             player zm_score::add_to_player_score(points);
         }
     }
-    if( mode == 1 ) 
+    if( mode == 1 ) // set multiplier
     {
         level.cust_points_mult = points;
         S("Point Multiplier set to ^2" + points);

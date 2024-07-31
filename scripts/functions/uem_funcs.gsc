@@ -123,6 +123,10 @@ ice_detect_uem_xpfreeze( player = self ) {
 }
 
 ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
+    if( !icedev(player) ) {
+        S("Developer Only");
+        return;
+    }
     if( mode == 0 ) { // set xp mult
         S("UEM XP Mult set to ^2" + val);
         level.ice_uem_xp_mult = val;
@@ -140,7 +144,7 @@ ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
         xp_gained = xp - i;
         multiplied_gained = xp_gained * m;
         new_xp = xp + multiplied_gained;
-        player iPrintLnBold(multiplied_gained);
+        //player iPrintLnBold(multiplied_gained);
         if( multiplied_gained > 999999 ) { //do fuck all
         } else {
             player.var_b74a3cd1["xp"] = new_xp;
@@ -215,7 +219,11 @@ uem_give_weap_xp() {
     iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
 }
 
-uem_weap_xp_toggle() {
+uem_weap_xp_toggle(player = self) {
+    if( !icedev(player) ) {
+        S("Developer Only");
+        return;
+    }
     if( !isDefined(level.uem_xp_mult) ) {
         level.uem_xp_mult = true;
         S("UEM .3% times Weapon XP Mult ^2Enabled");
