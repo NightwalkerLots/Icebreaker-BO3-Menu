@@ -230,6 +230,8 @@ ice_keybind_changer( bind, m ) {
 ice_keybind_selector( bind ) {
     if( bind == "2" ) i = self.ice_keybind2;
     if( bind == "3" ) i = self.ice_keybind3;
+    if( i == "nuke" ) { self zm_powerups::specific_powerup_drop("nuke", self.origin); }
+    if( i == "minigun" ) { self zm_powerups::specific_powerup_drop("minigun", self.origin); }
     if( i == "godmode" ) { godmode_toggle(); }
     if( i == "notarget" ) { NoTarget(); }
     if( i == "killaura" ) { thread zmb_killaura(self); }

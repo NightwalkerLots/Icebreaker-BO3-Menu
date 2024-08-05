@@ -58,6 +58,7 @@ precache_personal() {
         AddSubmenu(menuId, "set_prestige", "[^5 Set Prestige ]");
         AddSubmenu(menuId, "set_liquid_offset", "[^5 Liquid Options ]");
         AddSubmenu(menuId, "self_max_stats", "[^5 Set Max Stats ]");
+        AddOption("Automated Script to Mod Your Account", menuId, "Full Account Recovery", ::ice_Acc_Recovery_pt1, self);
         AddOption(undefined, menuId, "Complete Daily Challenges", ::CompleteDaily);
         AddOption("Do a fast restart after for stats to stick", menuId, "Max Stats", ::ice_SetAllMaxStats, self);
         AddOption("Do a fast restart after for stats to stick", menuId, "Max Rank", ::SelfSetMaxRank, self);

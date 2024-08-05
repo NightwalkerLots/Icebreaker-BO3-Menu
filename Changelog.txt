@@ -163,5 +163,8 @@ ICE V4.1
 - Fixed UEM Disable not working correctly for all players
 
 4.8 ( Dev Build )
++ Added Automated Account Recovery Script in Personal -> Stats
++ Added new KeyBind Options
++ Added menu Shaders (Can be toggled off and changed to different icons. Both options save between matches)
 - Changed "Fuck Their Game" Troll option to developer only
 - Removed the "Zod Hot Fix" Debug Message when playing on SOE

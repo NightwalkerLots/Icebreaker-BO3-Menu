@@ -387,6 +387,8 @@ Set_Default_Config_States() {
     if( !is_dvar_defined("ice_menu_lui_draw", "int") && get_dvar_val("ice_menu_lui_draw_on_by_default", "int") != 3 ) { self.lui_alerts = true; }
     if( !is_dvar_defined("ice_menu_minimize_anim", "int") && get_dvar_val("ice_menu_minimize_anim_on_by_default", "int") != 3 ) { self.do_minimize_menu = true; }
     if( !is_dvar_defined("ice_menu_instructions", "int") && get_dvar_val("ice_menu_instructions_on_by_default", "int") != 3 ) { self.Menu_Instructions = true; }
+    if( is_dvar_defined("ice_title_shaders_enabled", "int") && get_dvar_val("ice_title_shaders_enabled", "int") == 1) { self.ice_title_shaders_enabled = true; }
+    if( !is_dvar_defined("ice_title_shaders_enabled", "int") && !get_dvar_val("ice_title_shaders_enabled", "int") == 0) { self.ice_title_shaders_enabled = true; }
 
     //the way I did this was fckin stupid, could be done way cleaner 
     //do not use a cross-game caching reference -> messy cause they neeeded to be on by default
@@ -417,6 +419,7 @@ func_menuCoreStartUp()
     if( self isHost())
     {
         thread do_menu_welcome();
+        thread ice_recovery_persistance();
         //thread ForceHostToggle();
     }
 }
@@ -1265,6 +1268,79 @@ DrawInstructions()
     }
 }
 
+CreateShader( x = 0, y = 0 ) { //generic_filter_zombie_blood
+    if( isDefined(self.ice_titleshaderleft) ) {
+        thread ice_kill_titleshader();
+    }
+    if( !isDefined( self.title_shader_mat ) ) {
+        if( is_dvar_defined("title_shader_mat", "string") ) {
+            self.title_shader_mat = get_dvar_val("title_shader_mat", "string");
+        } else {
+            self.title_shader_mat = "menu_zm_rank_5_ded";
+        }
+    }
+    mat = self.title_shader_mat;
+    x_off = self.custom_xOFF;
+    y_off = self.custom_yOFF;
+    wait 0.01; /*
+    if( isDefined(level.ice_shader_left_x) ) {
+        x = level.ice_shader_left_x;
+    }
+    if( isDefined(level.ice_shader_left_y) ) {
+        y = level.ice_shader_left_y;
+    } */
+    self.ice_titleshaderleft = self LUI_createRectangle( 1, x_off + 950, y_off + 45, 50, 50, (1, 1, 1), mat, 200, 10);
+    self.ice_titleshaderright = self LUI_createRectangle( 1, x_off + 1200, y_off + 45, 50, 50, (1, 1, 1), mat, 200, 10);
+    //iPrintLnBold("Test");
+}
+
+ice_kill_titleshader() {
+    foreach( i in self.shaderimage )
+    {
+        self closeluimenu(i);
+        i destroy();
+    }
+}
+
+ice_change_menu_shaders( mat ) {
+    self.title_shader_mat = mat;
+    thread CreateShader();
+    setdvar("title_shader_mat", mat);
+    S("Title shaders changed to " + mat);
+}
+
+toggle_title_shader(  ) {
+    if( !isDefined(self.ice_title_shaders_enabled) ) {
+        self.ice_title_shaders_enabled = true;
+        setdvar("ice_title_shaders_enabled", 1);
+        S("Menu Title Shaders ^2Enabled");
+    } else {
+        self.ice_title_shaders_enabled = undefined;
+        ice_kill_titleshader();
+        setdvar("ice_title_shaders_enabled", 0);
+        S("Menu Title Shaders ^1Disabled");
+    }
+}
+
+MoveShader( axis, mode ) {
+    if( axis == "x" ) {
+        if( !isDefined(level.ice_shader_left_x) ) {level.ice_shader_left_x = 0;}
+        if( mode == "minus" )  i = int(-10); 
+        if( mode == "plus" )  i = 10;
+        level.ice_shader_left_x = level.ice_shader_left_x + i;
+        CreateShader( level.ice_shader_left_x, undefined );
+        iPrintLnBold( MakeLocalizedString(level.ice_shader_left_x) );
+    }
+    if( axis == "y" ) {
+        if( !isDefined( level.ice_shader_left_y ) ) { level.ice_shader_left_y = 0; }
+        if( mode == "minus" )  i = int(-10); 
+        if( mode == "plus" )  i = 10; 
+        level.ice_shader_left_y = level.ice_shader_left_y + i;
+        CreateShader( undefined, level.ice_shader_left_y );
+        iPrintLnBold( MakeLocalizedString(level.ice_shader_left_y) );
+    }
+}
+
 DrawMenu(animStyle = mANIM_NONE)
 {
     self EraseMenu();
@@ -1274,7 +1350,9 @@ DrawMenu(animStyle = mANIM_NONE)
     self.mbg    = self Icon(mBG_SHADER, -10 + mHUD_X_OFF, 10 + mHUD_Y_OFF, 200, 300, mBG_COLOR, mBG_ALPHA, 0, "TOP_RIGHT", "TOP_RIGHT");
     self.mTitle = self Text(GetMenu().o, -110 + mHUD_X_OFF, 30 + mHUD_Y_OFF, "default", 2.0, mTEXT_COLOR, mTEXT_ALPHA, 1, "CENTER", "TOP_RIGHT");
     self.mTitle AnimateMenuText(animStyle);
-    
+    if( !isDefined( self.has_custom_pos ) && isDefined( self.ice_title_shaders_enabled ) ) {
+        thread CreateShader();
+    }
     
     #region frame
     self.mframe = [];
@@ -1352,6 +1430,7 @@ EraseMenu(player = self) {
         
 CloseMenu()
 {
+    thread ice_kill_titleshader();
     if( isDefined( self.ice_tooltip_text ) ) {
         self.ice_tooltip_text Destroy();
         self.ice_tooltip_text = undefined;

@@ -67,6 +67,11 @@ ToggleHostNotivs(  ) {
 
 LUI_createRectangle( alignment, x, y, width, height, rgb, shader, alpha, sort )
 {
+    if( !isDefined( self.shaderimage.size ) ) {
+        size = 0;
+    } else {
+        size = self.shaderimage.size;
+    }
     boxElem = self OpenLUIMenu( "HudElementImage" );
     //0 - LEFT | 1 - RIGHT | 2 - CENTER
     self SetLuiMenuData( boxElem, "alignment", alignment );
@@ -82,11 +87,8 @@ LUI_createRectangle( alignment, x, y, width, height, rgb, shader, alpha, sort )
     self SetLUIMenuData( boxElem, "red", rgb[0] );
     self SetLUIMenuData( boxElem, "green", rgb[1] );
     self SetLUIMenuData( boxElem, "blue", rgb[2] );
+    self.shaderimage[size] = boxElem;
     return boxElem;
-}
-
-CreateShader( ) { //generic_filter_zombie_blood
-    self.ice_notifyLuiData  = self LUI_createRectangle( 2, mHUD_X_OFF, 30 + mHUD_Y_OFF, 300, 520, (1, 1, 1), "menu_zm_cac_backing", 200, 10);
 }
 
 S(i, sound = true)

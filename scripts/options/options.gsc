@@ -211,6 +211,7 @@ precacheoptions()
         AddSubmenu(menuId, "edit_keybinds", "[ ^5Edit Quick Binds^7 ]");
         AddSubmenu(menuId, "mini_games", "[ ^5Mini Games^7 ]");
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
+        AddSubmenu(menuId, "menu_icon_shader_edit", "[ ^5Change Menu Shaders^7 ]");
         AddSubmenu(menuId, "menu_color", "[ ^5Menu Color^7 ]");
         AddSubmenu(menuId, "menu_alpha", "[ ^5Menu Alpha^7 ]");
         AddSubmenu(menuId, "menu_pos", "[ ^5Menu Position^7 ]");
@@ -218,11 +219,38 @@ precacheoptions()
         AddSubmenu(menuId, "background_alpha", "[ ^5Background Alpha^7 ]");
         AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
         AddSubmenu(menuId, "menu_when_open", "[ ^5When-Open Options^7 ]");
+        AddOption("Toggle the Icons on Menu Title.", menuId, "Toggle Title Shaders", ::toggle_title_shader);
         AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
         AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
         AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
         AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
         AddOption("No clue", menuId, "Toggle DoF Info", ::DoFInfo);
+        break;
+
+        case "menu_icon_shader_edit":
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 1", ::ice_change_menu_shaders, "menu_zm_rank_1");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 2", ::ice_change_menu_shaders, "menu_zm_rank_2");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 3", ::ice_change_menu_shaders, "menu_zm_rank_3");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 4", ::ice_change_menu_shaders, "menu_zm_rank_4");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 5", ::ice_change_menu_shaders, "menu_zm_rank_5");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 3", ::ice_change_menu_shaders, "menu_zm_rank_3_ded");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 4", ::ice_change_menu_shaders, "menu_zm_rank_4_ded");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 5", ::ice_change_menu_shaders, "menu_zm_rank_5_ded");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 1", ::ice_change_menu_shaders, "rank_prestige01_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 2", ::ice_change_menu_shaders, "rank_prestige02_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 3", ::ice_change_menu_shaders, "rank_prestige03_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 4", ::ice_change_menu_shaders, "rank_prestige04_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 5", ::ice_change_menu_shaders, "rank_prestige05_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 6", ::ice_change_menu_shaders, "rank_prestige06_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 7", ::ice_change_menu_shaders, "rank_prestige07_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 8", ::ice_change_menu_shaders, "rank_prestige08_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 9", ::ice_change_menu_shaders, "rank_prestige09_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 10", ::ice_change_menu_shaders, "rank_prestige10_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 11", ::ice_change_menu_shaders, "rank_prestige11_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 12", ::ice_change_menu_shaders, "rank_prestige12_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 13", ::ice_change_menu_shaders, "rank_prestige13_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 14", ::ice_change_menu_shaders, "rank_prestige14_128");
+        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 15", ::ice_change_menu_shaders, "rank_prestige15_128");
         break;
 
         case "menu_when_open":
@@ -1173,7 +1201,8 @@ precacheoptions3()
     switch(menuId)
     {
         case "edit_keybinds":
-        AddOption("Developer test option", menuId, "Test", ::debug_keybind_current);
+        AddSubmenu(menuId, "powerup_binds", "[ ^5Spawn Powerups^7 ]");
+        //AddOption("Developer test option", menuId, "Test", ::debug_keybind_current);
         AddOption("Change keybind to selected option", menuId, "Godmode to ^13", ::ice_keybind_changer, "3", "godmode");
         AddOption("Change keybind to selected option", menuId, "Godmode to ^12", ::ice_keybind_changer, "2", "godmode");
         AddOption("Change keybind to selected option", menuId, "NoTarget to ^13", ::ice_keybind_changer, "3", "notarget");
@@ -1190,6 +1219,14 @@ precacheoptions3()
         AddOption("Change keybind to selected option", menuId, "RefillAmmo to ^12", ::ice_keybind_changer, "2", "refillammo");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo All to ^13", ::ice_keybind_changer, "3", "refillammoall");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo All to ^12", ::ice_keybind_changer, "2", "refillammoall");
+        break;
+
+        case "powerup_binds":
+        AddOption("Change keybind to selected option", menuId, "Spawn Nuke to ^13", ::ice_keybind_changer, "3", "nuke");
+        AddOption("Change keybind to selected option", menuId, "Spawn Nuke to ^12", ::ice_keybind_changer, "2", "nuke");
+        AddOption("Change keybind to selected option", menuId, "Spawn MiniGun to ^13", ::ice_keybind_changer, "3", "minigun");
+        AddOption("Change keybind to selected option", menuId, "Spawn MiniGun to ^12", ::ice_keybind_changer, "2", "minigun");
+        
         break;
 
         case "dice_roll":
@@ -1250,6 +1287,7 @@ precacheoptions3()
         break;
 
         case "debug_ice_funcs":
+        AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
         AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
         AddOption("Developer debug option", menuId, "Print Level", ::Print_level);
@@ -1257,6 +1295,13 @@ precacheoptions3()
         AddOption("Developer debug option, for custom map development", menuId, "Enable Developer Mode", ::enable_dev_mode);
         AddOption("Developer debug option", menuId, "Event Notiv Test 1", ::HostHintText, "^4Test 1");
         AddOption("Developer debug option", menuId, "Event Notiv Test 2", ::HostHintText, "^9Test 2");
+        break;
+
+        case "shader_debugs":
+        AddOption("Developer debug option", menuId, "x ++", ::MoveShader, "x", "plus");
+        AddOption("Developer debug option", menuId, "x --", ::MoveShader, "x", "minus");
+        AddOption("Developer debug option", menuId, "y ++", ::MoveShader, "y", "plus");
+        AddOption("Developer debug option", menuId, "y --", ::MoveShader, "y", "minus");
         break;
 
         case "message_style_ui":

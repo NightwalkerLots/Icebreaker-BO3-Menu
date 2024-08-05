@@ -78,14 +78,62 @@ SelfSetMaxRank()
     return wasAlreadyPM;
 }
 
-ice_Acc_Recovery( player ) {
+ice_Acc_Recovery_pt1( player = self ) { // rank set -> Achievements -> Unlock all 1 -> Fast Reset -> Unlock all - > Fast Reset // Done
+    iPrintLnBold("Match will Fast Reset Three Times");
     thread SR("Setting Max Rank & Prestige");    
     thread progress_bar("Starting Account Recovery", 0.2);
-
+    thread AdjustCurrency(self, -1);
     AdjustPrestige( player, 15);
     SetMaxRank( player );
     wait 3;
-    
+    thread GiveAllAchievements( player );
+    player waittill("ice_achievements_done");
+    wait 1;
+    thread UnlockAll( player );
+    player waittill("ice_unlocks_done");
+    thread SR("Doing fast Restart to save stats");
+    setDvar("ice_recovery", 1);
+    wait 3.5;
+    map_restart(0);
+}
+
+ice_Acc_Recovery_pt2( player = self ) {
+    iPrintLnBold("Match will restart two more times when done");
+    thread SR("Unlocking Camos For All Guns");    
+    thread progress_bar("PT2 Unlock All Script", 0.2);
+    thread ice_SetAllMaxStats(self);
+    thread UnlockAll( player );
+    player waittill("ice_unlocks_done");
+    thread SR("Doing fast Restart to save stats");
+    setDvar("ice_recovery", 2);
+    wait 3.5;
+    map_restart(0);
+}
+
+ice_Acc_Recovery_pt3( player = self ) {
+    wait 3;
+    iPrintLnBold("Match will restart one more time when done");
+    thread SR("Finishing Unlock All");    
+    thread progress_bar("PT3 Unlock All Script", 0.2);
+    thread ice_SetAllMaxStats(self);
+    thread UnlockAll( player );
+    player waittill("ice_unlocks_done");
+    thread SR("Recovery Script is Done");
+    setDvar("ice_recovery", 0);
+    thread toggle_ui_message();
+    CreateTextCustom("End Game and Do Another Unlock All For Weapon Attachments");
+    thread toggle_ui_rainbow();
+}
+
+ice_recovery_persistance(  ) {
+    if( is_dvar_defined("ice_recovery", "int") && (get_dvar_val("ice_recovery", "int") == 1) ) {
+        ice_Acc_Recovery_pt2();
+    }
+    if( is_dvar_defined("ice_recovery", "int") && (get_dvar_val("ice_recovery", "int") == 2) ) {
+        ice_Acc_Recovery_pt3();
+    } else {
+        return;
+    }
 }
 
 ResetPendingKeys(player)
@@ -173,6 +221,7 @@ UnlockAll(player)
         player DoUnlocks();
     #endif
     S("Finished unlock all for player ^2" + player.name);
+    self notify("ice_unlocks_done");
 }
 
 AllUnlockAll(player)
@@ -227,7 +276,7 @@ GiveAllAchievements(player)
         player GiveAchievement(achieve);
         wait .1;
     }
-    
+    self notify("ice_achievements_done");
     S("All achievements awarded to player ^2" + player.name);
 }
 
@@ -553,6 +602,7 @@ DoUnlocks()
 
     uploadstats(self);
     self arenastats();
+    self notify("ice_unlocks_done");
 }
 
 arenastats()
