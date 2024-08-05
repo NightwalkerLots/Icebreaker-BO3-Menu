@@ -120,7 +120,7 @@ zod_pu_notiv_hotfix() {
     wait 5;
     level._powerup_grab_check = ::ice_overide_powerupgrab;
     level.powerup_grab_check = ::ice_overide_powerupgrab;
-    iPrintLnBold("zod hotfix done");
+    //iPrintLnBold("zod hotfix done");
 }
 
 ice_overide_powerupgrab(player) {

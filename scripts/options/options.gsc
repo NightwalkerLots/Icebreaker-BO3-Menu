@@ -1250,6 +1250,7 @@ precacheoptions3()
         break;
 
         case "debug_ice_funcs":
+        AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
         AddOption("Developer debug option", menuId, "Print Level", ::Print_level);
         AddOption("Developer debug option", menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);

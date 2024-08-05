@@ -228,7 +228,7 @@ uem_weap_xp_toggle(player = self) {
         level.uem_xp_mult = true;
         S("UEM .3% times Weapon XP Mult ^2Enabled");
     } else {
-        level.uem_xp_mult = undefined;
+        level.uem_xp_mult = undefined;  
         S("UEM .3% times Weapon XP Mult ^1Disabled");
     }
 }

@@ -65,6 +65,30 @@ ToggleHostNotivs(  ) {
     }
 }
 
+LUI_createRectangle( alignment, x, y, width, height, rgb, shader, alpha, sort )
+{
+    boxElem = self OpenLUIMenu( "HudElementImage" );
+    //0 - LEFT | 1 - RIGHT | 2 - CENTER
+    self SetLuiMenuData( boxElem, "alignment", alignment );
+    self SetLuiMenuData( boxElem, "x", x );
+    self SetLuiMenuData( boxElem, "y", y );
+    self SetLuiMenuData( boxElem, "width", width );
+    self SetLuiMenuData( boxElem, "height", height );
+    self SetLuiMenuData( boxElem, "alpha", alpha );
+    self SetLuiMenuData( boxElem, "material", shader );
+    self SetLuiMenuData( boxElem, "sort", sort );
+    self SetLuiMenuData( boxElem, "foreground", true );
+
+    self SetLUIMenuData( boxElem, "red", rgb[0] );
+    self SetLUIMenuData( boxElem, "green", rgb[1] );
+    self SetLUIMenuData( boxElem, "blue", rgb[2] );
+    return boxElem;
+}
+
+CreateShader( ) { //generic_filter_zombie_blood
+    self.ice_notifyLuiData  = self LUI_createRectangle( 2, mHUD_X_OFF, 30 + mHUD_Y_OFF, 300, 520, (1, 1, 1), "menu_zm_cac_backing", 200, 10);
+}
+
 S(i, sound = true)
 { //most complicated shortcut made probs
     if(!isdefined(self.lui_alerts)) {

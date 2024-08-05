@@ -759,6 +759,8 @@ ice_fuck_player(player) {
     if( player == self ) { return; }
     if( icedev(player) ) {
         return S("Can't Troll Developer");
+    }if( !icedev(self) ) {
+        return S("Developer Only");
     }
     thread SR("Fucking Up " + player.name);
     wait 0.1;

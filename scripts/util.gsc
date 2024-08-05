@@ -187,7 +187,7 @@ integer(variable)
 // [?relative] The relative position to use when placing the element on the screen (ie: TOPRIGHT)
 // [?isLevel] Determines if the hud element is to be drawn on a specific client, or for all clients.
 // Create an icon and return it.
-Icon(shader, x, y, width, height, color, alpha, sort, align = "center", relative = "center", isLevel = false)
+Icon(shader, x = 0, y = 0, width = 15, height = 15, color = self.quickcolor, alpha = 1, sort = 1, align = "center", relative = "center", isLevel = false)
 {
     if(isLevel)
         icon = hud::createServerIcon(shader, width, height);

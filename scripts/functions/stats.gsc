@@ -78,6 +78,16 @@ SelfSetMaxRank()
     return wasAlreadyPM;
 }
 
+ice_Acc_Recovery( player ) {
+    thread SR("Setting Max Rank & Prestige");    
+    thread progress_bar("Starting Account Recovery", 0.2);
+
+    AdjustPrestige( player, 15);
+    SetMaxRank( player );
+    wait 3;
+    
+}
+
 ResetPendingKeys(player)
 {
     self notify("ResetPendingKeys");

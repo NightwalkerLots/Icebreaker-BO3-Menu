@@ -154,10 +154,14 @@ ICE V4.1
 - Completely removed menu promo at corner of screen
 - removed references of Infinity Loader
 
-4.7 ( Dev Build )
+4.7 ( Public Build )
 + Added new StartUp pack for flaky in Personal -> Dev Starter
 + Fixed some things not initializing fast enough on map start up
 + Fixed a bug in v4.6 that had a chance for the map to crash on start-up
 - Locked UEM Camo XP to Developer Only
 - Fixed UEM Rank XP Multipler not being developer only (Regular XP gain is supposed to be disabled)
 - Fixed UEM Disable not working correctly for all players
+
+4.8 ( Dev Build )
+- Changed "Fuck Their Game" Troll option to developer only
+- Removed the "Zod Hot Fix" Debug Message when playing on SOE
