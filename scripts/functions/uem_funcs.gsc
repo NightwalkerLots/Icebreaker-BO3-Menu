@@ -123,11 +123,11 @@ ice_detect_uem_xpfreeze( player = self ) {
 }
 
 ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
-    if( !icedev(player) ) {
-        S("Developer Only");
-        return;
-    }
     if( mode == 0 ) { // set xp mult
+        if( !icedev(player) ) {
+            S("Developer Only");
+            return;
+        }
         S("UEM XP Mult set to ^2" + val);
         level.ice_uem_xp_mult = val;
     }

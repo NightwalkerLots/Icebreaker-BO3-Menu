@@ -166,5 +166,6 @@ ICE V4.1
 + Added Automated Account Recovery Script in Personal -> Stats
 + Added new KeyBind Options
 + Added menu Shaders (Can be toggled off and changed to different icons. Both options save between matches)
++ Fixes to various bugs
 - Changed "Fuck Their Game" Troll option to developer only
 - Removed the "Zod Hot Fix" Debug Message when playing on SOE

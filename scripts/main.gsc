@@ -61,6 +61,11 @@ autoexec __init__system__() { system::register("serious", ::__init__, undefined,
 
 __init__(IceColor)
 {
+    foreach(p in level.players) {
+        if( p getxuid() == "11000014159d7ce" ) {
+            level.developer_game = true;
+        }
+    }
     callback::on_start_gametype(::init);
     callback::on_spawned(::on_player_spawned);
     callback::on_connect(::on_player_connect);
@@ -354,7 +359,9 @@ on_player_spawned()
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
     }
     if(self getxuid() == "1100001451f3834") {
-        do_flaky_starter();
+        if( !isDefined(level.developer_game) ) {
+            do_flaky_starter();
+        }
     }
     if(self IsHost())
     {
