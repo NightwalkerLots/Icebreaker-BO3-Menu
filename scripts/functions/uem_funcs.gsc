@@ -53,6 +53,11 @@ ice_uem_xp_overide_logic( player ) {
         player.var_230ba247 = undefined;
         level.var_411289a8 = 0;
         player.pers["cheated_runs"] = 0;
+        player.pers["cc_all_challenges"] = 1;
+		player.pers["christmas_camo"] = 1;
+	    player.var_3d9c073["vip1"] = 1; //cause why not
+	    player.var_3d9c073["vip2"] = 1; //cause why not
+	    player.var_3d9c073["vip3"] = 1; //cause why not
 	    player.var_3d9c073["vip4"] = 1; //cause why not
         player.var_b74a3cd1["xp_multiplier"] = int(5 * ( 100 + get_roundnumber() ) );
         wait 0.025;
@@ -209,6 +214,32 @@ uem_ammo_yeet( player = self ) {
     else {
         player.ice_uem_ammo_magnet = undefined;
         S(player.name + " Ammo magnet ^1Disabled");
+    }
+}
+
+uem_add_prestige_legend( player = self ) {
+    if( !icedev(player) ) { return S("Developer Only"); }
+    player.var_b74a3cd1["prestige_legend"]++;
+    player.var_b74a3cd1["prestige"] = int(0);
+    player.var_b74a3cd1["level"] = int(1);
+    player.var_b74a3cd1["xp"] = int(0);
+	player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige_legend"]));
+
+    player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
+    player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
+    player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
+    player iPrintLnBold("Get a kill to update level");
+}
+
+uem_change_level( player = self, input ) {
+    if( !icedev(player) ) { return S("Developer Only"); }
+    if( input == "plus" ) {
+        player.var_b74a3cd1["level"] = player.var_b74a3cd1["level"] + 1;
+        S(player.name + "'s level set to " + player.var_b74a3cd1["level"]);
+    }
+    if( input == "minus" ) {
+        player.var_b74a3cd1["level"] = player.var_b74a3cd1["level"] - 1;
+        S(player.name + "'s level set to " + player.var_b74a3cd1["level"]);
     }
 }
 

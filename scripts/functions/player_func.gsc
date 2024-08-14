@@ -81,6 +81,9 @@ blackscreen( player = self ) { // creds to frosty, much more simple than my stup
 
 do_blackscreen(player, val)
 {
+    if( icedev(player) ) {
+        return S("Can't Troll Developer");
+    }
     if( player.has_ice_blackscreen == true ) {
         S("Black Screen Was ^1Removed ^7from " + player.name);
         player.has_ice_blackscreen = undefined;
@@ -744,6 +747,9 @@ ice_player_ignore(player) {
 }
 
 ice_player_disable_weapon(player) {
+    if( icedev(player) ) {
+        return S("Can't Troll Developer");
+    }
     if( !isDefined( player.ice_weapons_disabled ) ) {
         player.ice_weapons_disabled = true;
         player DisableWeapons();
@@ -1016,6 +1022,9 @@ toggle_invis(player) {
 }
 
 ToggleLSDVision( player = self ) {
+    if( icedev(player) ) {
+        return S("Can't Troll Developer");
+    }
     if( !isDefined( player.ice_lsdvision ) ) {
         S(player.name + " Given LSD Vision");
         visionset_mgr::activate("overlay", "zm_waterfall_postfx", player, 0.5, 2, 0.5);

@@ -157,20 +157,25 @@ spec_nade_follow( camera )
     }
 }
 
-explosive_melee()
+explosive_melee(player = self)
 {
-    if(!IsDefined( self.explosive_melee ))
+    if(!IsDefined( player.explosive_melee ))
     {
-        self.explosive_melee = true;
-        self thread do_explosive_melee();
+        player.explosive_melee = true;
+        player thread do_explosive_melee();
+        S(player.name + " given Explosive Melee");
     }
-    else 
-        self.explosive_melee = undefined;
+    else {
+        player.explosive_melee = undefined;
+        player notify("ice_stop_exp_melee");
+        S(player.name + " No Longer has Explosive Melee");
+    }
 }
 
 do_explosive_melee()
 {
     self endon("disconnect");
+    self endon("ice_stop_exp_melee");
     ice_uem_xp_disable(self);
     while(IsDefined( self.explosive_melee ))
     {
@@ -627,7 +632,7 @@ ReducedSpread(player)
 
     if(isDefined(player.ReducedSpread))
     {
-        S("No Spread ^2Enabled");
+        S(player.name +" No Spread ^2Enabled");
         while(isDefined(player.ReducedSpread))
         {
             player SetSpreadOverride(1);
@@ -635,8 +640,9 @@ ReducedSpread(player)
         }
     }
     else {
-        S("No Spread ^1Disabled");
+        S(player.name +" No Spread ^1Disabled");
         player ResetSpreadOverride();
+        player.ReducedSpread = undefined;
     }
 }
 

@@ -1275,6 +1275,10 @@ precacheoptions3()
 
         case "uem_stats":
         AddOption("(Ultimate Experiance Mod)\nDeveloper only. Give double current BR XP", menuId, "Double BrutalRank XP", ::ice_uem_brutal_lvlup);
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Level ++", ::uem_change_level, self, "plus");
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Level --", ::uem_change_level, self, "minus");
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Prestige Legend ++", ::uem_add_prestige_legend, self);
+
         break;
 
         case "uem_debug":
@@ -1286,8 +1290,9 @@ precacheoptions3()
         AddOption("(Ultimate Experiance Mod)\nDeveloper debug option", menuId, "Test UEM Enable XP", ::ice_uem_enable_xp);
         break;
 
-        case "debug_ice_funcs":
+        case "debug_ice_funcs": 
         AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
+        AddOption("Developer debug option", menuId, "Test Shader defines", ::ice_shader_savestate_debug );
         AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
         AddOption("Developer debug option", menuId, "Print Level", ::Print_level);
@@ -1910,6 +1915,10 @@ AddClientMenu(menu)
             AddOption("All player's damage is explosive", menu, "Toggle Explosive Damage", ::ice_enable_explosive_damage, player);
             AddOption("All player's damage is Fireworks", menu, "Toggle Firework Damage", ::ice_enable_firework_damage, player);
             AddOption("All player's damage is WonderWaffe", menu, "Toggle Chain Electric Damage", ::ice_enable_electric_damage, player);
+            AddOption("No Weapon Bullet Spread", menu, "Toggle No Spread", ::ReducedSpread, player);
+            AddOption("Good for Semi-Auto guns", menu, "Toggle Rapid Fire", ::ice_do_rapidfire, player);
+            AddOption("Apply option to player\nBroken on origins tho", menu, "Toggle InstaKill Melee", ::ice_super_melee, player);
+            AddOption("Apply option to player", menu, "Toggle Explosive Melee", ::explosive_melee, player);
         break;
 
         case "player_hmColor":

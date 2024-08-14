@@ -20,4 +20,3 @@ PrintOptionTip( menu = self.submenu ) {
     self.ice_tooltip_text SetText("^5"+ n + " : ^7"+ tip);
     //iPrintLnBold("^5"+ n + " : ^7"+ tip);
 }
-

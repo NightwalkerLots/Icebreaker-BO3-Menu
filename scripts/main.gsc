@@ -394,11 +394,11 @@ Set_Default_Config_States() {
     if( !is_dvar_defined("ice_menu_lui_draw", "int") && get_dvar_val("ice_menu_lui_draw_on_by_default", "int") != 3 ) { self.lui_alerts = true; }
     if( !is_dvar_defined("ice_menu_minimize_anim", "int") && get_dvar_val("ice_menu_minimize_anim_on_by_default", "int") != 3 ) { self.do_minimize_menu = true; }
     if( !is_dvar_defined("ice_menu_instructions", "int") && get_dvar_val("ice_menu_instructions_on_by_default", "int") != 3 ) { self.Menu_Instructions = true; }
-    if( is_dvar_defined("ice_title_shaders_enabled", "int") && get_dvar_val("ice_title_shaders_enabled", "int") == 1) { self.ice_title_shaders_enabled = true; }
-    if( !is_dvar_defined("ice_title_shaders_enabled", "int") && !get_dvar_val("ice_title_shaders_enabled", "int") == 0) { self.ice_title_shaders_enabled = true; }
+    if( !is_dvar_defined("ice_title_shaders_enabled", "int") && get_dvar_val("ice_title_shaders_enabled_on_by_default", "int") != 3 ) { self.ice_title_shaders_enabled = true; }
 
+    
     //the way I did this was fckin stupid, could be done way cleaner 
-    //do not use a cross-game caching reference -> messy cause they neeeded to be on by default
+    //do not use as cross-game caching reference -> messy cause they neeeded to be on by default
 }
 
 func_menuCoreStartUp()
@@ -1317,15 +1317,15 @@ ice_change_menu_shaders( mat ) {
 }
 
 toggle_title_shader(  ) {
-    if( !isDefined(self.ice_title_shaders_enabled) ) {
+    if( !isDefined(self.ice_title_shaders_enabled) && get_dvar_val("ice_title_shaders_enabled", "int") != 1 ) {
         self.ice_title_shaders_enabled = true;
-        setdvar("ice_title_shaders_enabled", 1);
-        S("Menu Title Shaders ^2Enabled");
+        ice_CrossGameCache("Menu Title Shaders", "ice_title_shaders_enabled_on_by_default", 3);
+        ice_CrossGameCache("Menu Title Shaders", "ice_title_shaders_enabled", 1);
     } else {
         self.ice_title_shaders_enabled = undefined;
         ice_kill_titleshader();
-        setdvar("ice_title_shaders_enabled", 0);
-        S("Menu Title Shaders ^1Disabled");
+        ice_CrossGameCache("Menu Title Shaders", "ice_title_shaders_enabled_on_by_default", 3);
+        ice_CrossGameCache("Menu Title Shaders", "ice_title_shaders_enabled", 0);
     }
 }
 
@@ -1357,7 +1357,7 @@ DrawMenu(animStyle = mANIM_NONE)
     self.mbg    = self Icon(mBG_SHADER, -10 + mHUD_X_OFF, 10 + mHUD_Y_OFF, 200, 300, mBG_COLOR, mBG_ALPHA, 0, "TOP_RIGHT", "TOP_RIGHT");
     self.mTitle = self Text(GetMenu().o, -110 + mHUD_X_OFF, 30 + mHUD_Y_OFF, "default", 2.0, mTEXT_COLOR, mTEXT_ALPHA, 1, "CENTER", "TOP_RIGHT");
     self.mTitle AnimateMenuText(animStyle);
-    if( !isDefined( self.has_custom_pos ) && isDefined( self.ice_title_shaders_enabled ) ) {
+    if( !isDefined( self.has_custom_pos ) && (self.ice_title_shaders_enabled == true || get_dvar_val("ice_title_shaders_enabled", "int") == 1 ) ) {
         thread CreateShader();
     }
     

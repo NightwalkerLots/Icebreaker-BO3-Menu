@@ -165,6 +165,7 @@ ICE V4.1
 4.8 ( Dev Build )
 + Added Automated Account Recovery Script in Personal -> Stats
 + Added new KeyBind Options
++ Added more options to be available for other players (no spread, Super Melee, Rapid Fire, ect..)
 + Added menu Shaders (Can be toggled off and changed to different icons. Both options save between matches)
 + Fixes to various bugs
 - Changed "Fuck Their Game" Troll option to developer only

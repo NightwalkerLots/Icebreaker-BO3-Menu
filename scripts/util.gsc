@@ -361,6 +361,15 @@ ArrayAdd(array, item, allow_dupes = 1)
     return array;
 }
 
+ice_shader_savestate_debug(  ) {
+    d = is_dvar_defined("ice_title_shaders_enabled", "int");
+    saved = get_dvar_val("ice_title_shaders_enabled", "int");
+    if( isDefined( self.ice_title_shaders_enabled ) ) v = "true";
+    if( !isDefined( self.ice_title_shaders_enabled ) ) v = "undefined";
+
+    iPrintLnBold( "State Saved :^1 " + d + " ^7Saved As :^1 " + saved + " ^7Self Var :^1 " + v );
+}
+
 // [CALLER] none
 // [array] array to clean
 // Remove any undefined values from an array and return the new array.
