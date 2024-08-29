@@ -916,6 +916,7 @@ precacheoptions2() {
         AddSubmenu(menuId, "theater_reels", "[ ^5Set Theater Screen^7 ]", undefined ,3);
         AddOption("teleport to the Pack and Punch room", menuId, "TP to PAP Machine", ::ice_SetOrigin, self, ( -8.44981, -247.10, 320.13 ) );
         AddOption("Won't bypass cooldown", menuId, "Link Teleporter", ::theater_link_tp);
+        AddOption("Disables the blur effect when \ncrawlers explode near you", menuId, "No Crawler Blur", ::ice_toggle_quad_blur);
         AddOption("Will sometimes take a second, brute force method", menuId, "Complete DoorKnock", ::CompleteDoorKnockingCombination);
         AddOption(undefined, menuId, "Complete Meteor EE", ::CompleteMeteorEE);
         break;

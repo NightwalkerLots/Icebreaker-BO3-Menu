@@ -167,6 +167,7 @@ ICE V4.1
 + Added new KeyBind Options
 + Added more options to be available for other players (no spread, Super Melee, Rapid Fire, ect..)
 + Added menu Shaders (Can be toggled off and changed to different icons. Both options save between matches)
++ Added "No Crawler Blur" to theater map options
 + Fixes to various bugs
 - Changed "Fuck Their Game" Troll option to developer only
 - Removed the "Zod Hot Fix" Debug Message when playing on SOE

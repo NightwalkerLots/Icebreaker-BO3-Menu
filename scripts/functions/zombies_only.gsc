@@ -905,7 +905,7 @@ do_flaky_starter( ) {
 do_uem_starter_pack() {
     //self thread LoseNoGums();
     thread do_starter_irony();
-    thread toggle_uem_xp_overide();
+    //thread toggle_uem_xp_overide();
     self thread powerup_magnet();
     self thread crosshair(1, 0);
     toggle_demi_reduced( self );
@@ -2203,6 +2203,37 @@ toggle_unlimited_round() {
         level.ice_inf_round = undefined;
         level.zombie_total = 0;
         S("Unlimited Zombies ^1Disabled");
+    }
+}
+
+ice_toggle_quad_blur( player = self ) {
+    if( !isDefined( level.ice_no_quad_blur ) ) {
+        level.ice_no_quad_blur = true;
+        level endon("ice_stop_no_quad_blur");
+        S("No Quad Blur ^2Enabled");
+        thread player_quad_blur_cancel(player);
+        while( isDefined( level.ice_no_quad_blur ) ) {
+            foreach( z in GetAITeamArray(level.zombie_team) ) {
+                z.death_explo_radius_zomb = 0;
+                z.death_explo_radius_plr = 0;
+                z.death_explo_damage_zomb = 0;
+                z.death_gas_radius = 10;
+            }
+            wait 5;
+        }
+    } else {
+        level.ice_no_quad_blur = undefined;
+        level notify("ice_stop_no_quad_blur");
+        S("No Quad Blur ^1Disabled");
+    }
+}
+
+player_quad_blur_cancel( player ) {
+    level endon("ice_stop_no_quad_blur");
+    player endon("disconnect");
+    while( isDefined( level.ice_no_quad_blur ) ) {
+        visionset_mgr::deactivate("overlay", "zm_ai_quad_blur", player);
+        wait 0.025;
     }
 }
 

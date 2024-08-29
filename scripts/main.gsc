@@ -106,7 +106,7 @@ init()
     //one of these are bound to work
     level._powerup_grab_check = ::ice_overide_powerupgrab;
     level.powerup_grab_check = ::ice_overide_powerupgrab;
-    if( level.script == "zm_zod" ) thread zod_pu_notiv_hotfix();
+    //if( level.script == "zm_zod" ) thread zod_pu_notiv_hotfix();
     thread SeriousUtil();
     thread ice_ondefaultmap();
     #ifdef DEBUG
