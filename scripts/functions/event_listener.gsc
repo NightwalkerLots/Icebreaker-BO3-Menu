@@ -4,12 +4,38 @@ ActivateEventListener() {
         thread ice_ConsumeEventListener(player);
         thread ice_DownPlayerListener(player);
         thread ice_PurchaseListener(player);
-        thread ice_thundergunListener(player);
-        thread ice_tp_listener(player);
         if( level.script == "zm_zod" ) thread ice_beast_listener(player);
     }
-    thread pu_grab_logic(self);
     if( level.script == "zm_theater" ) thread ice_power_listener();
+}
+
+weapon_bought_listener(  ) { // self will belong to the server in this case
+    level endon("game_ended");
+
+    //self thread [[level.zombie_weapons_callbacks[weapon]]]();
+    while( true ) {
+        wait 0.025;
+        level waittill("weapon_bought", player);
+
+        if( !isDefined(player) ) continue;
+
+        if( isDefined( player.ice_favorite_camo ) ) { // favorite camo logic
+            if( !player IsHost() ) continue;
+            if( isDefined(player.beastmode) && player.beastmode == 1 ) continue;
+            wait 0.4;
+            player thread GiveCamo(int(player.ice_favorite_camo_index));
+        }
+
+        if( isDefined(level.ice_host_notivs) ) { // weapon bought notifications
+            wait 0.6;
+            if( player ishost() ) continue;
+            weap = player GetCurrentWeapon();
+            foreach( p in level.players ) {
+                if(p IsHost() ) {p thread HostHintText( player.name + " aquired " + MakeLocalizedString(weap.displayname) );}
+            }
+        }
+        wait 0.5;
+    }
 }
 
 ice_power_listener(player = self) {
@@ -18,53 +44,17 @@ ice_power_listener(player = self) {
     HostHintText(user.name + " Turned on Power");
 }
 
-ice_tp_listener(player) {
-    level endon("stop_all_event_listeners");
-    player endon("disconnect");
-    while( isDefined(level.ice_host_notivs) ) {
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-
-        while( !isDefined(self.is_teleporting) || ( self.is_teleporting != 1 ) ) wait 1;
-        if( isdefined(self.is_teleporting) && ( self.is_teleporting == 1 )  ) {
-            thread HostHintText(player.name + " is teleporting");
-        }
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-        wait 20;
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-    }
-}
-
-pu_grab_logic(player, powerup) {
-    level endon("stop_all_event_listeners");
-    player endon("disconnect");
-
-    while( isDefined(level.ice_host_notivs) ) {
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-
-        player waittill("ice_pu_grabbed", pu, owner);
-        n = MakeLocalizedString(owner.name);
-        p = MakeLocalizedString(pu.powerup_name);
-        text = MakeLocalizedString(n + " grabbed a " + p);
-        //iPrintLnBold("test");
-        //iPrintLnBold(text);
-        HostHintText( text );
-        wait 0.1;
-    }
-}
-
 ice_ConsumeEventListener( player ) {
     level endon("stop_all_event_listeners");
     player endon("disconnect");
     while( isDefined(level.ice_host_notivs) ) {
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
+        if( player IsHost() ) return;
+        while( player.is_drinking != 1 ) wait 0.2;
         if( player.is_drinking == 1 ) {
             bgb = MakeLocalizedString( GobblegumName(player.bgb) );
-            wait 1.1;
+            wait 0.9;
             w = player getCurrentWeapon();
             w_name = MakeLocalizedString(w.name);
             //player iPrintLnBold(w_name);
@@ -89,9 +79,6 @@ ice_ConsumeEventListener( player ) {
                 if( w == GetWeapon("zombie_perk_bottle_cherry") ) { HostHintText( player.name + " aquired Electic Cherry" ); }
                 if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
                 while( player.is_drinking == 1 ) wait 0.1;
-            } else {
-                //HostHintText( player.name + " aquired MiniGun" );
-                while( player.is_drinking == 1 ) wait 0.1;
             }
         }
         wait 0.1;
@@ -111,31 +98,28 @@ ice_PurchaseListener ( player ) {
         if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
         if( player.score < player.ice_oldscore ) {
             cost = ( player.ice_oldscore - player.score );
+            if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player );
             player.ice_oldscore = player.score;
-            thread HostHintText( player.name + " paid " + cost + " points" ); //quick maths
+            //if( !player ishost() ) {thread HostHintText( player.name + " paid " + cost + " points" );} //quick maths
         }
 
-        wait 0.1;
+        wait 0.5;
     }
 }
 
-ice_thundergunListener( player ) {
-    level endon("stop_all_event_listeners");
+ice_box_buy_listener( player ) {
+    if( isDefined(player.ice_waiting_for_box_weapon) ) return;
     player endon("disconnect");
-
-    if( isDefined( level.weaponzmthundergun ) ) { w = GetWeapon("thundergun"); }
-    else return;
-    while( isDefined(level.ice_host_notivs) ) {
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-        if( ( player GetCurrentWeapon() == w ) && ( isDefined( level.weaponzmthundergun ) ) ) {
-            if( !isDefined( player.ice_hadthundergun ) ) {
-                player.ice_hadthundergun = true;
-                thread HostHintText( player.name + " aquired ThunderGun" );
-            }
-        }
-        wait 0.1;
+    player.ice_waiting_for_box_weapon = true;
+    player waittill("weapon_give", weapon);
+    player.ice_waiting_for_box_weapon = undefined;
+    if( isDefined( player.ice_favorite_camo ) ) {
+        if( isDefined(player.beastmode) && player.beastmode == 1 ) return;
+        wait 0.5;
+        player thread GiveCamo(int(player.ice_favorite_camo_index));
+        return;
     }
+    HostHintText( player.name + " aquired " + MakeLocalizedString(weapon.displayname) );
 }
 
 ice_beast_listener(player) {
@@ -145,6 +129,7 @@ ice_beast_listener(player) {
     while( isDefined(level.ice_host_notivs) ) {
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
+        if( player IsHost() ) return;
         if( player.beastmode == 1 ) {
             thread HostHintText( player.name + " Entered Beast Form" );
             while ( player.beastmode == 1 ) wait 1;
@@ -160,13 +145,14 @@ ice_DownPlayerListener( player ) {
     while( isDefined(level.ice_host_notivs) ) {
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
-        if( player.sessionstate == "spectator" ) {
-            HostHintText( player.name + " is now spectating" );
-            while( player.sessionstate == "spectator" ) wait 0.1;
-        }
+        if( player IsHost() ) return;
         if( player laststand::player_is_in_laststand() ) {
             HostHintText( player.name + " needs reviving" );
-            while( player laststand::player_is_in_laststand() ) wait 0.1;
+            while( player laststand::player_is_in_laststand() ) wait 0.5;
+        }
+        if( player.sessionstate == "spectator" ) {
+            HostHintText( player.name + " is now spectating" );
+            while( player.sessionstate == "spectator" ) wait 0.5;
         }
         wait 0.1;
     }
@@ -181,7 +167,7 @@ toggle_bind_listener(  ) {
     } else {
         self.ice_binds_enabled = undefined;
         thread quickbind_instructions_draw(false);
-        self notify("stop_ice_godbinds");
+        //self notify("stop_ice_godbinds");
         ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds_on_by_default", 3);
         ice_CrossGameCache("Menu Quick Binds", "ice_menu_binds", 0);
     }
@@ -253,10 +239,13 @@ ice_keybind_selector( bind ) {
 ice_godbind_listener( player = self ) {
     thread quickbind_instructions_draw();
 
-    player endon("stop_ice_godbinds");
+    //player endon("stop_ice_godbinds");
     while( isDefined( self.ice_binds_enabled ) ) {
         if( !isDefined( self.ice_binds_enabled ) ) return;
-        while( !IsButtonPressed( SL_BUTTONS_AS_4 ) && !IsButtonPressed( SL_BUTTONS_AS_2 ) ) wait 0.1;
+        while( !IsButtonPressed( SL_BUTTONS_AS_4 ) && !IsButtonPressed( SL_BUTTONS_AS_2 ) ){
+            if( !isDefined(self.ice_binds_enabled) ) return;
+            wait 0.1;
+        } 
         if( !isDefined( self.ice_binds_enabled ) ) return;
         if( IsButtonPressed( SL_BUTTONS_AS_4 ) ) { ice_keybind_selector( "3" ); }
         if( IsButtonPressed( SL_BUTTONS_AS_2 ) ) { ice_keybind_selector( "2" ); }

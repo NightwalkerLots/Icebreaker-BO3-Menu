@@ -150,7 +150,7 @@ ice_custom_uem_xp_mult( player = self, mode = 0, val ) {
         multiplied_gained = xp_gained * m;
         new_xp = xp + multiplied_gained;
         //player iPrintLnBold(multiplied_gained);
-        if( multiplied_gained > 999999 ) { //do fuck all
+        if( (multiplied_gained > 999999) || (xp <= 0) ) { //do fuck all -- Fixes level skipping
         } else {
             player.var_b74a3cd1["xp"] = new_xp;
         }
@@ -196,13 +196,19 @@ uem_ammo_yeet( player = self ) {
             scriptmodels = getentarray("script_model", "classname");
             get_drops = util::get_array_of_closest( player.origin, scriptmodels, undefined, undefined, 800 );
             foreach( drop in get_drops ) {
-                if(drop.model === "p7_pouch_ammo_04") {
+                if(drop.model === "zmu_ammo_pack") {
                     drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
                     drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
                     drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
                     if( drop isTouching( player ) ) {
                         drop.trigger_use setHintString("");
                         drop.trigger_touch setHintString(""); //gets picked up faster than hint-text can be cleared
+                        wait 1;
+                        drop.trigger_use delete();
+                        drop.var_1785a8a8 delete();
+                        drop.trigger_touch delete();
+                        drop.trigger.cursor_hint delete();
+                        drop.trigger delete();
                         drop delete();
                     }
                 }
@@ -276,6 +282,25 @@ uem_weap_xp_mult( player ) {
     player thread function_e5bef058(var_480fed80.var_4c25c2f2);
 
     //iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
+}
+
+uem_tesladeath_fix() {
+    while(true) {
+        foreach( z in GetAITeamArray(level.zombie_team) ) {
+            if( isDefined(z.tesla_death) ) {
+                z dodamage(z.health + 666, z.origin, undefined, undefined, "none", "MOD_UNKNOWN", 0, level.weaponnone);
+            }
+            wait 0.0025;
+        } 
+        wait 1;
+    }
+}
+
+uem_fix_healthregen( player = self ) {
+    S("Test");
+    level.playerhealthregentime = 500;
+    level.playerhealth_regularregendelay = 2400;
+    player.health = player.max_health;
 }
 
 function_1c1990e8(weapon) // utility function UEM uses for XP camo shit

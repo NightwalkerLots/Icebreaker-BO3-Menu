@@ -335,7 +335,7 @@ ANoclipBind(player = self)
             //player iPrintLnBold("[{+breath_sprint}] to move");
             player.ice_noclip_text setText("^5NoClip ^2ON ^5Press ^1[{+frag}] ^5to toggle \n^5Press ^1[{+breath_sprint}] ^5to move");
 
-            player enableweapons();
+            //player enableweapons();
             while(player GetToggleState("No Clip"))
             {
                 if( player fragbuttonpressed() )

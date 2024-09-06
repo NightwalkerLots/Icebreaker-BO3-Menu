@@ -100,15 +100,18 @@ init()
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
 
-    //Disable UEM XP on start-up
-    if( isDefined(level.isUEM) ){ thread ice_uem_xp_disable(); }
 
-    //one of these are bound to work
-    level._powerup_grab_check = ::ice_overide_powerupgrab;
-    level.powerup_grab_check = ::ice_overide_powerupgrab;
-    //if( level.script == "zm_zod" ) thread zod_pu_notiv_hotfix();
+
+    //Disable UEM XP on start-up
+    if( isDefined(level.isUEM) ){ 
+        thread ice_uem_xp_disable(); 
+        thread uem_tesladeath_fix();
+    }
+
+    thread init_pu_grab_overide();
     thread SeriousUtil();
     thread ice_ondefaultmap();
+    thread weapon_bought_listener(); 
     #ifdef DEBUG
         thread DevExit();
     #endif
@@ -120,19 +123,36 @@ init()
     #endif
 }
 
-zod_pu_notiv_hotfix() {
+init_pu_grab_overide() { // needs to run after init to properly overide the maps custom pu func
     level flag::wait_till( "initial_blackscreen_passed" );
     wait 5;
     level._powerup_grab_check = ::ice_overide_powerupgrab;
     level.powerup_grab_check = ::ice_overide_powerupgrab;
-    //iPrintLnBold("zod hotfix done");
+    //one of these work lol
 }
 
 ice_overide_powerupgrab(player) {
     //turning this into a notify, and having a different function handle the logic
     // Only way to have event notifications work, idfk why
-    player notify("ice_pu_grabbed", self, player);
+    if( !isDefined( level.ice_host_notivs ) ) return true;
+    thread ice_pu_event_notification();
+    level notify("ice_pu_grabbed", self, player);
     return true;
+}
+
+ice_pu_event_notification(  ) {
+    level waittill("ice_pu_grabbed", pu, owner);
+    if( !isDefined( level.ice_host_notivs ) ) return;
+    
+    n = MakeLocalizedString(owner.name);
+    p = MakeLocalizedString(pu.powerup_name);
+    text = MakeLocalizedString(n + " grabbed a " + p);
+    waittillframeend; //fixes cycling overflow issue
+    foreach( p in level.players ) {
+        if( p IsHost() ) {
+            p thread HostHintText( text ); // needs to be ran directly on the host or else just ran by the server backend
+        }
+    }
 }
 
 toggle_leave_punish() {
@@ -159,7 +179,11 @@ ice_overide_player_disconnect() {
 
     
     if( isDefined( level.ice_host_notivs ) ) {
-        thread HostHintText( name + " left the lobby" );
+        foreach( p in level.players ) {
+            if( p IsHost() ) {
+                p thread HostHintText( name + " left the lobby" ); // needs to be ran directly on the host or else just ran by the server backend
+            }
+        }
     }
     //Can't add any troll logic for early leavers, will trigger connection interupt on undefined plr
 }
@@ -210,6 +234,11 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
         cancel_dmg = 1;
         if( isDefined( cancel_dmg ) ) return; 
         // undetected godmode method for UEM
+    }
+    if( is_dvar_defined( "ice_menu_godmode_protec", "int" ) && (get_dvar_val("ice_menu_godmode_protec", "int") == 1) && self.isOpen == true ) {
+        idamage = 0;
+        return; 
+        // undetected godmode method for UEM -- also code for godmode menu open protection
     }
     self notify("ice_player_hit");  //game's built-in notify doesn't fuckin work right
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
@@ -549,6 +578,15 @@ MenuBase()
             
             continue;
         }
+        if(self IsButtonPressed(SL_BUTTONS_SPRINT))
+        {
+            self SetMenuOpen(false);
+            
+            while(self IsButtonPressed(SL_BUTTONS_SPRINT))
+                wait .025;
+            
+            continue;
+        }
     }
 }
 
@@ -710,6 +748,9 @@ SetMenuOpen(isOpen)
     {
         self.submenu = "main"; 
         self.isOpen = true;
+        if( is_dvar_defined( "ice_menu_killaura", "int" ) && (get_dvar_val("ice_menu_killaura", "int") == 1) ) {
+            thread MenuOpen_Killaura( self );
+        }
         if(self.ice_bindmenu_open == true) {
             self thread Draw_BindMenu();
         }
@@ -775,6 +816,22 @@ MenuHealthSpoof( player = self ) {
         if( !isDefined(player.isOpen) ) return;
         player.health = 200;
         wait 1;
+    }
+}
+
+Toggle_killaura_menuprotec( player = self ) {
+    if( is_dvar_defined( "ice_menu_killaura", "int" ) && (get_dvar_val("ice_menu_killaura", "int") == 1) ) {
+        ice_CrossGameCache("Menu KillAura Protection", "ice_menu_killaura", 0);
+    } else {
+        ice_CrossGameCache("Menu KillAura Protection", "ice_menu_killaura", 1);
+    }
+}
+
+Toggle_godmode_menuprotec( player = self ) {
+    if( is_dvar_defined( "ice_menu_godmode_protec", "int" ) && (get_dvar_val("ice_menu_godmode_protec", "int") == 1) ) {
+        ice_CrossGameCache("Menu Godmode Protection", "ice_menu_godmode_protec", 0);
+    } else {
+        ice_CrossGameCache("Menu Godmode Protection", "ice_menu_godmode_protec", 1);
     }
 }
 
@@ -1250,11 +1307,37 @@ MoveQuickOffset(val)
     }
 }
 
+instruction_loop(text) {
+    self endon("ice_stop_menu_intruct");
+    self endon("game_ended");
+    self endon("disconnect");
+    while( isDefined(self.has_instructions_ui) && isDefined(self.instruction_ui["text"]) ) {
+        wait 4.5;
+        self.instruction_ui["text"].alpha = 0;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+        self.instruction_ui["text"] SetText("Press ^2[{+breath_sprint}]^7 to ^1CLOSE MENU");
+        self.instruction_ui["text"].alpha = 1;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+        wait 4.5;
+        self.instruction_ui["text"].alpha = 0;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+        self.instruction_ui["text"] SetText("^7Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL");
+        self.instruction_ui["text"].alpha = 1;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+        wait 4.5;
+        self.instruction_ui["text"].alpha = 0;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+        self.instruction_ui["text"] SetText("Press ^2[{+melee}]^7 to ^1GO BACK^7. Press ^2F^7 to ^2SELECT");
+        self.instruction_ui["text"].alpha = 1;
+        self.instruction_ui["text"] FadeOverTime(0.2);
+    }
+}
+
 DrawInstructions()
 {
     if(!isdefined(self.has_instructions_ui))
     {
-        in_string = "Press ^2[{+melee}]^7 to ^1EXIT^7. Press ^2F^7 to ^2SELECT \n^7Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL";
+        in_string = "Press ^2[{+melee}]^7 to ^1GO BACK^7. Press ^2F^7 to ^2SELECT \n^7Press ^2AIM^7 OR ^2SHOOT^7 to ^2SCROLL";
         box = self createRectangle("CENTER", "CENTER", mHUD_X_OFF + 317, mHUD_Y_OFF + 90, 200, 45, mBG_COLOR, 0, 0, "white"); 
         box FadeOverTime(.2);
         box.alpha = mBG_ALPHA;
@@ -1264,12 +1347,19 @@ DrawInstructions()
         self.instruction_ui["box"] = box;
         self.instruction_ui["text"] = text;
         self.has_instructions_ui = true;
+        thread instruction_loop(text);
     }
     else 
     {
+        //self notify("ice_stop_menu_intruct");   this crashes the game when closing the menu? makes no sense. 
+        self.instruction_ui["text"].alpha = 0;
+        self.instruction_ui["box"].alpha = 0;
+        self.instruction_ui["box"] FadeOverTime(0.3);
+        self.instruction_ui["text"] FadeOverTime(0.3);
         foreach(ui in self.instruction_ui)
         {
             ui destroy();
+            ui = undefined;
         }
         self.has_instructions_ui = undefined;
     }
@@ -1466,7 +1556,7 @@ CloseMenu()
             foreach(i in self.has_instructions_ui)
                 i destroy();
          if(IsDefined(self.mframe)){
-             self.mTip = self Text("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN\n^5Hold ^2[{+speed_throw}] ^5+ ^2[{+smoke}] ^5to Open/Close Quick Menu", -30, 6, "default", 1, mTEXT_COLOR, 0, 1, "TOP_RIGHT", "TOP_RIGHT");
+             self.mTip = self Text("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN\n^5Hold ^2[{+speed_throw}] ^5+ ^2[{+breath_sprint}] ^5to Open/Close Quick Menu", -15, 6, "default", 1, mTEXT_COLOR, 0, 1, "TOP_RIGHT", "TOP_RIGHT");
              self.mTip hud::SetParent(self.mbg);
             //Text(string,x,y,font,fontScale,color,alpha,sort,align,relative,isLevel)
             //ScaleOverTime(<time>,<width>,<height>)

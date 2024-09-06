@@ -2,9 +2,9 @@ FastBind() {
     self.ice_bind_listener = true;
     while( self.ice_bind_listener == true ) {
         wait 0.025;
-        if( self IsButtonPressed(SL_BUTTONS_TAC) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
+        if( self IsButtonPressed(SL_BUTTONS_SPRINT) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
             self thread Draw_BindMenu();
-            while( self IsButtonPressed(SL_BUTTONS_TAC) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
+            while( self IsButtonPressed(SL_BUTTONS_SPRINT) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
                 wait 0.025;
             }
             continue;

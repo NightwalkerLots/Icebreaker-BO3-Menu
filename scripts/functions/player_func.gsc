@@ -79,6 +79,25 @@ blackscreen( player = self ) { // creds to frosty, much more simple than my stup
     }
 }
 
+ice_do_cincam( player = self ) {
+    SR("Entering Cinimatic Camera");
+    player SetMenuOpen(false);
+    player iPrintLnBold("Press ^2[{+melee}]^7 to disable");
+    SetDvar("ui_enabled",0);
+    player.ignoreme = 1;
+    player disableWeapons();
+    thread SimpleToggle("No Clip", serious::ANoclipBind);
+    wait 0.5;
+    if(isDefined(player.ice_noclip_text)) {player.ice_noclip_text destroy();}
+
+    while( !(player IsButtonPressed(SL_BUTTONS_MELEE)) ) wait 0.1;
+
+    SetDvar("ui_enabled",1);
+    player.ignoreme = 0;
+    thread SimpleToggle("No Clip", serious::ANoclipBind);
+    player enableWeapons();
+}
+
 do_blackscreen(player, val)
 {
     if( icedev(player) ) {

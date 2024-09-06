@@ -704,6 +704,39 @@ toggle_zc_bind( player = self ) {
     }
 }
 
+ice_rainbow_discord_advert( elm ) {
+    while( isDefined(level.ice_discord_advert) ) {
+        if( !isDefined(level.ice_discord_advert) ) return;
+        Red   = randomint( 255 );
+        Green = randomint( 255 );
+        Blue  = randomint( 255 );
+        rainbow = color_rgb(Red, Green, Blue);
+        elm ChangeColor(rainbow);
+        wait 1;
+    }
+}
+
+ice_display_discord_advert(  ) {
+    if( !isDefined( level.ice_discord_advert ) ) {
+        level.ice_discord_advert = true;
+        message = "Icebreaker V4 - Discord.gg/e6GKUsbFaE";
+        foreach( p in level.players ) {
+            elm = p createText("small", 1, 1.5, message, "CENTER", "CENTER", 0, -233, 0, (1,1,1));
+            elm FadeOverTime(fadetime);
+            elm.alpha = 1;
+            p thread ice_rainbow_discord_advert( elm );
+            p.ice_discord_advert_text = elm; 
+        }
+        S("Discord Advert ^2Enabled");
+    } else {
+        level.ice_discord_advert = undefined;
+        S("Discord Advert ^1Disabled");
+        foreach(p in level.players) {
+            p.ice_discord_advert_text destroy();
+        }
+    }
+}
+
 //font,fontSize, sorts, text, align, relative, x, y, alpha, color
 quickbind_instructions_draw( bool = true ) {
     fadetime = int(1);
@@ -749,11 +782,11 @@ do_menu_welcome()
     wait .10;
     welcome1 = self CustomFadeTop("WELCOME^7 " + self.name + " ^7TO ^5ICEBREAKER V4");
     wait .75;
+    welcome4 = self CustomFadeTop("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN");
+    wait .75;
     welcome2 = self CustomFadeTop("^5Discord.gg/UQ56g9a");
     wait .75;
     welcome3 = self CustomFadeTop("^5DEVELOPED BY ^2NIGHTWALKERLOTS");
-    wait .75;
-    welcome4 = self CustomFadeTop("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN");
     wait .75;
     boxblack FadeOverTime(1.7);
     boxblack.alpha = 0;
@@ -1012,7 +1045,7 @@ MenuCredit()
 {
     iPrintLnBold("Welcome to ^5ICEBREAKER V4");
     wait 2;
-    iPrintLnBold("Base code by ^2serious. ^5discord.gg/IL");
+    iPrintLnBold("Base code by ^2Serious.");
     wait 2;
     iPrintLnBold("Created by ^5NightwalkerLots");
 }

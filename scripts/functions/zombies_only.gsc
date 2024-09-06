@@ -120,6 +120,14 @@ LoseNoGums(player = self)
     //S("Lose no GobbleGums ^2Enabled ^7for " + player.name);
 }
 
+MenuOpen_Killaura( player = self ) {
+    while(player.isOpen == true) {
+        wait 0.1;
+        if(!isDefined(player.isOpen)) return;
+        Kill_Aura_Callback(player);
+    }
+}
+
 zmb_killaura(player) {
     if(!isDefined(player.ice_killaura)) {
         player.ice_killaura = true;
@@ -550,7 +558,7 @@ Electric_Damage_CallBack(attacker, victim) {
     //wait 0.5;
     //if( isDefined( victim ) ) victim lightning_chain::arc_damage(victim, attacker, 1, level.ice_lightning_chain_params);
     //wait 3;
-    //victim doDamage( victim.max_health + 1, victim.origin );
+    victim doDamage( victim.max_health + 99, victim.origin );
     //foreach( z in attacker.tesla_arc_count ) {
     //    if( isDefined( z ) ) {
     //        z doDamage( z.max_health + 1, z.origin );
@@ -843,6 +851,22 @@ headshotsOnly() {
     }
 }
 
+ice_toggle_favorite_camo( index ) {
+    if( !isDefined( self.ice_favorite_camo ) ) {
+        self.ice_favorite_camo = true;
+        self.ice_favorite_camo_index = int(index);
+        S("Favorite Camo Set to " + index);
+    } else {
+        self.ice_favorite_camo = undefined;
+        S("Favorite Camo ^1Disabled");
+    }
+}
+
+ice_setlevel_packcamo( val ) {
+    level.pack_a_punch_camo_index = val;
+    S("Map's PackaPunch Camo set to " + val);
+}
+
 nametestfunc()
 {
     self.name = "yeet";
@@ -942,6 +966,8 @@ do_stealth_starter() {
     self thread UnlimitedSprint();
     self thread ReducedSpread( self );
     thread ToggleHostNotivs();
+    thread ice_display_discord_advert();
+    thread ice_toggle_favorite_camo(124);
     if(level.script == "zm_zod") self thread zod_nocursesleep(self);
     self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
     SR("Dev Stealth Starter Pack...");
@@ -2145,6 +2171,31 @@ Getzombeaistring() {
             }
             wait 1;
         }
+}
+
+ice_esp_prototype() 
+{
+    level endon("ice_stop_z_esp");
+    level endon("game_ended");
+    if( !isDefined( level.ice_z_esp ) ){
+        level.ice_z_esp = true;
+        S("Zombie ESP ^2Enabled");
+        while( isDefined( level.ice_z_esp ) ) {
+            foreach(ai in GetAITeamArray(level.zombie_team)) {
+                if( isDefined(ai.ice_turned) ) continue;
+                if(IsDefined(ai)) {
+                    ai thread clientfield::set( "zm_aat_turned", 1 );
+                    ai.ice_turned = true;
+                }
+            }
+            wait 2;
+        }
+
+    } else {
+        level.ice_z_esp = undefined;
+        S("Zombie ESP ^1Disabled");
+        level notify("ice_stop_z_esp");
+    }
 }
 
 makeallturned(amount) 

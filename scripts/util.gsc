@@ -472,6 +472,7 @@ spawnSM(origin, model, angles)
 
 killZombiesWithinDistance(pos, dist, effect, player = self, explode = true, weap = player GetCurrentWeapon() ) {
     zombz = GetAITeamArray(level.zombie_team);
+    i = 0;
     for (a = 0; a < zombz.size; a++) {
         if (distance(pos, zombz[a].origin) < dist) {
             if(isdefined(zombz[a]) && isalive(zombz[a])) {
@@ -482,7 +483,11 @@ killZombiesWithinDistance(pos, dist, effect, player = self, explode = true, weap
                 if( isDefined(zombz[a]) ) zombz[a] Kill(zpos, player, player, weap);
             }
         }
-        wait 0.01;
+        i++;
+        if( i == 5 ) {
+            wait 0.0025;
+            i = 0;
+        }
     }
 }
 

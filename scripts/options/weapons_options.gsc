@@ -9,6 +9,8 @@ precache_weapons() {
         AddSubmenu(menuId, "give_weapons", "[ ^5Give Guns^7 ]");
         AddSubmenu(menuId, "drop_weap", "[ ^5Drop Guns^7 ]");
         AddSubmenu(menuId, "weap_edit", "[ ^5Edit Current Weapon^7 ]");
+        AddSubmenu(menuId, "set_pack_camo", "[ ^5Set PackaPunch Camo^7 ]");
+        AddSubmenu(menuId, "set_favorite_camo", "[ ^5Set Favorite Camo^7 ]");
         AddSubmenu(menuId, "nades", "[ ^5Give Grenades^7 ]");
         AddSubmenu(menuId, "weap_projectile", "[ ^5Projectile Menu^7 ]");
         AddSubmenu(menuId, "wonder_toggles", "[ ^5Wonder Toggles^7 ]");
@@ -18,6 +20,13 @@ precache_weapons() {
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
         AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
         AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "set_favorite_camo":
+        foreach(k, v in level._camos_)
+        {
+            AddOption("Will Auto-Apply this camo to weapons you buy", menuId, k, ::ice_toggle_favorite_camo, v);
+        }
         break;
 
         case "weap_debug":
@@ -213,6 +222,20 @@ precache_weapons() {
         AddOption("All Zombies will chase grenads you throw", menuId, "Toggle Destract Grenades", ::super_nades, self);
         AddOption("Grenades fly to zombies", menuId, "Toggle Magnet Nades", ::magnet_nade, self);
         AddOption("Quickly cycles through all camos\nReloading and Weapon switching might be hard", menuId, "^4D^6i^2s^5c^1o^7 Camo Toggle", ::StartCamoDisco);
+        break;
+        
+        case "give_camo":
+        foreach(k, v in level._camos_)
+        {
+            AddOption("Give yourself selected camo", menuId, k, ::GiveCamo, v);
+        }
+        break;
+
+        case "set_pack_camo":
+        foreach(k, v in level._camos_)
+        {
+            AddOption("Set the Map's Pack Camo", menuId, k, ::ice_setlevel_packcamo, v);
+        }
         break;
 
         case "weap_edit":

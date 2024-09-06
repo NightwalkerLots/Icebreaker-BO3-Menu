@@ -1,4 +1,4 @@
-ICE V4.0 ( FREE RELEASED 8/19/23 )
+ICE V4.0 ( First Free Release Outside of IL 8/19/23 )
 
 - Added Widows Wine Nades in weapon options
 - Added Sound Options in host menu
@@ -154,7 +154,7 @@ ICE V4.1
 - Completely removed menu promo at corner of screen
 - removed references of Infinity Loader
 
-4.7 ( Public Build )
+4.7 
 + Added new StartUp pack for flaky in Personal -> Dev Starter
 + Fixed some things not initializing fast enough on map start up
 + Fixed a bug in v4.6 that had a chance for the map to crash on start-up
@@ -162,7 +162,7 @@ ICE V4.1
 - Fixed UEM Rank XP Multipler not being developer only (Regular XP gain is supposed to be disabled)
 - Fixed UEM Disable not working correctly for all players
 
-4.8 ( Dev Build )
+4.8 ( Public Build )
 + Added Automated Account Recovery Script in Personal -> Stats
 + Added new KeyBind Options
 + Added more options to be available for other players (no spread, Super Melee, Rapid Fire, ect..)
@@ -171,3 +171,29 @@ ICE V4.1
 + Fixes to various bugs
 - Changed "Fuck Their Game" Troll option to developer only
 - Removed the "Zod Hot Fix" Debug Message when playing on SOE
+
+4.9.0 ( Dev Build )
++ Added a feature that force-closes the menu when pressing sprint key
++ Added Cinimatic Camera mode in misc menu. Good for getting map shots.
++ Added Zombie ESP (all players see this)
++ Added More Protection Methods that happen while the menu is open
++ Added "Set Map PackaPunch Camo" to weapons menu (This is the camo applied to a packed weapon)
++ Added "Set Favorite Camo" to weapons menu (will auto apply selected camo to weapons)
++ Added discord advertisement to messages menu
++ Added significant optimizations to the Event Notification system
++ Added Weapon Buy Notifications
++ Changed powerup notifications from a looping function to a callback overide
++ Changed Distract Nades to kill zombies on explosion way faster
++ Chanded Quick bind menu to open with "Sprint + Aim" instead (stops throwing your monkeys when trying to open this)
++ Reorganzied the Menu Customization Options
++ Fixed an issue where sphynx broke the wonderwaffe in UEM
++ Fixed possible causes for crashes on SOE 
++ Fixed various discord links
++ Fixed Ammo Magnet working again for UEM
++ Fixed Electric Damage Overide not working for UEM
++ Fixed bugs with UEM Rank XP Multipler
+- Disabled the Event Notifications listening to actions done by the host to save resources
+- Removed the Teleporting Notifications atleast until they work properly
+- Removed "player paid points" notifications
+
+// make a spoof for power vacuum

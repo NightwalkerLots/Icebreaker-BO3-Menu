@@ -208,23 +208,35 @@ precacheoptions()
         break;
         
         case "menu_options":
+        AddSubmenu(menuId, "menu_cosmetics", "[ ^5Cosmetic / Appearance^7 ]");
         AddSubmenu(menuId, "edit_keybinds", "[ ^5Edit Quick Binds^7 ]");
         AddSubmenu(menuId, "mini_games", "[ ^5Mini Games^7 ]");
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
-        AddSubmenu(menuId, "menu_icon_shader_edit", "[ ^5Change Menu Shaders^7 ]");
+        AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
+        AddSubmenu(menuId, "menu_when_open", "[ ^5When-Menu-Open Options^7 ]");
+        AddSubmenu(menuId, "menu_protections_while_open", "[ ^5While-Open Protections^7 ]");
+        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
+        AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
+        AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
+        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
+        AddOption("No clue", menuId, "Toggle DoF Info", ::DoFInfo);
+        break;
+
+        case "menu_protections_while_open":
+        AddOption("Auto Enable/Disable Godmode\nwhile the menu is open", menuId, "Godmode Toggle", ::Toggle_godmode_menuprotec);
+        AddOption("Auto Enable/Disable KillAura Godmode\nwhile the menu is open", menuId, "KillAura Toggle", ::Toggle_killaura_menuprotec);
+        AddOption("Auto Enable/Disable Health-Spoof Godmode\nwhile the menu is open", menuId, "HealthSpoof Toggle", ::Toggle_Menu_HealthSpoof);
+        AddOption("Auto Enable/Disable NoTarget\nwhile the menu is open. On by default", menuId, "NoTarget Toggle", ::Menu_Notarget);
+        break;
+
+        case "menu_cosmetics":
         AddSubmenu(menuId, "menu_color", "[ ^5Menu Color^7 ]");
         AddSubmenu(menuId, "menu_alpha", "[ ^5Menu Alpha^7 ]");
         AddSubmenu(menuId, "menu_pos", "[ ^5Menu Position^7 ]");
         AddSubmenu(menuId, "background_color", "[ ^5Background Color^7 ]");
         AddSubmenu(menuId, "background_alpha", "[ ^5Background Alpha^7 ]");
-        AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
-        AddSubmenu(menuId, "menu_when_open", "[ ^5When-Open Options^7 ]");
+        AddSubmenu(menuId, "menu_icon_shader_edit", "[ ^5Change Menu Shaders^7 ]");
         AddOption("Toggle the Icons on Menu Title.", menuId, "Toggle Title Shaders", ::toggle_title_shader);
-        AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
-        AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
-        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
-        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
-        AddOption("No clue", menuId, "Toggle DoF Info", ::DoFInfo);
         break;
 
         case "menu_icon_shader_edit":
@@ -254,8 +266,6 @@ precacheoptions()
         break;
 
         case "menu_when_open":
-        AddOption("Auto Enable/Disable Health-Spoof Godmode\nwhile the menu is open", menuId, "HealthSpoof when-open Toggle", ::Toggle_Menu_HealthSpoof);
-        AddOption("Auto Enable/Disable NoTarget\nwhile the menu is open. On by default", menuId, "NoTarget when-open Toggle", ::Menu_Notarget);
         AddOption("Auto Enable/Disable FreezeControls\nwhile the menu is open. On by default", menuId, "Freeze Controls when-open Toggle", ::Menu_Freeze_Controls);
         AddOption("Menu will fully close without Mini UI", menuId, "Toggle Minimize Menu", ::Toggle_Minimization);
         AddOption("On by default\nToggles this tooltip that you're reading right now", menuId, "Menu Instructions/Tips Toggle", ::Menu_Instructions);
@@ -622,13 +632,6 @@ precacheoptions()
         }
         break;
         
-        case "give_camo":
-        foreach(k, v in level._camos_)
-        {
-            AddOption("Give yourself selected camo", menuId, k, ::GiveCamo, v);
-        }
-        break;
-        
         case "give_aat":
         AddSubmenu(menuId, "give_options", "[ ^5AAT Options^7 ]");
         #ifdef ZM
@@ -648,6 +651,7 @@ precacheoptions()
         AddSubmenu(menuId, "w_pos_options", "[ ^5Weapon Position^7 ]");
         AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
         AddSubmenu(menuId, "ice_hm_options", "[ ^5HitMarker Color^7 ]");
+        AddOption("Great for getting map shots", menuId, "Cinamatic Camera", ::ice_do_cincam);
         AddOption("Applies to all players", menuId, "Toggle Hit Markers", ::ice_do_hitmarkers);
         AddOption("Need line of sight of player", menuId, "Toggle Far Revive", ::FarRevive);
         #endif
@@ -781,6 +785,7 @@ precacheoptions()
             AddSubmenu(menuId, "zombie_health", "[ ^5Set Zombie Health^7 ]", undefined, 3);
             AddSubmenu(menuId, "zombie_speed", "[ ^5Set Zombie Speed^7 ]", undefined ,3);
             AddSubmenu(menuId, "turned_zombie", "[ ^5Turned Zombies^7 ]", undefined ,3);
+            AddOption("Applies name to zombies that can be seen through walls\nAll players will see this", menuId, "Toggle Zombie ESP", ::ice_esp_prototype);
             AddOption("A zombie will follow and protect you\nWill respawn if killed", menuId, "Toggle Zombie BodyGuard", ::toggle_body_guard);
             AddOption("Same button you use to open doors", menuId, "Toggle Zombie Count Bind", ::toggle_zc_bind);
             AddOption("The round will never end, zombies continue \nto spawn", menuId, "Toggle Endless Zombies", ::toggle_unlimited_round);
@@ -1162,7 +1167,7 @@ precacheoptions2() {
         AddOption("Message will fade in then out", menuId, "Let's do EE", ::CreateTextCustomFade, "Let's Complete Easter Egg");
         AddOption("Message will fade in then out", menuId, "Yeet", ::CreateTextCustomFade, "Yeet");
         AddOption("Message will fade in then out", menuId, "Get hacked", ::CreateTextCustomFade, "Get hacked by " + HostsName());
-        AddOption("Message will fade in then out", menuId, "IL", ::CreateTextCustomFade, "Discord.gg/IL");
+        AddOption("Message will fade in then out", menuId, "Discord", ::CreateTextCustomFade, "Discord.gg/e6GKUsbFaE");
         AddOption("Message will fade in then out", menuId, "Who is hacking", ::CreateTextCustomFade, "Who is hacking?");
         break;
 
@@ -1494,6 +1499,7 @@ precacheoptions3()
         AddSubmenu(menuId, "message_style_ui", "[ ^5UI Center Style^7 ]");
         AddSubmenu(menuId, "message_style_fade", "[ ^5UI Fade Style^7 ]");
         AddSubmenu(menuId, "pbar_test", "[ ^5Pbar Tests^7 ]");
+        AddOption("Advertises the menu to all players", menuId, "Toggle Discord Advert", ::ice_display_discord_advert);
         AddOption("Spams button messages on screen", menuId, "Button Spam", ::Do_ButtonSpam);
         break;
 
