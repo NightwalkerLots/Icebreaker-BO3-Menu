@@ -51,13 +51,14 @@ precacheoptions()
         
         case "map_options":
         if(level.script == "zm_zod") { AddSubmenu(menuId, "soe_options", "[ ^5Shadows of Evil^7 ]", undefined, 3); }
-        if(level.script == "zm_tomb") { AddSubmenu(menuId, "origins_options", "[ ^5Origins^7 ]", undefined, 3); }
-        if(level.script == "zm_moon") { AddSubmenu(menuId, "moon_options", "[ ^5Moon^7 ]", undefined, 3); }
-        if(level.script == "zm_cosmodrome") { AddSubmenu(menuId, "cosmodrome_options", "[ ^5Acsension^7 ]", undefined, 3); }
-        if(level.script == "zm_asylum") { AddSubmenu(menuId, "zm_asylum_options", "[ ^5Verruckt^7 ]", undefined, 3); }
-        if(level.script == "zm_theater") { AddSubmenu(menuId, "zm_theater_options", "[ ^5Kino Der Toten^7 ]", undefined, 3); }
-        if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
-        if(level.script == "zm_castle") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Der Eisendrache^7 ]", undefined, 3); }
+        else if(level.script == "zm_tomb") { AddSubmenu(menuId, "origins_options", "[ ^5Origins^7 ]", undefined, 3); }
+        else if(level.script == "zm_moon") { AddSubmenu(menuId, "moon_options", "[ ^5Moon^7 ]", undefined, 3); }
+        else if(level.script == "zm_cosmodrome") { AddSubmenu(menuId, "cosmodrome_options", "[ ^5Acsension^7 ]", undefined, 3); }
+        else if(level.script == "zm_asylum") { AddSubmenu(menuId, "zm_asylum_options", "[ ^5Verruckt^7 ]", undefined, 3); }
+        else if(level.script == "zm_theater") { AddSubmenu(menuId, "zm_theater_options", "[ ^5Kino Der Toten^7 ]", undefined, 3); }
+        else if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
+        else if(level.script == "zm_castle") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Der Eisendrache^7 ]", undefined, 3); }
+        else { AddSubmenu(menuId, "custom_map_scripts", "[ ^5Custom Map Scripts^7 ]", undefined, 3); }
         AddSubmenu(menuId, "map_change", "[ ^5Change Map^7 ]", undefined, 4); 
         AddSubmenu(menuId, "map_tweaks", "[ ^5Tweakables^7 ]", undefined, 3); 
         AddSubmenu(menuId, "map_freestuff", "[ ^5Free Buys^7 ]", undefined, 3); 
@@ -66,8 +67,12 @@ precacheoptions()
         AddSubmenu(menuId, "dog_rounds", "[ ^5Dog Round Options^7 ]", undefined, 3); 
         AddSubmenu(menuId, "mystery_box", "[ ^5Mystery Box Options^7 ]", undefined, 3);
         AddOption("Also makes them un-rebuildable", menuId, "Delete All Window Barriers", ::ice_del_all_zbarriers);
-        AddOption(undefined, menuId, "Toggle Fog", ::FogSlide);
-        AddOption(undefined, menuId, "Toggle Sky Rotation", ::rotsky);
+        AddOption("Fog Begone!", menuId, "Toggle Fog", ::FogSlide);
+        AddOption("Will cause the skybox to rotate", menuId, "Toggle Sky Rotation", ::rotsky);
+        break;
+
+        case "custom_map_scripts":
+        AddOption("Works for some maps that have \nyou shoot all the hidden models", menuId, "Trigger all shootable models", ::ice_do_all_shootables);
         break;
 
         case "map_freestuff":
@@ -1298,6 +1303,7 @@ precacheoptions3()
 
         case "debug_ice_funcs": 
         AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
+        AddOption("Developer debug option", menuId, "Menu Debug Events", ::ice_debugevent_toggle );
         AddOption("Developer debug option", menuId, "Test Shader defines", ::ice_shader_savestate_debug );
         AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
@@ -1848,7 +1854,6 @@ AddClientMenu(menu)
             AddOption("Shoot to teleport player to crosshair", menu, "Toggle Shoot TP", ::ice_shoot_tp_toggle, player); 
             AddOption(undefined, menu, "Player To Me", ::PlayerToMe, player); 
             AddOption(undefined, menu, "Me to Player", ::MeToPlayer, player);
-            AddOption(undefined, menu, "Kill Player", serious::KillPlayer, player);
             #ifdef ZM AddOption(undefined, menu, "Revive Player", serious::ZM_RevivePlayer, player); #endif
             AddOption(undefined, menu, "Spawn Player", serious::RespawnPlayer, player);
             AddOption(undefined, menu, "Kick Player", serious::KickWrapper, player GetEntityNumber());
@@ -2009,6 +2014,7 @@ AddClientMenu(menu)
         AddOption("Take player's current weapon", menu, "Take Weapon", ::Player_takeweapon, player);
         AddOption("Reset player's prestige and level", menu, "Derank Player", ::DerankPlayer, player);
         #ifdef ZM AddOption(undefined, menu, "Down Player", serious::DownPlayer, player); #endif
+        AddOption(undefined, menu, "Kill Player", serious::KillPlayer, player);
         AddOption(undefined, menu, "Kill Loop", serious::SimpleToggle, "Kill Loop", serious::KillLoop, undefined, player);
         AddOption(undefined, menu, "Trip Balls", serious::SimpleToggle, "Trip Balls", serious::TripBalls, undefined, player);
         AddOption(undefined, menu, "RubberBand", ::ice_rubberband, player);

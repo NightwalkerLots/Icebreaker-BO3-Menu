@@ -960,6 +960,7 @@ award_bgb_other(bgb, player)
 
 GiveCamo(camoIndex)
 {
+    if( isDefined(self.beastmode) && self.beastmode == true ) return;
     if(!isdefined(camoIndex))
         camoIndex = 0;
 
@@ -1510,7 +1511,7 @@ ForgeTool()
             {
                 trace["entity"] setOrigin(self GetEye() + anglesToForward(self GetPlayerAngles()) * 200);
                 trace["entity"].origin = self GetEye() + anglesToForward(self GetPlayerAngles()) * 200;
-                //self iPrintLnBold(trace["entity"].model);
+                SD(trace["entity"].model);
                 if(self attackbuttonpressed())
                 {
                     if(isDefined(object))

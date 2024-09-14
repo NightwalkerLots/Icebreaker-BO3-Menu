@@ -17,7 +17,9 @@ Draw_BindMenu() { //most primitive menu base you'll ever see
         self.ice_bindmenu_open = true;
         self.ice_bindmenu_option["select"] = 0;
         self.ice_bindmenu_option["max"] = 10;
-        self.ignoreme = 1;
+        if( isDefined( self.Menu_Notarget ) ) {
+            self.ignoreme = 1;
+        }
         if(isDefined(self.lui_alerts)) {
             self.lui_saved = 1;
             self.lui_alerts = undefined;
@@ -55,7 +57,9 @@ Draw_BindMenu() { //most primitive menu base you'll ever see
         }
     } else {
         self.ice_bindmenu_open = undefined;
-        self.ignoreme = 0;
+        if( isDefined( self.Menu_Notarget ) ) {
+            self.ignoreme = 1;
+        }
         if(self.lui_saved == 1) {
             self.lui_saved = 0;
             self.lui_alerts = true;

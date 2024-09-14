@@ -21,8 +21,8 @@ weapon_bought_listener(  ) { // self will belong to the server in this case
 
         if( isDefined( player.ice_favorite_camo ) ) { // favorite camo logic
             if( !player IsHost() ) continue;
-            if( isDefined(player.beastmode) && player.beastmode == 1 ) continue;
             wait 0.4;
+            if( isDefined(player.beastmode) && player.beastmode == 1 ) continue;
             player thread GiveCamo(int(player.ice_favorite_camo_index));
         }
 
@@ -98,6 +98,7 @@ ice_PurchaseListener ( player ) {
         if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
         if( player.score < player.ice_oldscore ) {
             cost = ( player.ice_oldscore - player.score );
+            if( ( cost == int(5000) ) || ( cost == int(2500) ) ) thread HostHintText( player.name + " packed their weapon" );
             if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player );
             player.ice_oldscore = player.score;
             //if( !player ishost() ) {thread HostHintText( player.name + " paid " + cost + " points" );} //quick maths

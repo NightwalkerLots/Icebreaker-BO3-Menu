@@ -8,6 +8,18 @@ GetTraceOrigin(distance = 1000000)
     return self GetNormalTrace(distance)["position"];
 }
 
+SD( i ) { // icebreaker debug messages
+    if( level.ice_debugevents_enabled == true ) {
+        iPrintLnBold( "^1DEBUG^7: " + i );
+    }
+}
+
+ice_debugevent_toggle(  ) {
+    level.ice_debugevents_enabled = isDefined(level.ice_debugevents_enabled) ? undefined : true;
+    tog = isDefined(level.ice_debugevents_enabled) ? "^2Enabled" : "^1Disabled";
+    iPrintLnBold( tog );
+}
+
 santize_camoname(camoname)
 {
     if(!isdefined(camoname))

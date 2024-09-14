@@ -132,22 +132,30 @@ init_pu_grab_overide() { // needs to run after init to properly overide the maps
 }
 
 ice_overide_powerupgrab(player) {
-    //turning this into a notify, and having a different function handle the logic
-    // Only way to have event notifications work, idfk why
-    if( !isDefined( level.ice_host_notivs ) ) return true;
-    thread ice_pu_event_notification();
-    level notify("ice_pu_grabbed", self, player);
+    thread ice_pu_event_handler(self, player);
     return true;
 }
 
-ice_pu_event_notification(  ) {
-    level waittill("ice_pu_grabbed", pu, owner);
-    if( !isDefined( level.ice_host_notivs ) ) return;
+ice_pu_event_handler( pu, player ) {
+    if( isDefined( level.ice_sending_pu_event ) && isDefined( level.ice_host_notivs ) ) {
+        SD("pu event skipped : ^1" + self.powerup_name + " " + player.name); //sends light weight debug event
+        return;
+    }
+    if( isDefined( level.ice_sending_pu_event ) ) return;
+    level.ice_sending_pu_event = true;
+    level notify("ice_pu_grabbed", self, player);
     
+    if( isDefined( level.ice_host_notivs ) ) ice_pu_event_notification(pu, player); // we don't thread here, we only undefine after this function is done
+    
+    waittillframeend; //fixes cycling overflow issue
+    level.ice_sending_pu_event = undefined;
+}
+
+ice_pu_event_notification( pu, owner ) {
+    if( !isDefined( level.ice_host_notivs ) ) return;
     n = MakeLocalizedString(owner.name);
     p = MakeLocalizedString(pu.powerup_name);
     text = MakeLocalizedString(n + " grabbed a " + p);
-    waittillframeend; //fixes cycling overflow issue
     foreach( p in level.players ) {
         if( p IsHost() ) {
             p thread HostHintText( text ); // needs to be ran directly on the host or else just ran by the server backend

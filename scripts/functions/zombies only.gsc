@@ -851,6 +851,50 @@ headshotsOnly() {
     }
 }
 
+ice_do_all_shootables( ) {
+    SR(" Triggering all Shootables ");
+    triggerArray = GetEntArray("shootable_trigger", "targetname");
+    level.shootablesNeeded = triggerArray.size;
+    level.shootablesCollected = 0;
+
+    if( triggerArray.size <= 1 ) {
+        triggerArray = undefined;
+        if( level.shootablesNeeded <= 1 ) {
+            scriptmodels = getentarray("script_brushmodel", "classname");
+            scriptmodels1 = getentarray("script_model", "classname");
+            foreach( m in scriptmodels ) {
+                MagicBullet(self GetCurrentWeapon(), m.origin, m.origin, self);
+                //self magicgrenadetype(self.current_lethal_grenade, m.origin, (0, 0, 0), 0);
+                wait 0.0025;
+            }
+            foreach( m in scriptmodels1 ) {
+                MagicBullet(getweapon("ray_gun"), m.origin, m.origin, self);
+                //self magicgrenadetype(self.current_lethal_grenade, m.origin, (0, 0, 0), 0);
+                wait 0.0025;
+            }
+            wait 1;
+            S("^1Script may not work");
+        }
+    }
+    if( isDefined( triggerArray ) ) {
+        foreach( trigger in triggerArray ) {
+            trigger.bottle = GetEnt(trigger.target, "targetname");
+            trigger notify("trigger", self);
+            trigger.bottle Delete();
+            level.shootablesCollected++;
+            wait 0.025;
+        }
+    }
+    
+    if (level.shootablesCollected >= level.shootablesNeeded) {
+        wait 1;
+        S("Script was ^2Successful");
+    } else {
+        wait 1;
+        S("Script ^1Unsuccessful");
+    }
+}
+
 ice_toggle_favorite_camo( index ) {
     if( !isDefined( self.ice_favorite_camo ) ) {
         self.ice_favorite_camo = true;
@@ -1901,6 +1945,7 @@ do_powerup_magnet( player = self )
 
     while(isdefined( player.powerup_magnet ))
     {
+        if( !isDefined(player.powerup_magnet) ) return;
         a_powerups = util::get_array_of_closest( player.origin, level.active_powerups, undefined, undefined, 800 );
         if( isDefined( a_powerups ) && a_powerups.size > 0 )
         {

@@ -174,26 +174,33 @@ ICE V4.1
 
 4.9.0 ( Dev Build )
 + Added a feature that force-closes the menu when pressing sprint key
-+ Added Cinimatic Camera mode in misc menu. Good for getting map shots.
-+ Added Zombie ESP (all players see this)
++ Added Cinimatic Camera mode in misc menu. Good for getting map shots. ( glorified noclip with no hud or weapons / same controls )
++ Added Zombie ESP (all players will see this)
++ Added an internal patch for UEM that fixes the wonderwaffe cause sphynx broke it again
 + Added More Protection Methods that happen while the menu is open
 + Added "Set Map PackaPunch Camo" to weapons menu (This is the camo applied to a packed weapon)
 + Added "Set Favorite Camo" to weapons menu (will auto apply selected camo to weapons)
-+ Added discord advertisement to messages menu
++ Added discord advertisement to messages menu ( optional message that all players see to help promote the menu )
 + Added significant optimizations to the Event Notification system
 + Added Weapon Buy Notifications
++ Added Weapon Packed Notifications
++ Added "Trigger all shootables" to new custom map submenu
 + Changed powerup notifications from a looping function to a callback overide
 + Changed Distract Nades to kill zombies on explosion way faster
++ Changed the "kill player" option to be in client troll options instead of control options
 + Chanded Quick bind menu to open with "Sprint + Aim" instead (stops throwing your monkeys when trying to open this)
 + Reorganzied the Menu Customization Options
-+ Fixed an issue where sphynx broke the wonderwaffe in UEM
++ Fixed the Notarget Menu Protection not also disabling for when the quick menu is open
 + Fixed possible causes for crashes on SOE 
 + Fixed various discord links
 + Fixed Ammo Magnet working again for UEM
 + Fixed Electric Damage Overide not working for UEM
 + Fixed bugs with UEM Rank XP Multipler
-- Disabled the Event Notifications listening to actions done by the host to save resources
+- Disabled the Event Notifications listening to actions done by the host ( prevents string buffer getting too large )
 - Removed the Teleporting Notifications atleast until they work properly
-- Removed "player paid points" notifications
+- Removed "player paid points" notifications ( prevents string buffer getting too large )
 
 // make a spoof for power vacuum
+// add gobble gum script to quick binds that rerolls the magic box
+
+// icebreaker 4.1 commit can be ported to ps4
