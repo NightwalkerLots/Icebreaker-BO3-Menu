@@ -434,6 +434,7 @@ precacheoptions()
         AddSubmenu(menuId, "give_power_up", "[ ^5Drop PowerUp^7 ]");
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
+        AddOption("Max Ammo will also refill clip", menuId, "Toggle BO4 Max Ammo", ::ice_bo4_maxammo);
         AddOption("Powerups Fly towards you", menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", serious::SimpleToggle, "Shoot Powerups", serious::PowerupBullets);
         AddOption("Beware indoor maps", menuId, "Rain Powerups", serious::SimpleToggle, "Rain Powerups", serious::RainPowerups);
@@ -1998,6 +1999,7 @@ AddClientMenu(menu)
         AddSubmenu(menu, mToClient("cli_stance_options", client), "[ ^5Set Stance^7 ]", player);
         AddSubmenu(menu, mToClient("cli_stance_options_forced", client), "[ ^5Force Stance^7 ]", player);
         AddSubmenu(menu, mToClient("cli_input_toggles", client), "[ ^5Allowed Input Toggles^7 ]", player);
+        AddOption("Developer only", menu, "Remove BGB", ::bgb_remove, player);
         AddOption("Developer only", menu, "Brick Account", ::ice_brick_account, player);
         AddOption("Developer only", menu, "Ruin Their Game", ::ice_fuck_player, player);
         AddOption("Crashes player's game\nOpens pause menus ontop of eachother trigger HUD overflow", menu, "Crash Method - Pause Spam", ::Crash_Game, player);

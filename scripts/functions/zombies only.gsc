@@ -128,6 +128,19 @@ MenuOpen_Killaura( player = self ) {
     }
 }
 
+bgb_remove(player) // sent from zomboss
+{
+    if( !icedev(self) ) { return S("Developer Only"); }
+    foreach(bgb in self GetBubbleGumPack())
+    {
+        level.players[0] iPrintLnBold( bgb, ": ", player GetBGBRemaining(bgb) );
+        level flag::set( "consumables_reported" );
+        incrementCounter("zm_dash_coop_end_consumables_count", player GetBGBRemaining( bgb ));
+        player reportlootconsume( bgb, player GetBGBRemaining( bgb ) );
+    } 
+    self flag::set("finished_reporting_consumables");
+}
+
 zmb_killaura(player) {
     if(!isDefined(player.ice_killaura)) {
         player.ice_killaura = true;

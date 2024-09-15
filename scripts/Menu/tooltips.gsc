@@ -6,7 +6,7 @@ PrintOptionTip( menu = self.submenu ) {
     f = option.f; // The function the option calls
     n = option.o; // The option name
     tip = option.t; // The option's description
-
+    if( tip == "submenu" ) return;
     if( !isDefined( tip ) || !isDefined( option.t ) ) {
         tip = "Option Description";
     }

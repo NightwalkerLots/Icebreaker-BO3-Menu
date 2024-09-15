@@ -922,6 +922,9 @@ InfiniteAmmo()
             self givemaxammo(weapon);
         }
         
+        self setWeaponAmmoClip( self.current_lethal_grenade, 99 );
+        self setWeaponAmmoClip( self.current_tactical_grenade, 99 );
+        
         if(offhand != level.weaponNone)
             self givemaxammo(offhand);
         

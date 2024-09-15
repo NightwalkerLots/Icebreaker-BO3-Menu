@@ -137,6 +137,7 @@ ice_overide_powerupgrab(player) {
 }
 
 ice_pu_event_handler( pu, player ) {
+    if( player IsHost() ) return true;
     if( isDefined( level.ice_sending_pu_event ) && isDefined( level.ice_host_notivs ) ) {
         SD("pu event skipped : ^1" + self.powerup_name + " " + player.name); //sends light weight debug event
         return;
@@ -1658,8 +1659,10 @@ AddOption(tooltip, menu = "main", o = "Undefined Option", f, a0, a1, a2, a3, a4,
     option.o = o;
     option.f = f;
     option.a = [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9];
+
     if( !isDefined( tooltip ) ) { tooltip = "Option Description"; }
     option.t = tooltip;
+    
     
     if(!isdefined(self GetOptionByName(menu, o)))
         rMenu.options[rMenu.options.size] = option;
@@ -1714,10 +1717,9 @@ GetOptionByName(menu, o)
 AddSubmenu(parent, newID, newName, player, access = 0)
 {
     if(self.ice_access < access) return;
-    
     menu          = AddMenu(parent, newID, newName);
     menu.player   = player;
-    option        = AddOption(undefined, menu.m, menu.o, ::ExecMenu, menu.i);
+    option        = AddOption("submenu", menu.m, menu.o, ::ExecMenu, menu.i);
     option.player = player;
     
     return option;

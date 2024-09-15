@@ -9,6 +9,33 @@ ActivateEventListener() {
     if( level.script == "zm_theater" ) thread ice_power_listener();
 }
 
+ice_bo4_maxammo(  ) {
+
+    if( !isDefined( level.ice_bo4_maxammo ) ) {
+        level.ice_bo4_maxammo = true;
+        S("BO4 Style MaxAmmo ^2Enabled");
+
+        while( isDefined(level.ice_bo4_maxammo) ) {
+            level waittill("zmb_max_ammo_level");
+            if(!isDefined(level.ice_bo4_maxammo)) return;
+            SD("bo4 max triggered");
+            foreach( p in level.players ) { // same code for unlimited ammo 
+                w = p GetCurrentWeapon();
+                offhand = p GetCurrentOffhand();
+                if(offhand != level.weaponNone) p givemaxammo(offhand);
+                p SetWeaponAmmoClip(w, 9999);
+                p givemaxammo(w);
+                //p setWeaponAmmoClip( p.current_lethal_grenade, 99 );
+                //p setWeaponAmmoClip( p.current_tactical_grenade, 99 );
+            }
+            wait 0.1;
+        }
+    } else {
+        level.ice_bo4_maxammo = undefined;
+        S("BO4 Style MaxAmmo ^1Disabled");
+    }
+}
+
 weapon_bought_listener(  ) { // self will belong to the server in this case
     level endon("game_ended");
 
