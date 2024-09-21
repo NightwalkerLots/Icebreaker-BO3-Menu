@@ -42,6 +42,29 @@ do_no_mud_slow() {
     }
 }
 
+FeedBoxes(attacker) // credit to zomboss // modified for icebreaker
+{
+    thread SR("Triggering all soul boxes");
+    a_volumes = getentarray("foot_box_volume", "script_noteworthy");
+    e_volume = getent(self.target, "targetname");
+    n_souls_required = 30;
+    foreach(e_volume in a_volumes)
+    {
+        m_box = getent(e_volume.target, "targetname");
+        m_box notify("soul_absorbed", attacker);
+
+        for (b = 0; b < n_souls_required; b++)
+        {
+            m_box notify("soul_absorbed", attacker);// Increment souls absorbed
+
+            wait 0.01;
+
+
+        }
+    }
+    S("All soul boxes ^2Filled");
+}
+
 do_perklimitslider(limit, reset) {
     if(!IsDefined(reset)) {reset = 0;}
     if(reset == 0) {

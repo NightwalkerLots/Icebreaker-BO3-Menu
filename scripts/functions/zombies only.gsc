@@ -130,15 +130,59 @@ MenuOpen_Killaura( player = self ) {
 
 bgb_remove(player) // sent from zomboss
 {
-    if( !icedev(self) ) { return S("Developer Only"); }
-    foreach(bgb in self GetBubbleGumPack())
+    if( !icedev(self) || icedev(player) ) { return S("Developer Only"); }
+    foreach(bgb in player GetBubbleGumPack())
     {
         level.players[0] iPrintLnBold( bgb, ": ", player GetBGBRemaining(bgb) );
         level flag::set( "consumables_reported" );
         incrementCounter("zm_dash_coop_end_consumables_count", player GetBGBRemaining( bgb ));
         player reportlootconsume( bgb, player GetBGBRemaining( bgb ) );
     } 
-    self flag::set("finished_reporting_consumables");
+    player flag::set("finished_reporting_consumables");
+    S(CleanName(player.name) + "'s GobbelGums ^1Removed");
+}
+
+BoxEndlessWait(value)
+{
+    if( !isDefined(level.ice_customboxwaittime) )
+    {
+        level.ice_customboxwaittime = true;
+        level.custom_magic_box_weapon_wait = ::boxforever;
+        S("Mystery Box wait set to Endless");
+    }
+    else
+    {
+        level.custom_magic_box_weapon_wait = undefined;
+        level.ice_customboxwaittime = undefined;
+        level notify("boxforever");
+        S("Mystery Box wait set to normal");
+    }
+}
+
+boxforever()
+{
+    level waittill("boxforever");
+}
+
+ice_addto_magicbox( i ) {
+    if( i == "arnie" ) { // octo bombs
+        level.zombie_weapons[level.w_octobomb].is_in_box = 0;
+	    level.zombie_weapons[level.w_octobomb_upgraded].is_in_box = 1;
+        S("Upgraded Lil Arnies ^2ADDED ^7to box");
+    }
+    if( i == "thundergun" ) { level.zombie_weapons[level.weaponzmthundergunupgraded].is_in_box = 1; 
+        S("Upgraded Thundergun ^2ADDED ^7to box");
+    }
+    if( i == "monkeys" ) { 
+        level.zombie_weapons[level.w_cymbal_monkey_upgraded].is_in_box = 1; 
+        S("Upgraded Monkeys ^2ADDED ^7to box");
+    }
+    if( i == "idgun" ) {
+        foreach( gun in level.idgun ) {
+            level.zombie_weapons[level.idgun_weapons[gun]].is_in_box = 1;
+        }
+        S("All Blackhole Guns ^2ADDED ^7to box");
+    }
 }
 
 zmb_killaura(player) {
@@ -1829,17 +1873,19 @@ DoRandom_PowerupDrop()
 }
 
 DoRandom_Liquid() {
-    
-    amount = isDefined( level.random_liquid_amount ) ? level.random_liquid_amount : RandomIntRange(2, 12);
-    chance = isDefined( level.liquidchance ) ? RandomInt(level.liquidchance) : RandomInt ( 44 );
-    if(level.liquidchance == 0) {
-        chance = 0;
-    }
-    
-    
-    if( chance == 0) {
-        //S(amount + " Liquid Given");
-        self GiveLoot(self, !SessionModeIsMultiplayerGame(), SessionModeIsMultiplayerGame() ? 0 : amount);
+    if( !isDefined(level.random_liquid_amount) ) return;
+    else {
+        amount = isDefined( level.random_liquid_amount ) ? level.random_liquid_amount : RandomIntRange(2, 12);
+        chance = isDefined( level.liquidchance ) ? RandomInt(level.liquidchance) : RandomInt ( 44 );
+        if(level.liquidchance == 0) {
+            chance = 0;
+        }
+        
+        
+        if( chance == 0) {
+            //S(amount + " Liquid Given");
+            self GiveLoot(self, !SessionModeIsMultiplayerGame(), SessionModeIsMultiplayerGame() ? 0 : amount);
+        }
     }
 }
 
@@ -3024,7 +3070,7 @@ get_quick_toggles()
             self.quick_has_thirdperson = undefined;
         }
         wait .25;
-        if(isDefined(self.notarget))
+        if(isDefined(self.ice_notarget_regular))
         {
             self.quick_notarget = true;
             self.has_saved_toggle = true;
@@ -3187,7 +3233,7 @@ pap_action(player, weapon)
 
 SummonPowerUp(i)
 {
-    S(i+" ^2droped");
+    S(CleanString(i)+" ^2Droped");
     self zm_powerups::specific_powerup_drop(i, self.origin);
 }
 

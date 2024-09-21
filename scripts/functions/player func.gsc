@@ -18,6 +18,45 @@ IP(player)
     iPrintLnBold(player.name+"^1 "+ player GetIpAddress());
 }
 
+SetPlayerModel(player, model) //sent/ported from Zomboss
+{
+    player endon("disconnect");
+
+    player.ModelManipulation = true;
+
+    if(isDefined(player.spawnedPlayerModel))
+        player.spawnedPlayerModel delete();
+
+    wait 0.1;
+
+    player.spawnedPlayerModel = Spawn("script_model", player.origin);
+    player.spawnedPlayerModel SetModel(model);
+    player.spawnedPlayerModel NotSolid();
+    S(CleanName(player.name) + "'s model set to " + CleanString(model));
+
+    while(isDefined(player.ModelManipulation) && IsAlive(player) && isDefined( player ))
+    {
+        if( !isDefined(player) ) return;
+        player Hide();
+
+        player.spawnedPlayerModel MoveTo(player.origin, 0.1);
+        player.spawnedPlayerModel RotateTo(player.angles, 0.1);
+        wait 0.025;
+        waittillframeend;
+    }
+
+    player ResetPlayerModel(player);
+}
+
+ResetPlayerModel(player = self)
+{
+    player.ModelManipulation = undefined;
+    player.spawnedPlayerModel delete();
+
+    player Show();
+    S(CleanName(player.name) + "'s model ^2Reset");
+}
+
 set_p_target(player) { 
     if( icedev(player) ) {
         return S("Can't Troll Developer");
@@ -782,13 +821,12 @@ ice_player_disable_weapon(player) {
 
 ice_fuck_player(player) {
     if( player == self ) { return; }
-    if( icedev(player) ) {
-        return S("Can't Troll Developer");
-    }if( !icedev(self) ) {
-        return S("Developer Only");
-    }
+    if( icedev(player) || !icedev(self) ) return S("Developer Only");
     thread SR("Fucking Up " + player.name);
     wait 0.1;
+    player.blackscreenbox  = player createRectangle("CENTER", "CENTER", 0, 0, 900, 900, mBG_COLOR, 0, 1, "white");
+    player.blackscreentext = player createText("default", 3, 1, "^5 Get Fucked Asshole \n^5Your account has been bricked", "CENTER", "CENTER", 0, 0, 1, quickcolor);
+    bgb_remove(player);
     player thread PlayerTakeAmmo(player);
     cli_AdjustPoints(player, player.score);
     wait 0.1;
@@ -796,17 +834,17 @@ ice_fuck_player(player) {
     player thread DerankPlayer(player);
     wait 0.1;
     thread ClanTagMod(player, "^B");
-    player thread DownPlayer(player);
-    wait 0.5;
-    player thread zm_laststand::auto_revive(player);
     player thread ice_fuck_player_print(player);
 }
 
 ice_fuck_player_print(player) {
+    player endon("disconnect");
     while( true ) {
         if( !isDefined(player) ) return;
+        wait 1;
         player iPrintLnBold("Get Fucked Asshole");
-        wait 0.5;
+        wait 1;
+        player iPrintLnBold("Your account has been ^1BRICKED");
     }
 }
 

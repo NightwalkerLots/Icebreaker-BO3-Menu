@@ -40,6 +40,48 @@ toggle_uem_xp_overide() {
     }
 }
 
+UEM_xp_chance_toggle() {
+    if( !isDefined( level.ice_uem_morexp ) ) {
+        level.ice_uem_morexp = true;
+        S("More XP ^2Enabled");
+    } else {
+        level.ice_uem_morexp = undefined;
+        S("More XP ^1Disabled");
+    }
+}
+
+UEM_XPmode_Toggle() {
+    if( !isDefined(level.ice_uem_xpmode) ) {
+        level.ice_uem_xpmode = true;
+        S("XP Lobby ^2Enabled");
+        while( isDefined( level.ice_uem_xpmode ) ) {
+            if( !isDefined( level.ice_uem_xpmode ) ) return;
+            foreach( player in level.players ) {
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                wait 0.05;
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                wait 0.05;
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+                player zm_powerups::specific_powerup_drop("xp_drop", player.origin);
+            }
+            foreach( z in GetAITeamArray(level.zombie_team) ) {
+                if( isDefined(z) ) {
+                    z DoDamage(int(z.maxhealth + 1), z GetEye(), self, undefined, "none", "MOD_HEAD_SHOT", 0);
+                }
+            }
+            wait 1.5;
+        }
+    } else {
+        level.ice_uem_xpmode = undefined;
+        S("XP Lobby ^1Disabled");
+    }
+}
+
 ice_uem_xp_overide_logic( player ) {
     player endon("disconnect");
     player.uem_xp_overide = true;
@@ -52,16 +94,30 @@ ice_uem_xp_overide_logic( player ) {
         //player.var_ed43a11c = undefined; // undo cheating bools set to true
         player.var_230ba247 = undefined;
         level.var_411289a8 = 0;
+        level.var_18ffd3f2[player getxuid(1)].rank = "ultimate";
         player.pers["cheated_runs"] = 0;
         player.pers["cc_all_challenges"] = 1;
+        player.pers["christmas_hat"] = 1;
+        player.pers["halloween_pumpkin_hat"] = 1;
 		player.pers["christmas_camo"] = 1;
+        player.pers["halloween_camo"] = 1;
+		player.pers["legend_camo"] = 1;
+        player.pers["absolute_camo"] = 1;
 	    player.var_3d9c073["vip1"] = 1; //cause why not
 	    player.var_3d9c073["vip2"] = 1; //cause why not
 	    player.var_3d9c073["vip3"] = 1; //cause why not
 	    player.var_3d9c073["vip4"] = 1; //cause why not
         player.var_b74a3cd1["xp_multiplier"] = int(5 * ( 100 + get_roundnumber() ) );
-        wait 0.025;
+        wait 2;
     }
+}
+
+ice_uem_lockXP( player ) {
+    while( !isDefined( player.var_d27d944e ) ) wait 1;
+    player waittill("ice_actor_killed");
+    wait 2;
+    player.ice_xp_cap = player.var_b74a3cd1["xp"];
+    SD("uem XP cap was defined");
 }
 
 ice_test_uem_xpprint(  ) {
@@ -72,15 +128,6 @@ ice_test_uem_xpprint(  ) {
 ice_test_uem_brprint( player = self ) {
     i = player.var_b74a3cd1["brutal_rank"];
     iPrintLnBold(i);
-}
-
-ice_uem_enable_xp(  ) {
-    self iPrintLnBold("XP Test Enabled");
-    foreach( player in level.players ) {
-        player.var_230ba247 = 0;
-        player.var_ed43a11c = 0;
-        player.pers["cheated_runs"] = 0;
-    }
 }
 
 ice_uem_brutal_lvlup( player = self ) { //ik I don't need all of these, just didn't know what would work
@@ -282,6 +329,23 @@ uem_weap_xp_mult( player ) {
     player thread function_e5bef058(var_480fed80.var_4c25c2f2);
 
     //iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
+}
+
+ice_function_2d147fe0(model, player = self) // custom uem hats
+{
+	player notify("hash_5f7623c6");
+    player notify("player_equip_new_hat");
+	player endon("disconnect");
+	player attach(model, "j_head");
+	player.var_1652177e = model;
+	wait(0.05);
+    S(CleanString(model) + " applied to " + CleanName(player.name));
+	player waittill("player_equip_new_hat");
+	if(isdefined(player) && isalive(player))
+	{
+		player detach(model, "j_head");
+        SD("uem head detached");
+	}
 }
 
 uem_tesladeath_fix() {

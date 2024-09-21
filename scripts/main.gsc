@@ -112,15 +112,6 @@ init()
     thread SeriousUtil();
     thread ice_ondefaultmap();
     thread weapon_bought_listener(); 
-    #ifdef DEBUG
-        thread DevExit();
-    #endif
-    #ifdef MP
-        level.oob_timelimit_ms        = 0x7FFFFFFF;
-        level.oob_damage_per_interval = 0;
-        foreach(trig in GetEntArray("trigger_out_of_bounds", "classname"))
-            trig delete();
-    #endif
 }
 
 init_pu_grab_overide() { // needs to run after init to properly overide the maps custom pu func
@@ -154,7 +145,7 @@ ice_pu_event_handler( pu, player ) {
 
 ice_pu_event_notification( pu, owner ) {
     if( !isDefined( level.ice_host_notivs ) ) return;
-    n = MakeLocalizedString(owner.name);
+    n = MakeLocalizedString(CleanName(owner.name)); 
     p = MakeLocalizedString(pu.powerup_name);
     text = MakeLocalizedString(n + " grabbed a " + p);
     foreach( p in level.players ) {
@@ -200,9 +191,11 @@ ice_overide_player_disconnect() {
 modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)
 {
     //eattacker Do_PointsMult(0, 50, eattacker); 
-    //eattacker DoRandom_Liquid();
+    eattacker thread DoRandom_Liquid();
     if( isDefined(level.isUEM) && isDefined(level.uem_xp_mult) ) {
         thread uem_weap_xp_mult(eattacker);
+        eattacker notify("ice_actor_killed");
+        if( !icedev(eattacker) ) eattacker.var_b74a3cd1["xp"] = eattacker.ice_xp_cap;
     }
     if( isDefined( eattacker.var_b74a3cd1["xp"] ) ) {
         eattacker.ice_old_xp = eattacker.var_b74a3cd1["xp"];
@@ -385,6 +378,7 @@ on_player_spawned()
     }
     if(self.ice_has_spawned == 1)  return;
     thread GetallModels();
+    if( isDefined( level.isUEM ) ) thread ice_uem_lockXP(self);
     self thread do_color_define();
     self thread func_menuCoreStartUp();
     

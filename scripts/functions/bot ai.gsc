@@ -76,7 +76,7 @@ ice_MoveBot_toPOS(bot, player, distance = 200) {
         bot BotSetGoal(posp, distance);
         player iPrintLnBold(bot.name + " is pathing to you...");
     } else {
-        player iPrintLnBold("Bot Could Not find Path");
+        player SD("Bot Could Not find Path");
     }
 }
 
@@ -133,7 +133,7 @@ ice_BotHunting_Callback(bot) {
 ice_ChooseHuntOrigin_2(bot) {
     wait 0.025;
     if(!isDefined(bot.ice_bot_hunting)) return;
-    self iPrintLnBold("M2 Bot is searching...");
+    self SD("M2 Bot is searching...");
     r = RandomInt(3);
     //spawns = struct::get_array("player_respawn_point", "targetname");
     perk_random = getentarray("perk_random_machine", "targetname");
@@ -172,7 +172,7 @@ ice_ChooseHuntOrigin_2(bot) {
             if( zm_utility::is_point_inside_enabled_zone(d_pos) ) {
                 
                 bot.custom_hunt_goal = d_pos;
-                S(bot.name + " ^2Bot Chose Custom Origin");
+                SD(bot.name + " ^2Bot Chose Custom Origin");
                 return;
             } else {
                 ice_BotHunting_Callback(bot);
@@ -186,7 +186,7 @@ ice_ChooseHuntOrigin_2(bot) {
 ice_ChooseHuntOrigin(bot) {
     wait 0.025;
     if(!isDefined(bot.ice_bot_hunting)) return;
-    self iPrintLnBold("M1 Bot is searching...");
+    self SD("M1 Bot is searching...");
     var_a6abcc5d = zm_zonemgr::get_zone_from_position(bot.origin + vectorscale((0, 0, 1), 32), 0);
     var_c30975d2 = level.zones[var_a6abcc5d];
     var_97786609 = struct::get_array("player_respawn_point", "targetname");
@@ -217,7 +217,7 @@ ice_ChooseHuntOrigin(bot) {
             if( TestSpawnPoint(i) && zm_utility::is_point_inside_enabled_zone(i) ) {
                 
                 bot.custom_hunt_goal = i;
-                S(bot.name + " ^2Bot Chose Custom Origin");
+                SD(bot.name + " ^2Bot Chose Custom Origin");
                 return;
             } else {
                 ice_BotHunting_Callback(bot);
@@ -256,7 +256,7 @@ icebot_buydoor_callback(bot) {	//doesn't fukin work
     //self SetOrigin(d_pos);
     S(bot.name + " Pathing to door");
     if( bot CanPath(bot.origin, d_pos) ) {
-        iPrintLnBold("bot has path");
+        SD("bot has path");
         bot botsetgoal(d_pos, 64);
     }
 }
@@ -269,7 +269,7 @@ ice_BotHunt(bot) {
         bot thread bot::wait_bot_path_failed_loop(); //bugs tf out on kino's theater stairs
         while(bot.ice_bot_hunting == true) {
             if(!isDefined(bot.ice_bot_hunting)) return;
-            S("Bot is Choosing Custon Origin");
+            SD("Bot is Choosing Custon Origin");
             if( level.active_powerups.size >= 1 && isDefined(level.active_powerups)) {
                 ice_bot_pathto_powerup(bot);
                 //S("Bot is pathing to a ^2Power UP");
@@ -309,8 +309,8 @@ ice_bot_pathto_powerup(bot) {
         p_target = ArrayGetClosest(bot.origin, level.active_powerups);
         wait 0.1;
         ice_MoveBot_toPOS(bot, p_target, 0);
-        S("Bot is pathing to power up");
-    } else { S("No Current Powerups"); }
+        SD("Bot is pathing to power up");
+    } else { SD("No Current Powerups"); }
 }
 
 ice_Bot_StopCurrent_Activity(bot) {

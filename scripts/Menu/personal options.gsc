@@ -37,6 +37,18 @@ precache_personal() {
         #ifdef ZM AddOption("Zombies ignore you", menuId, "No Target", ::NoTarget); #endif
         break;
 
+        case "self_set_model":
+        AddOption("Set player model to default", menuId, "Reset Model", ::ResetPlayerModel);
+        AddSubmenu(menuId, "self_set_models", "[ ^5Models^7 ]");
+        break;
+
+        case "self_set_models":
+        foreach(k, v in level.ice_model_array)
+        {
+            AddOption("\nSet your player model to selected option", menuId, CleanString(v), ::SetPlayerModel, self, v);
+        }
+        break;
+
         case "godmode_methods":
         AddOption("Regular/Common Godmode Method", menuId, "Godmode Invulnerable", ::godmode_toggle);
         AddOption("Will Spoof to full health but still take damage", menuId, "Godmode Health Spoof", ::uem_godmode);

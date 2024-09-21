@@ -388,11 +388,12 @@ NoTarget()
         }
         else
         {
-            if(!isDefined(self.notarget))
+            if(!isDefined(self.ice_notarget_regular))
             {
                 self hide();
                 self.ignoreme++;
-                self.notarget = true;
+                self.ice_notarget_regular = true;
+                if( level.isUEM == true ) self.bgb_idle_eyes_active = true;
                 ice_uem_xp_disable( self );
                 S("No Target ^2Enabled");
                 self notify("update_quickUI");
@@ -401,7 +402,8 @@ NoTarget()
             {
                 self show();
                 self.ignoreme = int(max(0, self.ignoreme - 1));
-                self.notarget = undefined;
+                self.ice_notarget_regular = undefined;
+                if( level.isUEM == true ) self.bgb_idle_eyes_active = undefined;
                 S("No Target ^1Disabled");
                 self notify("update_quickUI");
             }
@@ -1240,7 +1242,7 @@ resetOptions(player)
     thread AllUnlimitedSprint();
     self.AllInvis = true;
     thread AllInvisibleToggle();
-    self.notarget = true;
+    self.ice_notarget_regular = true;
     thread NoTarget();
     self.AllAmmo  = true;
     thread AllInfiniteAmmo();
@@ -2120,7 +2122,7 @@ Menu_Instructions()
 
 Menu_Notarget()
 {
-    if(isdefined(self.notarget))
+    if(isdefined(self.ice_notarget_regular))
     {
         S("^1MUST TURN OFF NOTARGET");
     }

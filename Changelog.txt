@@ -184,23 +184,37 @@ ICE V4.1
 + Added significant optimizations to the Event Notification system
 + Added Weapon Buy Notifications
 + Added Weapon Packed Notifications
++ Added "Set Player Model" in personal and client options (help from zomboss)
 + Added "BO4 style MaxAmmo" inside powerups menu
++ Added new debug message system to Host Menu -> Debug Menu (just shows debug events made during testing/development)
++ Added "remove bgb" to client options (developer only)
++ Added endless mystery box wait time
++ Added "trigger soul boxes" into origins map options (credit to zomboss)
 + Added "Trigger all shootables" to new custom map submenu (may not work for all maps)
 + Changed Infinite Ammo in basic options to also include grenades/tacticals
 + Changed powerup notifications from a looping function to a callback overide
++ Changed some options that included raw game IDs to display cleaner
 + Changed Distract Nades to kill zombies on explosion way faster
++ Changed most wonder weapon spawn options to only show for their maps
++ Changed all versions of the Lil Arnie and Monkey Bomb spawn options to only show if they are loaded by the map
 + Changed the "kill player" option to be in client troll options instead of control options
++ Changed the Bot AI behavior messages to be debug messages instead
++ Changed NoTarget to bypass UEM not giving XP while enabled ( developer only )
 + Chanded Quick bind menu to open with "Sprint + Aim" instead (stops throwing your monkeys when trying to open this)
 + Reorganzied the Menu Customization Options
 + Fixed Tooltips showing for submenus ( prevents string buffer getting too large )
-+ Fixed the Notarget Menu Protection not also disabling for when the quick menu is open
++ Fixed the Notarget Menu Protection not also disabling for when the quick menu is open (bug reported by Vurtue)
 + Fixed possible causes for crashes on SOE 
 + Fixed various discord links
 + Fixed Ammo Magnet working again for UEM
 + Fixed Electric Damage Overide not working for UEM
 + Fixed bugs with UEM Rank XP Multipler
-- Disabled the Event Notifications listening to actions done by the host ( prevents string buffer getting too large )
++ Fixed Custom Liquid Drop chance not working
+- UEM XP can no longer be gained while using icebreaker 4.9
+- Disabled the Event Notifications listening to actions done by the host  ( prevents string buffer getting too large )
 - Removed the Teleporting Notifications atleast until they work properly
+- Removed holly and devil tripmines from the give nades menu
+- Removed Skull of Nan Sapwe and Raygun mk4 from wonder weapons due to not working
 - Removed Powerup Grabbed Notifications if grabbed by the host ( prevents string buffer getting too large )
 - Removed "player paid points" notifications ( prevents string buffer getting too large )
 
@@ -209,6 +223,10 @@ ICE V4.1
 // make a spoof for power vacuum
 // add gobble gum script to quick binds that rerolls the magic box
 // icebreaker 4.1 commit can be ported to ps4
-
-
+// Make other crosshairs like shaders or text faces 
+// teleport effects
+// editable title color
 // quick menu notarget doesn't disable properly
+// disable menu shader and option description when menu is moved
+
+// option to have endless drops per round    zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 4);

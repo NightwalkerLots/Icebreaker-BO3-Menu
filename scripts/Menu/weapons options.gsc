@@ -5,7 +5,7 @@ precache_weapons() {
     menuId = self GetMenu().i;
     switch(menuId) {
 
-        case "weapons":
+        case "weapons":  //
         AddSubmenu(menuId, "give_weapons", "[ ^5Give Guns^7 ]");
         AddSubmenu(menuId, "drop_weap", "[ ^5Drop Guns^7 ]");
         AddSubmenu(menuId, "weap_edit", "[ ^5Edit Current Weapon^7 ]");
@@ -20,6 +20,18 @@ precache_weapons() {
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
         AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
         AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "give_weapons":
+        AddSubmenu(menuId, "give_custom_weapons", "[ ^5Custom Map Weapons^7 ]");
+        AddSubmenu(menuId, "give_wonderweapons", "[ ^5Give Wonder Weapons^7 ]");
+        AddSubmenu(menuId, "other_weap", "[ ^5DLC / Other^7 ]");
+        AddSubmenu(menuId, "shotguns", "[ ^5Shotguns^7 ]");
+        AddSubmenu(menuId, "submachineguns", "[ ^5Submachine Guns^7 ]");
+        AddSubmenu(menuId, "assaultrifles", "[ ^5Assault Rifiles^7 ]");
+        AddSubmenu(menuId, "lightmachineguns", "[ ^5Light Machine Guns^7 ]");
+        AddSubmenu(menuId, "sniper_rifles", "[ ^5Sniper Rifles^7 ]");
+        AddSubmenu(menuId, "pistols", "[ ^5Pistols^7 ]");
         break;
 
         case "set_favorite_camo":
@@ -44,23 +56,22 @@ precache_weapons() {
         case "give_wonderweapons":
         #ifdef ZM
         AddOption("Only spawn weapons the map uses", menuId, "Ray Gun", ::givewonder, "ray_gun");
-        AddOption("Only spawn weapons the map uses", menuId, "Ray gun MK2", ::givewonder, "ray_gun_upgraded");
+        AddOption("Only spawn weapons the map uses", menuId, "Ray gun Upgraded", ::givewonder, "ray_gun_upgraded");
         AddOption("Only spawn weapons the map uses", menuId, "Ray Gun MK3", ::givewonder, "raygun_mark3");
-        AddOption("Only spawn weapons the map uses", menuId, "Ray Gun MK4", ::givewonder, "raygun_mark3_upgraded");
         AddOption("Only spawn weapons the map uses", menuId, "Death Machine", ::givewonder, "minigun");
-        AddOption("Only spawn weapons the map uses", menuId, "Kor-Maroth", ::givewonder, "idgun_0");
-        AddOption("Only spawn weapons the map uses", menuId, "Mar-Astagua", ::givewonder, "idgun_1");
-        AddOption("Only spawn weapons the map uses", menuId, "Nar-Ullaqua", ::givewonder, "idgun_2");
-        AddOption("Only spawn weapons the map uses", menuId, "Interdimensional Gun", ::givewonder, "idgun");
-        AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-3 JZ", ::givewonder, "tesla_gun_upgraded");
-        AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-2", ::givewonder, "tesla_gun");
-        AddOption("Only spawn weapons the map uses", menuId, "Annihilator", ::givewonder, "hero_annihilator");
-        AddOption("Only spawn weapons the map uses", menuId, "Skull of Nan Sapwe", ::givewonder, "skull_gun");
-        AddOption("Only spawn weapons the map uses", menuId, "Gauntlet of Siegfried", ::givewonder, "dragon_gauntlet_flamethrower");
-        AddOption("Only spawn weapons the map uses", menuId, "Thundergun", ::givewonder, "thundergun");
-        AddOption("Only spawn weapons the map uses", menuId, "Rocket Shield", ::givewonder, "zod_riotshield");
-        AddOption("Only spawn weapons the map uses", menuId, "Rocket Shield mk2", ::givewonder, "zod_riotshield_upgraded");
-        AddOption("Only spawn weapons the map uses", menuId, "Beast Grapple & Shock", ::givewonder, "zombie_beast_grapple_dwr");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Kor-Maroth", ::givewonder, "idgun_0");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Mar-Astagua", ::givewonder, "idgun_1");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Nar-Ullaqua", ::givewonder, "idgun_2");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Interdimensional Gun", ::givewonder, "idgun");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Rocket Shield", ::givewonder, "zod_riotshield");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Beast Grapple & Shock", ::givewonder, "zombie_beast_grapple_dwr");
+        if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Rocket Shield mk2", ::givewonder, "zod_riotshield_upgraded");
+        if(level.script == "zm_asylum" || level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-3 JZ", ::givewonder, "tesla_gun_upgraded");
+        if(level.script == "zm_asylum" || level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-2", ::givewonder, "tesla_gun");
+        //if(level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Skull of Nan Sapwe", ::givewonder, "skull_gun");
+        if(level.script == "zm_genesis") AddOption("Only spawn weapons the map uses", menuId, "Gauntlet of Siegfried", ::givewonder, "dragon_gauntlet_flamethrower");
+        if(level.script == "zm_theater" || level.script == "zm_cosmodrome") AddOption("Only spawn weapons the map uses", menuId, "Thundergun", ::givewonder, "thundergun");
+        if(level.script == "zm_theater" || level.script == "zm_prototype") AddOption("Only spawn weapons the map uses", menuId, "Annihilator", ::givewonder, "hero_annihilator");
         #endif
         break;
 
@@ -157,13 +168,13 @@ precache_weapons() {
         AddOption("Give yourself selected weapon", menuId, "Cluster Grenades", serious::SimpleToggle, "Cluster Grenades", serious::ClusterGrenades);
         AddOption("Give yourself selected weapon", menuId, "Frag Grenade", ::givewonder, "frag_grenade");
         #ifdef ZM
-        AddOption("Give yourself selected weapon", menuId, "Lil Arnie", ::givewonder, "octobomb");
-        AddOption("Give yourself selected weapon", menuId, "Lil Arnie Upgraded", ::givewonder, "octobomb_upgraded");
+        if(isDefined(level.w_octobomb)) AddOption("Give yourself selected weapon", menuId, "Lil Arnie", ::givewonder, "octobomb");
+        if(isDefined(level.w_octobomb_upgraded)) AddOption("Give yourself selected weapon", menuId, "Lil Arnie Upgraded", ::givewonder, "octobomb_upgraded");
         AddOption("Give yourself selected weapon", menuId, "Trip Mine", ::givewonder, "bouncingbetty");
-        AddOption("Give yourself selected weapon", menuId, "Trip Mine Holly", ::givewonder, "bouncingbetty_holly");
-        AddOption("Give yourself selected weapon", menuId, "Trip Mine Devil", ::givewonder, "bouncingbetty_devil");
-        AddOption("Give yourself selected weapon", menuId, "Monkey Bomb", ::givewonder, "cymbal_monkey");
-        AddOption("Give yourself selected weapon", menuId, "Monkey Bomb Upgraded", ::givewonder, "cymbal_monkey_upgraded");
+        //AddOption("Give yourself selected weapon", menuId, "Trip Mine Holly", ::givewonder, "bouncingbetty_holly");
+        //AddOption("Give yourself selected weapon", menuId, "Trip Mine Devil", ::givewonder, "bouncingbetty_devil");
+        if(isDefined(level.weaponzmcymbalmonkey)) AddOption("Give yourself selected weapon", menuId, "Monkey Bomb", ::givewonder, "cymbal_monkey");
+        if(isDefined(level.w_cymbal_monkey_upgraded)) AddOption("Give yourself selected weapon", menuId, "Monkey Bomb Upgraded", ::givewonder, "cymbal_monkey_upgraded");
         #endif
         break;
 

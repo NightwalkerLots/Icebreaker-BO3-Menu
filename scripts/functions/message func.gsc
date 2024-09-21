@@ -589,7 +589,7 @@ quickMenuStringUpdate()
     boolAry = [];//leave empty
     textAry = [];//leave empty
     
-    boolAry = [ isDefined( self.has_godmode ),isDefined( self.unlimited_ammo ),isDefined( self.UnlimitedSprint ),isDefined( self.FreeStuff ),isDefined( self.notarget ), "zmcounter", "health", "killcount" /*, isDefined( variable )*/ ];
+    boolAry = [ isDefined( self.has_godmode ),isDefined( self.unlimited_ammo ),isDefined( self.UnlimitedSprint ),isDefined( self.FreeStuff ),isDefined( self.ice_notarget_regular ), "zmcounter", "health", "killcount" /*, isDefined( variable )*/ ];
     textAry = [ "Godmode", "Unlimited Ammo:", "Unlimited Sprint:", "Free Shopping:", "No Target:", "Zombies Left: ^5", "^7Health^7 :^1 ", "^7Kill Count :^1 " /*, "String"*/];
 
     self.quickstring = "";

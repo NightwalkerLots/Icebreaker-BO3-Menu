@@ -58,7 +58,7 @@ Draw_BindMenu() { //most primitive menu base you'll ever see
     } else {
         self.ice_bindmenu_open = undefined;
         if( isDefined( self.Menu_Notarget ) ) {
-            self.ignoreme = 1;
+            self.ignoreme = 0;
         }
         if(self.lui_saved == 1) {
             self.lui_saved = 0;
