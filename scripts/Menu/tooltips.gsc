@@ -1,5 +1,6 @@
 PrintOptionTip( menu = self.submenu ) {
     if( !isDefined(self.Menu_Instructions) ) return;
+    if( isDefined(self.has_custom_pos) ) return;
     wait 0.025;
     cursor = self GetCursor(menu);
     option = self GetOption(cursor, menu);

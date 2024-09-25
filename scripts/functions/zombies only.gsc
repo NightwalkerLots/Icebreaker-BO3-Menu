@@ -274,8 +274,14 @@ Print_level() {
     S(level.script);
 }
 
-ice_SetOrigin(player, pos) {
+ice_SetOrigin(player = self, pos) {
     player SetOrigin(pos);
+    wait 0.1;
+    playfx(level._effect["teleport_aoe"], player.origin + vectorscale((0, 0, 1), 10));
+    playfx(level._effect["teleport_splash"], player.origin + vectorscale((0, 0, 1), 10));
+    playfx(level._effect["teleport_aoe_kill"], player.origin + vectorscale((0, 0, 1), 10));
+    playfx(level._effect["poltergeist"], player.origin + vectorscale((0, 0, 1), 35));
+    SD(pos);
 }
 
 clientfield_fxset(fx, val) {
@@ -506,6 +512,22 @@ PO_Trigger(val) {
                 player thread bgb::bgb_revive_watcher();
                 player zm_laststand::auto_revive(self, 0);
             }
+        }
+    }
+    if( val == 8 ) { // Power Vacuum Toggle
+        if( !isDefined( level.ice_pv_spoof ) ) {
+            level.ice_pv_spoof = true;
+            S("Power Vacuum Spoof ^2Enabled");
+            while(isDefined(level.ice_pv_spoof))
+            {
+                level waittill("powerup_dropped");
+                if( !isDefined(level.ice_pv_spoof) ) return;
+                level.powerup_drop_count = 0;
+                wait 0.01
+            }
+        } else {
+            level.ice_pv_spoof = undefined;
+            S("Power Vacuum Spoof ^1Disabled");
         }
     }
 }

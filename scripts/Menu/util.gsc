@@ -473,6 +473,44 @@ spawnSM(origin, model, angles)
     return bog;
 }
 
+ice_dorainbow_title(  ) {
+    if(!isDefined( self.ice_title_rainbow )) {
+        self.ice_title_rainbow = true;
+        S("Rainbow Title ^2Enabled");
+        if( !isDefined( self.ice_custom_title ) ) {
+            self.ice_custom_title = "ICEBREAKER V4";
+            self.menus["main"].o = self.ice_custom_title;
+        }
+        while( isDefined( self.ice_title_rainbow ) ) {
+            wait 0.5;
+            if(!isDefined(self.ice_title_rainbow)) return;
+            while( self.isOpen != true ) wait 0.2;
+            i = RandomIntRange(0, 10);
+            text = ( "^" + i + MakeLocalizedString( self.ice_custom_title ) );
+            SD( text );
+            Title_Change( text );
+        }
+    } else {
+        self.ice_title_rainbow = undefined;
+        if( self.ice_custom_title == "ICEBREAKER V4" ) {
+            self.ice_custom_title = undefined;
+            Title_Change( "^5ICEBREAKER V4" );
+        }
+        S("Rainbow Title ^1Disabled");
+    }
+
+    
+}
+
+Title_Change( t ) {
+    self.menus["main"].o = t;
+    level.ice_menu_title = t;
+    if(isDefined(self.ice_title_rainbow)) {
+        self.mTitle SetText(t);
+        self.mTitle FadeOverTime(0.2);
+    }
+}
+
 killZombiesWithinDistance(pos, dist, effect, player = self, explode = true, weap = player GetCurrentWeapon() ) {
     zombz = GetAITeamArray(level.zombie_team);
     i = 0;
@@ -485,11 +523,11 @@ killZombiesWithinDistance(pos, dist, effect, player = self, explode = true, weap
                 if( isDefined(zombz[a]) ) zombz[a] DoDamage(zombz[a].maxhealth + 666, zombz[a].origin, player);
                 if( isDefined(zombz[a]) ) zombz[a] Kill(zpos, player, player, weap);
             }
-        }
-        i++;
-        if( i == 5 ) {
-            wait 0.0025;
-            i = 0;
+            i++;
+            if( i == 5 ) {
+                wait 0.01;
+                i = 0;
+            }
         }
     }
 }

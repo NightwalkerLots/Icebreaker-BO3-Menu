@@ -54,6 +54,7 @@
 #define quick_yOFF = self.quick_yOFF;
 
 #define quickcolor = self.quickcolor;
+#define ice_menu_title = level.ice_menu_title;
 
 #pragma stripped;
 #namespace serious;
@@ -69,7 +70,7 @@ __init__(IceColor)
     callback::on_start_gametype(::init);
     callback::on_spawned(::on_player_spawned);
     callback::on_connect(::on_player_connect);
-
+    level.ice_menu_title = "^5ICEBREAKER V4";
     level._camos_ = [];
     for(i = 0; i < 290; i++)
     {
@@ -1371,6 +1372,10 @@ DrawInstructions()
 CreateShader( x = 0, y = 0 ) { //generic_filter_zombie_blood
     if( isDefined(self.ice_titleshaderleft) ) {
         thread ice_kill_titleshader();
+    }
+    if( isDefined( self.has_custom_pos ) ) {
+        thread ice_kill_titleshader();
+        return;
     }
     if( !isDefined( self.title_shader_mat ) ) {
         if( is_dvar_defined("title_shader_mat", "string") ) {

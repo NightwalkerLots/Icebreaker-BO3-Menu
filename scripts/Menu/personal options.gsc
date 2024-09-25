@@ -162,7 +162,7 @@ precache_personal() {
         case "teleport_locations":
         foreach(k, v in level._teleto)
         {
-            AddOption("Teleport to given location", menuId, k, sys::SetOrigin, v.origin);
+            AddOption("Teleport to given location", menuId, k, ::ice_SetOrigin, self, v.origin);
         }
         break;
 

@@ -403,7 +403,7 @@ NoTarget()
                 self show();
                 self.ignoreme = int(max(0, self.ignoreme - 1));
                 self.ice_notarget_regular = undefined;
-                if( level.isUEM == true ) self.bgb_idle_eyes_active = undefined;
+                self.bgb_idle_eyes_active = undefined;
                 S("No Target ^1Disabled");
                 self notify("update_quickUI");
             }
@@ -1790,7 +1790,7 @@ TeleportGun()
         self waittill("weapon_fired");
         if(!self GetToggleState("Teleport Gun"))
             return;
-        self SetOrigin(self GetTraceOrigin());
+        self ice_SetOrigin(self, self GetTraceOrigin());
     }
 }
 
@@ -1800,7 +1800,7 @@ SaveLoad(doLoad)
     {
         if(!isdefined(self.saved_pos))
         return S("Save a ^2Location ^7first");
-        self setorigin(self.saved_pos);
+        self ice_SetOrigin(self, self.saved_pos);
         S("Location ^2Loaded");
     }
     else

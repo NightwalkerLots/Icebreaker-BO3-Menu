@@ -1,6 +1,6 @@
 PlayerToMe(player)
 {
-  player SetOrigin(self.origin + (+10, 0, 0));
+  player ice_SetOrigin(player, self.origin + (+10, 0, 0));
   S("Player ^2Summoned");
     
 }
@@ -8,7 +8,7 @@ PlayerToMe(player)
 MeToPlayer(player)
 {
 
-  self SetOrigin(player.origin + (+10, 0, 0));
+  self ice_SetOrigin(self, player.origin + (+10, 0, 0));
   S("^2Teleported^7 to player");
     
 }

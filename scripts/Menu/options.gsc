@@ -1,6 +1,6 @@
 precacheoptions()
 {
-    AddMenu("none", "main", "^5ICEBREAKER V4");
+    AddMenu("none", "main", ice_menu_title);
     
     if(!isdefined(self.submenu) || self.submenu == "none")
         return;
@@ -244,6 +244,7 @@ precacheoptions()
         AddSubmenu(menuId, "background_alpha", "[ ^5Background Alpha^7 ]");
         AddSubmenu(menuId, "menu_icon_shader_edit", "[ ^5Change Menu Shaders^7 ]");
         AddOption("Toggle the Icons on Menu Title.", menuId, "Toggle Title Shaders", ::toggle_title_shader);
+        AddOption("Toggle Menu title changing colors", menuId, "Rainbow Title", ::ice_dorainbow_title);
         break;
 
         case "menu_icon_shader_edit":
@@ -451,6 +452,7 @@ precacheoptions()
         AddOption("Spawn Grenades when sliding", menuId, "Slaughter Slide", ::PO_Trigger, 5);
         AddOption("Funny Melee Kill sounds", menuId, "Tone Death", ::PO_Trigger, 6);
         AddOption("Revive everyone with their perks", menuId, "Phoenix Up", ::PO_Trigger, 7);
+        AddOption("Unlimited Powerup drops BGB", menuId, "Power Vacuum", ::PO_Trigger, 8);
         AddOption("All damage is headshot damage", menuId, "Head Drama", ::ice_spoof_headdrama, self);
         break;
         
@@ -992,14 +994,49 @@ precacheoptions2() {
 
         case "bow_submenus":
         AddSubmenu(menuId, "bow_spawns", "[ ^5Spawn Bows^7 ]", undefined ,3);
-        AddSubmenu(menuId, "bow_steps_sub", "[ ^5Bow Steps^7 ]", undefined ,3);
+        if(level.script == "zm_irondragon") AddSubmenu(menuId, "wolf_bow_steps_irondragon", "[ ^5Wolf Bow^7 ]", undefined ,3);
+        if(level.script == "zm_castle") AddSubmenu(menuId, "wolf_bow_steps", "[ ^5Wolf Bow Steps^7 ]", undefined ,3);
+        if(level.script == "zm_castle") AddSubmenu(menuId, "fire_bow_steps", "[ ^5Fire Bow Steps^7 ]", undefined ,3);
+        if(level.script == "zm_castle") AddSubmenu(menuId, "void_bow_steps", "[ ^5Void Bow Steps^7 ]", undefined ,3);
+        if(level.script == "zm_castle") AddSubmenu(menuId, "zap_bow_steps", "[ ^5Lightning Bow Steps^7 ]", undefined ,3);
         break;
 
-        case "bow_steps_sub":
-        AddSubmenu(menuId, "wolf_bow_steps", "[ ^5Wolf Bow^7 ]", undefined ,3);
+        case "zap_bow_steps":
+        AddOption("Completes selected Bow Step", menuId, "Start Lightning Quest", ::InitLightningBow);
+        AddOption("Completes selected Bow Step", menuId, "Light Beacons", ::LightningBeacons);
+        AddOption("Completes selected Bow Step", menuId, "Wallrun Step", ::LightningWallrun);
+        AddOption("Completes selected Bow Step", menuId, "Urns & Beacons", ::LightningChargeBeacons);
+        AddOption("Completes selected Bow Step", menuId, "Charge/Collect Arrows", ::ChargeLightningArrows);
+        AddOption("Completes selected Bow Step", menuId, "Feed Souls", ::RepairStorm);
+        break;
+
+        case "void_bow_steps":
+        AddOption("Completes selected Bow Step", menuId, "Start Void Quest", ::InitVoidBow);
+        AddOption("Completes selected Bow Step", menuId, "Release Demon Urn", ::ReleaseDemonUrn);
+        AddOption("Completes selected Bow Step", menuId, "Pick Up Skulls", ::PickFossilis);
+        AddOption("Completes selected Bow Step", menuId, "Feed Demon Urn", ::FeedDemonUrn);
+        AddOption("Completes selected Bow Step", menuId, "Give Correct Name", ::voidname);
+        AddOption("Completes selected Bow Step", menuId, "Reforge Void Arrow", ::ReforgeVoidArrow);
+        AddOption("Completes selected Bow Step", menuId, "Feed Souls", ::RepairVoid);
+        break;
+
+        case "fire_bow_steps":
+        AddOption("Begins steps for Fire Bow", menuId, "Start Fire Quest", ::InitFireBow);
+        AddOption("Completes selected Bow Step", menuId, "Shoot Magma Rock", ::MagmaRock);
+        AddOption("Completes selected Bow Step", menuId, "Runic Circles", ::RunicCircles);
+        AddOption("Completes selected Bow Step", menuId, "Fireplace Step", ::ClockFireplaceStep);
+        AddOption("Completes selected Bow Step", menuId, "Reforge Fire Arrow", ::CollectRepairedFireArrows);
+        AddOption("Completes selected Bow Step", menuId, "Feed Souls", ::RepairFire);
         break;
 
         case "wolf_bow_steps":
+        AddOption("Begins steps for Wolf Bow", menuId, "Start Wolf Quest", ::wolfpainting);
+        AddOption("Completes the shine step", menuId, "Shrine Step", ::ShootShrine);
+        AddOption("Skips all dog sites", menuId, "Dog Sites", ::Skipdigs);
+        AddOption("Forges the Wolf Bow", menuId, "Reforge Wolf Arrow", ::buildledge);
+        break;
+
+        case "wolf_bow_steps_irondragon":
         AddOption(undefined, menuId, "All Wolf Paintings", ::wolf_painting_func);
         AddOption(undefined, menuId, "Shrine Flag Shot", ::wolf_shrine_func);
         AddOption(undefined, menuId, "Wolf Escort", ::Ice_WolfEscortWolf);
@@ -1329,6 +1366,7 @@ precacheoptions3()
 
         case "debug_ice_funcs": 
         AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
+        AddOption("Developer debug option", menuId, "Test Title Change", ::Title_Change, "Test Title" );
         AddOption("Developer debug option", menuId, "Menu Debug Events", ::ice_debugevent_toggle );
         AddOption("Developer debug option", menuId, "Test Shader defines", ::ice_shader_savestate_debug );
         AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );

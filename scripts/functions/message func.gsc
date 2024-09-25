@@ -828,11 +828,15 @@ HostHintText1( text, show_for_time = 5, font_scale = 1.4, ypos = 340 ) {
     }
 }
 
-HostHintText(text) {
+HostHintText(text, player = undefined) {
+    if( isDefined( player ) ) {
+        name = CleanName(player.name);
+        text = ( name + " " + text );
+    }
     thread HostHintText2(text);
 }
 
-HostHintText2( text, show_for_time = 5, font_scale = 1.4, xpos = -400, ypos = -85 ) {
+HostHintText2(text, show_for_time = 5, font_scale = 1.4, xpos = -400, ypos = -85 ) {
     i = self.notifications["text"].size;
     if( isDefined( self.notifications["text"] ) ) {
         foreach( ui in self.notifications["text"] ) {
