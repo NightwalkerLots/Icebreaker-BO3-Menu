@@ -193,6 +193,7 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
 {
     //eattacker Do_PointsMult(0, 50, eattacker); 
     eattacker thread DoRandom_Liquid();
+    level notify("ice_actor_killed", self, eattacker, smeansofdeath);
     if( isDefined(level.isUEM) && isDefined(level.uem_xp_mult) ) {
         thread uem_weap_xp_mult(eattacker);
         eattacker notify("ice_actor_killed");

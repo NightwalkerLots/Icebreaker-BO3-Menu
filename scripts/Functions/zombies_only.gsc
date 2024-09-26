@@ -520,10 +520,12 @@ PO_Trigger(val) {
             S("Power Vacuum Spoof ^2Enabled");
             while(isDefined(level.ice_pv_spoof))
             {
-                level waittill("powerup_dropped");
+                level waittill("ice_actor_killed", zombie);
                 if( !isDefined(level.ice_pv_spoof) ) return;
+                SD("notify triggered");
+                zombie thread DoRandom_PowerupDrop( 10 );
                 level.powerup_drop_count = 0;
-                wait 0.01
+                wait 0.01;
             }
         } else {
             level.ice_pv_spoof = undefined;
@@ -1865,10 +1867,14 @@ DoPowerup_DropChance(mode, num)
     }
 }
 
-DoRandom_PowerupDrop()
+DoRandom_PowerupDrop( chance = undefined )
 {
     if(isDefined(level.ModdedLobby)) return;
-    chance = isDefined( level.dropchance ) ? RandomInt(level.dropchance) : RandomInt ( 20 );
+    if( !isDefined( chance ) ) {
+        chance = isDefined( level.dropchance ) ? RandomInt(level.dropchance) : RandomInt ( 20 );
+    } else {
+        chance = RandomInt ( chance );
+    }
     p = GetArrayKeys(level.zombie_powerup_array);
     type = RandomInt( p.size );
     drop = level.zombie_powerup_array[type];

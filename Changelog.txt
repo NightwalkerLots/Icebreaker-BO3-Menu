@@ -195,6 +195,7 @@ ICE V4.1
 + Added "trigger soul boxes" into origins map options (credit to zomboss)
 + Added "Trigger all shootables" to new custom map submenu (may not work for all maps)
 + Added FX for all Teleport options
++ Added Powerup Vacuum to misc -> trigger gums menu
 + Changed Infinite Ammo in basic options to also include grenades/tacticals
 + Changed powerup notifications from a looping function to a callback overide
 + Changed some options that included raw game IDs to display cleaner
@@ -225,7 +226,6 @@ ICE V4.1
 
 
 == Things i want to workout ==
-// make a spoof for power vacuum
 // add gobble gum script to quick binds that rerolls the magic box
 // icebreaker 4.1 commit can be ported to ps4
 // Make other crosshairs like shaders or text faces 

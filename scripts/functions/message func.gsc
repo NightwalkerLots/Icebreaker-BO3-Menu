@@ -9,7 +9,7 @@
 
 Print_button_Loop() {
     level._ice_buttons = ["^BBUTTON_ZM_VIAL_ICON^", "^BBUTTON_UNLOCK_TOKEN^", "^BBUTTON_UNLOCK_TOKEN_CP^", "^BBUTTON_CRYPTO_KEY_ICON^", "^BBUTTON_COD_POINT_ICON^", "^BBUTTON_REGISTERED_SYMBOL^"];
-
+   
     reset = 0;
     while(1) {
         wait 0.2;
@@ -844,7 +844,7 @@ HostHintText2(text, show_for_time = 5, font_scale = 1.4, xpos = -400, ypos = -85
             ui.y = ui.y - 14;
         }
     } else {
-        i = 0;
+        i = 0; 
     }
     text = self createText("default", font_scale, 1, text, "TOPLEFT", "MIDDLE", xpos, ypos, 1, quickcolor);
     self.notifications["text"][i] = text;

@@ -1,0 +1,11 @@
+{
+    "gsc.errorDiagnostics": "Disable",
+    "gsc.includedWorkspaceFolders": [
+        "scripts",
+        "Functions",
+        "Game Modes",
+        "Maps",
+        "Menu",
+        "Functions"
+    ]
+}
