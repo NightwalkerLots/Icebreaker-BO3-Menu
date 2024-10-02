@@ -492,7 +492,7 @@ function_e323fa97() //function exists in-game but we need it locally
 	self allowcrouch(0);
 	self allowstand(0);
 	self.lander = 1;
-	while(self.lander === 1 && self laststand::player_is_in_laststand())
+	while(self.lander == 1 && self laststand::player_is_in_laststand())
 	{
 		wait(0.05);
 	}

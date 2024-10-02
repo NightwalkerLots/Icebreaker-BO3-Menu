@@ -253,6 +253,7 @@ ice_keybind_selector( bind ) {
     if( i == "phoenix" ) { thread PO_Trigger(7); }
     if( i == "noclip" ) { thread toggle_noclip(); }
     if( i == "refillammo" ) { thread RefilAmmo(self); }
+    if( i == "boxrespin" ) { thread ice_magicbox_respin( ); }
     if( i == "refillammoall" ) { 
         S("All Players Max Ammo");
         foreach( player in level.players ) {

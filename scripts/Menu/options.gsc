@@ -486,6 +486,7 @@ precacheoptions()
         AddSubmenu(menuId, "box_price", "[ ^5Box Price^7 ]", 3);
         AddSubmenu(menuId, "add_box_guns", "[ ^5Edit Box Guns^7 ]", 3);
         AddOption("Will make no weapons spawn until disabled", menuId, "Toggle Endless Wait Time", ::BoxEndlessWait, 1);
+        AddOption("Box will respin with new weapon\nUses Respin Cycle BGB code", menuId, "Force Respin", ::ice_magicbox_respin);
         AddOption("Mystery box no longer moves", menuId, "Disable Teddy Bear Pick", ::disable_joker);
         AddOption("Force the mystery box to move somewhere", menuId, "Trigger Box Migration", ::move_magic_box);
         AddOption("Teleport box you and then back", menuId, "Toggle Box TP to You", ::teleport_box);
@@ -1262,6 +1263,7 @@ precacheoptions3()
     {
         case "edit_keybinds":
         AddSubmenu(menuId, "powerup_binds", "[ ^5Spawn Powerups^7 ]");
+        AddSubmenu(menuId, "bgb_binds", "[ ^5Trigger BGB^7 ]");
         //AddOption("Developer test option", menuId, "Test", ::debug_keybind_current);
         AddOption("Change keybind to selected option", menuId, "Godmode to ^13", ::ice_keybind_changer, "3", "godmode");
         AddOption("Change keybind to selected option", menuId, "Godmode to ^12", ::ice_keybind_changer, "2", "godmode");
@@ -1271,14 +1273,19 @@ precacheoptions3()
         AddOption("Change keybind to selected option", menuId, "KillAura to ^12", ::ice_keybind_changer, "2", "killaura");
         AddOption("Change keybind to selected option", menuId, "+1000 Points to ^13", ::ice_keybind_changer, "3", "points");
         AddOption("Change keybind to selected option", menuId, "+1000 Points to ^12", ::ice_keybind_changer, "2", "points");
-        AddOption("Change keybind to selected option", menuId, "PhoenixUp to ^13", ::ice_keybind_changer, "3", "phoenix");
-        AddOption("Change keybind to selected option", menuId, "PhoenixUp to ^12", ::ice_keybind_changer, "2", "phoenix");
         AddOption("Change keybind to selected option", menuId, "NoClip to ^13", ::ice_keybind_changer, "3", "noclip");
         AddOption("Change keybind to selected option", menuId, "NoClip to ^12", ::ice_keybind_changer, "2", "noclip");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo to ^13", ::ice_keybind_changer, "3", "refillammo");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo to ^12", ::ice_keybind_changer, "2", "refillammo");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo All to ^13", ::ice_keybind_changer, "3", "refillammoall");
         AddOption("Change keybind to selected option", menuId, "RefillAmmo All to ^12", ::ice_keybind_changer, "2", "refillammoall");
+        break;
+
+        case "bgb_binds":
+        AddOption("Change keybind to selected option", menuId, "Respin Cycle to ^13", ::ice_keybind_changer, "3", "boxrespin");
+        AddOption("Change keybind to selected option", menuId, "Respin Cycle to ^12", ::ice_keybind_changer, "2", "boxrespin");
+        AddOption("Change keybind to selected option", menuId, "PhoenixUp to ^13", ::ice_keybind_changer, "3", "phoenix");
+        AddOption("Change keybind to selected option", menuId, "PhoenixUp to ^12", ::ice_keybind_changer, "2", "phoenix");
         break;
 
         case "powerup_binds":
@@ -1322,16 +1329,16 @@ precacheoptions3()
         break;
 
         case "uem_options":
-        AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");
+        if(icedev(self)) {AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");}
         if(icedev(self)) { AddSubmenu(menuId, "uem_stats", "[ ^5UEM Stat Edit^7 ]"); }
-        AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");
-        AddSubmenu(menuId, "uem_hats", "[ ^5UEM Apply Hats^7 ]");
+        if(icedev(self)) {AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");}
+        if(icedev(self)) {AddSubmenu(menuId, "uem_hats", "[ ^5UEM Apply Hats^7 ]");}
         AddOption("(Ultimate Experiance Mod)\nDropped Ammo Bags fly towards you", menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
-        AddOption("(Ultimate Experiance Mod)\nEarn 0.3 percent of Camo XP needed per kill", menuId, "Toggle UEM .3x Camo XP", ::uem_weap_xp_toggle);
+        if(icedev(self)) {AddOption("(Ultimate Experiance Mod)\nEarn 0.3 percent of Camo XP needed per kill", menuId, "Toggle UEM .3x Camo XP", ::uem_weap_xp_toggle);}
         AddOption("(Ultimate Experiance Mod)\nIncreased chance of XP Powerup dropping\nMust increase Powerup Drop chance via powerup options too", menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
         AddOption("(Ultimate Experiance Mod)\nForces a Extraction to happen. Better for saving stats", menuId, "Start UEM Exfil", ::uem_do_exfil);
-        AddOption("(Ultimate Experiance Mod)\nEnables list of mods the dev likes to use each match", menuId, "UEM Starter Pack", ::do_uem_starter_pack);
-        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Enables XP gain while using the menu", menuId, "UEM XP Protection", ::toggle_uem_xp_overide);
+        if(icedev(self)) {AddOption("(Ultimate Experiance Mod)\nEnables list of mods the dev likes to use each match", menuId, "UEM Starter Pack", ::do_uem_starter_pack);}
+        if(icedev(self)) {AddOption("(Ultimate Experiance Mod)\nDeveloper only. Enables XP gain while using the menu", menuId, "UEM XP Protection", ::toggle_uem_xp_overide);}
         break;
 
         case "uem_hats":

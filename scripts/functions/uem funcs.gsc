@@ -112,14 +112,6 @@ ice_uem_xp_overide_logic( player ) {
     }
 }
 
-ice_uem_lockXP( player ) {
-    while( !isDefined( player.var_d27d944e ) ) wait 1;
-    player waittill("ice_actor_killed");
-    wait 2;
-    player.ice_xp_cap = player.var_b74a3cd1["xp"];
-    SD("uem XP cap was defined");
-}
-
 ice_test_uem_xpprint(  ) {
     i = self.var_b74a3cd1["xp"];
     self iPrintLnBold(i);
@@ -243,7 +235,7 @@ uem_ammo_yeet( player = self ) {
             scriptmodels = getentarray("script_model", "classname");
             get_drops = util::get_array_of_closest( player.origin, scriptmodels, undefined, undefined, 800 );
             foreach( drop in get_drops ) {
-                if(drop.model === "zmu_ammo_pack") {
+                if(drop.model == "zmu_ammo_pack") {
                     drop thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
                     drop.trigger_touch thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );
                     drop.trigger_use thread moveToOriginOverTime( player.origin + (0,0,10), .6, player, (0,0,10) );

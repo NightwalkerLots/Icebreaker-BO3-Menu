@@ -203,7 +203,7 @@ ice_ChooseHuntOrigin(bot) {
     foreach(var_dbd59eb2 in var_46b9bbf8)
     {
         n_script_int = bot getentitynumber() + 1;
-        if(var_dbd59eb2.script_int === n_script_int)
+        if(var_dbd59eb2.script_int == n_script_int)
         {
             custon_origin = var_dbd59eb2;
         }

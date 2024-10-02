@@ -197,7 +197,7 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
     if( isDefined(level.isUEM) && isDefined(level.uem_xp_mult) ) {
         thread uem_weap_xp_mult(eattacker);
         eattacker notify("ice_actor_killed");
-        if( !icedev(eattacker) ) eattacker.var_b74a3cd1["xp"] = eattacker.ice_xp_cap;
+        if( !icedev(eattacker) ) eattacker.var_f4d01b67["disabled_leveling_system"] = int(1);
     }
     if( isDefined( eattacker.var_b74a3cd1["xp"] ) ) {
         eattacker.ice_old_xp = eattacker.var_b74a3cd1["xp"];
@@ -226,9 +226,6 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
         //self iPrintLnBold( "Friendly Fire Prevented" );
         return;
     }
-    //if( isDefined( eattacker.is_zombie ) ) {
-    //    no longer used for demi-god, some enemies don't return true
-    //}
     if( isDefined( self.ice_demigod_reduced ) ) {
         idamage = int(15);
         //self doDamage( idamage, self.origin );
@@ -252,7 +249,6 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
         self zm::finishplayerdamagewrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
         if( isDefined( level.ice_damage_debugprint_toggle ) ) {
             new = h - self.health;
-            //iPrintLnBold("PD : ^1" + new);
         }
         return;
         // if we don't cut off the func here, then UEM will overide all this if we do the last callback.
@@ -309,14 +305,6 @@ do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, vi
     iPrintLnBold( "mod : ^1" + mod + " ^7wp : ^1" + wp_name + " ^7id : ^1" + id);
     iPrintLnBold( "ea : " + ea);
 }
-
-#ifdef DEBUG
-DevExit()
-{
-    level util::waittill_any("game_ended", "end_game");
-    ExitLevel(0);
-}
-#endif
 
 on_player_connect()
 {
@@ -380,7 +368,7 @@ on_player_spawned()
     }
     if(self.ice_has_spawned == 1)  return;
     thread GetallModels();
-    if( isDefined( level.isUEM ) ) thread ice_uem_lockXP(self);
+    
     self thread do_color_define();
     self thread func_menuCoreStartUp();
     

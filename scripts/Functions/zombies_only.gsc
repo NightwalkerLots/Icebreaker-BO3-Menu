@@ -33,6 +33,7 @@
 #include scripts\shared\system_shared;
 #include scripts\shared\damagefeedback_shared;
 #include scripts\shared\bots\_bot;
+#include scripts\zm\_zm_unitrigger;
 
 #ifdef ZM
 InfinitePowerupToggle()
@@ -157,6 +158,43 @@ BoxEndlessWait(value)
         level notify("boxforever");
         S("Mystery Box wait set to normal");
     }
+}
+
+ice_magicbox_respin(  ) {
+    for(i = 0; i < level.chests.size; i++)
+	{
+		chest = level.chests[i];
+		if(isdefined(chest.zbarrier.weapon_model) && isdefined(chest.chest_user) && self == chest.chest_user)
+		{
+			chest thread ice_function_7a5dc39b(self);
+		}
+	}
+}
+
+
+ice_function_7a5dc39b(player) //copy of built in from _zm_bgb_respin_cycle.gsc
+{
+	self.zbarrier clientfield::increment("zm_bgb_respin_cycle");
+	if(isdefined(self.zbarrier.weapon_model))
+	{
+		self.zbarrier.weapon_model notify("kill_respin_think_thread");
+	}
+	self.no_fly_away = 1;
+	self.zbarrier notify("box_hacked_respin");
+	self.zbarrier playsound("zmb_bgb_powerup_respin");
+	self thread zm_unitrigger::unregister_unitrigger(self.unitrigger_stub);
+	zm_utility::play_sound_at_pos("open_chest", self.zbarrier.origin);
+	zm_utility::play_sound_at_pos("music_chest", self.zbarrier.origin);
+	self.zbarrier thread zm_magicbox::treasure_chest_weapon_spawn(self, player);
+	self.zbarrier waittill("randomization_done");
+	self.no_fly_away = undefined;
+	if(!level flag::get("moving_chest_now"))
+	{
+		self.grab_weapon_hint = 1;
+		self.grab_weapon = self.zbarrier.weapon;
+		self thread zm_unitrigger::register_static_unitrigger(self.unitrigger_stub, zm_magicbox::magicbox_unitrigger_think);
+		self thread zm_magicbox::treasure_chest_timeout();
+	}
 }
 
 boxforever()

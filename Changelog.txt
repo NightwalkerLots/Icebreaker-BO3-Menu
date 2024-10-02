@@ -190,13 +190,15 @@ ICE V4.1
 + Added "remove bgb" to client options (developer only)
 + Added endless mystery box wait time
 + Added bow step options for Der Eisendrache (credit to zomboss & CF4)
-+ Added options to apply any hat to your character from UEM
++ Added options to apply any hat to your character from UEM (developer only)
 + Added Rainbow Menu Title Option
 + Added "trigger soul boxes" into origins map options (credit to zomboss)
 + Added "Trigger all shootables" to new custom map submenu (may not work for all maps)
 + Added FX for all Teleport options
++ Added option for Respin Mystery Box in Map -> MysteryBox Options (can also be set to custom binds as Recycle Spin option)
 + Added Powerup Vacuum to misc -> trigger gums menu
 + Changed Infinite Ammo in basic options to also include grenades/tacticals
++ Changed all UEM options that would allow XP progression or allow access to UEM paid content to not populate without developer access
 + Changed powerup notifications from a looping function to a callback overide
 + Changed some options that included raw game IDs to display cleaner
 + Changed Distract Nades to kill zombies on explosion way faster
@@ -226,8 +228,6 @@ ICE V4.1
 
 
 == Things i want to workout ==
-// add gobble gum script to quick binds that rerolls the magic box
 // icebreaker 4.1 commit can be ported to ps4
 // Make other crosshairs like shaders or text faces 
-// submenu for custom menu color 
 // option to have endless drops per round    zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 4);
