@@ -370,6 +370,39 @@ ice_shader_savestate_debug(  ) {
     iPrintLnBold( "State Saved :^1 " + d + " ^7Saved As :^1 " + saved + " ^7Self Var :^1 " + v );
 }
 
+ice_init_buildables() {
+    foreach(craftable in level.zombie_include_craftables) {
+        _a112 = craftable.a_piecestubs;
+        _k112 = getFirstArrayKey(_a112);
+        while (isDefined(_k112)) {
+            s_piece = _a112[_k112];
+            id_string = undefined;
+            client_field_val = undefined;
+            if (isDefined(s_piece.client_field_id)) {
+                id_string = s_piece.client_field_id;
+                client_field_val = id_string;
+            } else if (isDefined(s_piece.client_field_state)) {
+                id_string = "gem";
+                client_field_val = s_piece.client_field_state;
+            }
+            tokens = strtok(id_string, "_");
+            display_string = "piece";
+            _a134 = tokens;
+            _k134 = getFirstArrayKey(_a134);
+            while (isDefined(_k134)) {
+                token = _a134[_k134];
+                if (token != "piece" && token != "staff" && token != "zm") {
+                    display_string = (display_string + "_") + token;
+                }
+                _k134 = getNextArrayKey(_a134, _k134);
+            }
+            level.cheat_craftables["" + client_field_val] = s_piece;
+            s_piece.waste = "waste";
+            _k112 = getNextArrayKey(_a112, _k112);
+        }
+    }
+}
+
 // [CALLER] none
 // [array] array to clean
 // Remove any undefined values from an array and return the new array.

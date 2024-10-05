@@ -100,6 +100,7 @@ init()
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
+    level.get_player_weapon_limit = ::maxweaponschecker;
 
 
 
@@ -113,6 +114,48 @@ init()
     thread SeriousUtil();
     thread ice_ondefaultmap();
     thread weapon_bought_listener(); 
+    thread ice_init_buildables();
+}
+
+maxweaponschecker(player) { // modified from Catalyst Menu
+    if(!isdefined(player)) 
+        return 0;
+    if(!isDefined(level.additionalprimaryweapon_limit)) level.additionalprimaryweapon_limit = 3;
+    
+    if(isdefined(player.altbody) && player.altbody)
+        return 16;
+
+    if(!isdefined(level.maxweaponsarray[player GetEntityNumber()])) // defaults set
+    {
+        if( player IsHost() ) {
+            if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
+                if( level.additionalprimaryweapon_limit <= 5 ) return 5;
+                else { return level.additionalprimaryweapon_limit; }
+            } else {
+                return 5;
+            }
+        }
+        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
+            if( level.maxweaponsarray[player GetEntityNumber()] >= level.additionalprimaryweapon_limit ) {
+                return level.maxweaponsarray[player GetEntityNumber()];
+            } else {
+                return level.additionalprimaryweapon_limit;
+            }
+        }
+        return 2;
+    } else {
+        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy
+            if( level.maxweaponsarray[player GetEntityNumber()] >= level.additionalprimaryweapon_limit ) {
+                if( player IsHost() && ( level.maxweaponsarray[player GetEntityNumber()] <= 5 ) ) {
+                    return 5;
+                }
+                return level.maxweaponsarray[player GetEntityNumber()];
+            } else {
+                return level.additionalprimaryweapon_limit;
+            }
+        }
+    }
+    return level.maxweaponsarray[player GetEntityNumber()];
 }
 
 init_pu_grab_overide() { // needs to run after init to properly overide the maps custom pu func
@@ -272,7 +315,9 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
         if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self, smeansofdeath); }
         if( isDefined( self.ice_isBoss ) ) { 
             iPrintLnBold("Boss Health : ^1" + self.health); 
-            if( isPlayer(eattacker) ) idamage = 10;
+            if( isPlayer(eattacker) ) {
+                if( idamage >= 1000 ) idamage = 1000;
+            }
         }
         if( isDefined( eattacker.ice_isguard ) ) { idamage = (self.maxhealth * 2); }
     }

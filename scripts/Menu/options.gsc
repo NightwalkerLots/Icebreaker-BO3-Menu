@@ -117,6 +117,8 @@ precacheoptions()
         break;
 
         case "map_progress":
+        AddSubmenu(menuId, "collect_craftable", "[ ^5Collect Parts^7 ]", undefined, 2);
+        AddSubmenu(menuId, "collect_buildable", "[ ^5Collect Buildables^7 ]", undefined, 2);
         AddOption("Won't Skip CoolDown Unfortunately", menuId, "Link Teleporter", ::theater_link_tp);
         AddOption("Shield Parts, Staff Parts, ect...", menuId, "Give all Buildables", ::giveallbuildable);
         AddOption("Ritual Worms, Staff Crystals, Summoning Key, ect...", menuId, "Collect All Parts", ::CollectParts);
@@ -124,6 +126,26 @@ precacheoptions()
         AddOption("But not all doors", menuId, "Open All Debris", ::OpenAllDebris);
         AddOption("should work for all maps including custom", menuId, "Turn On Power", ::AllPower);
         AddOption("Needed for maps like SOE & origins", menuId,"Enable Solo Easter Egg", ::SoloEE, self);
+        break;
+
+        case "collect_craftable":
+        foreach(s_craftable in level.zombie_include_craftables)
+        {
+            foreach(s_piece in s_craftable.a_piecestubs)
+            {
+                if(isdefined(s_piece.pieceSpawn))
+                    AddOption("Collect the selected piece", menuId, s_piece.piecename, zm_craftables::player_take_piece, s_piece.pieceSpawn);
+            }
+        }
+        break;
+
+        case "collect_buildable":
+        foreach(key in getArrayKeys(level.cheat_craftables)) {
+            piece_spawn = level.cheat_craftables[key].piecespawn;
+            if (isDefined(piece_spawn)) {
+                AddOption("Collect the selected piece", menuId, CleanString(piece_spawn.modelname), zm_craftables::player_take_piece, piece_spawn);
+            }
+        }
         break;
         
         case "pap_options_timeout":
@@ -1364,6 +1386,7 @@ precacheoptions3()
         break;
 
         case "uem_debug":
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only.", menuId, "Upload Stats", ::uem_upload_stats);
         AddOption("(Ultimate Experiance Mod)\nDeveloper only. Give 100 Camo XP to current weapon", menuId, "Give UEM Camo XP", ::uem_give_weap_xp);
         AddOption("(Ultimate Experiance Mod)\nDeveloper debug option", menuId, "UEM XP Pause Detection", ::ice_uem_xpfreeze_print_toggle);
         AddOption("(Ultimate Experiance Mod)\nDeveloper debug option", menuId, "UEM XP Monitor Print", ::ice_uem_xp_monitor);

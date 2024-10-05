@@ -1,3 +1,5 @@
+
+#include scripts\zm\_zm_stats;
 ice_uem_xp_monitor( player = self ) {
     if( !isDefined( player.var_b74a3cd1["xp"] ) ) {
         S("UEM is not loaded");
@@ -22,6 +24,23 @@ ice_uem_xp_monitor( player = self ) {
         player.ice_uem_var["old_xp"] = player.var_b74a3cd1["xp"];
         wait 0.01;
     }
+}
+
+uem_upload_stats(  ) {
+    players = getplayers();
+    uploadstats();
+    
+    zm_stats::update_players_stats_at_match_end(players);
+	zm_stats::update_global_counters_on_match_end();
+	zm::upload_leaderboards();
+    foreach( p in level.players ) {
+        p luinotifyevent("spx_weapon_save_data", 2, level.var_e2a6fd15["savedata"], 1);
+        p luinotifyevent("spx_weapon_save_data", 2, level.var_e2a6fd15["savedatabackupfirst"], 1);
+        p luinotifyevent("spx_weapon_save_data", 2, level.var_e2a6fd15["savedatabackup"], 1);
+    }
+    SD("UEM stats uploaded");
+    
+	//recordGameResult("draw");
 }
 
 toggle_uem_xp_overide() {
@@ -372,6 +391,29 @@ function_1c1990e8(weapon) // utility function UEM uses for XP camo shit
 		}
 	}
 	return undefined;
+}
+
+function_9c955ddd() // uem upgrade camo util function
+{
+	weap = self getcurrentweapon();
+	weapon = zm_weapons::get_upgrade_weapon(weap, 0);
+	if(isdefined(level.aat_in_use) && level.aat_in_use)
+	{
+		self thread aat::acquire(weapon);
+	}
+	weapon.camo_index = self zm_weapons::get_pack_a_punch_weapon_options(weapon);
+	self takeweapon(weap);
+	self giveweapon(weapon, weapon.camo_index);
+	if(self hasperk("specialty_extraammo"))
+	{
+		self givemaxammo(weapon);
+	}
+	else
+	{
+		self givestartammo(weapon);
+	}
+	self switchtoweapon(weapon);
+	zm_utility::play_sound_at_pos("zmb_perks_packa_ready", self);
 }
 
 function_e5bef058(var_4c25c2f2) // hopes of getting uem camos to save after unlocking

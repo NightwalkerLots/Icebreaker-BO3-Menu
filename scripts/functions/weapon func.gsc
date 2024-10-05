@@ -18,23 +18,6 @@
 #define aat_glob = self.aat_glob;
 #define aat_at = self.aat_at;
 
-maxweaponschecker(player)
-{
-    if(!isdefined(player)) 
-        return 0;
-    
-    if(isdefined(player.altbody) && player.altbody)
-        return 16;
-
-    if(!isdefined(level.maxweaponsarray[player GetEntityNumber()]))
-    {
-        if ( player hasperk( "specialty_additionalprimaryweapon" ) )
-            return 3;
-        return 2;
-    }
-    return level.maxweaponsarray[player GetEntityNumber()];
-}
-
 award_weapon(weapon)
 {
     ice_uem_xp_disable( self );
@@ -977,4 +960,21 @@ ice_sethitmarker_color( player = self, mode = "normal", color = (0,0,0), coloral
         player.ice_hitmarker_color = "rainbow";
         S(player.name + "'s HitMarker Color set to " + coloralias);
     }
+}
+
+ice_test_weaponlimit( limit ) { //changes the weapon limit given by mulekick
+    level.additionalprimaryweapon_limit = limit;
+    S("Weapon limit to ^1" + limit);
+}
+
+SetMaxWeapons(player, number)
+{
+    if(!isdefined(player))
+        return;
+
+    if(!isdefined(level.maxweaponsarray))
+        level.maxweaponsarray = [];
+    
+    level.maxweaponsarray[player GetEntityNumber()] = number;
+    S("Player has been allowed ^2" + number + "^7 weapons");
 }

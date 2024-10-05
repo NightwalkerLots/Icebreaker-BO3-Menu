@@ -14,12 +14,28 @@ precache_weapons() {
         AddSubmenu(menuId, "nades", "[ ^5Give Grenades^7 ]");
         AddSubmenu(menuId, "weap_projectile", "[ ^5Projectile Menu^7 ]");
         AddSubmenu(menuId, "wonder_toggles", "[ ^5Wonder Toggles^7 ]");
+        AddSubmenu(menuId, "additionalprimaryweapon_limit", "[ ^5MuleKick Weapon Limit^7 ]");
+        AddSubmenu(menuId, "self_weapon_limit", "[ ^5Personal Weapon Limit^7 ]");
         AddSubmenu(menuId, "dvar_player_clipSizeMultiplier", "[ ^5Clip Size Multiplier^7 ]");
         AddSubmenu(menuId, "weapon_damage_custom_self", "[ ^5Set Weapon Damage^7 ]");
         AddSubmenu(menuId, "weapon_damage_mult_global", "[ ^5Set Weapon Damage Multiplier^7 ]");
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
         AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
         AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "self_weapon_limit":
+        for(h = 2; h <= 15; h += 1)
+        {
+            AddOption("Set Personal Max Primary Weapons Limit", menuId, "Set Weapon Limit to " + h, ::SetMaxWeapons, self, h);
+        }
+        break;
+
+        case "additionalprimaryweapon_limit":
+        for(h = 3; h <= 15; h += 1)
+        {
+            AddOption("Set Max Primary Weapons Limit\nRequires MuleKick", menuId, "Set Weapon Limit to " + h, ::ice_test_weaponlimit, h);
+        }
         break;
 
         case "give_weapons":

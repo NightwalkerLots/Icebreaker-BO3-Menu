@@ -2228,10 +2228,10 @@ SpawnZombieArray(player, count = 0)
 }
 
 SpawnBossZomb(player = self) {
-    thread KillAllZombies();
+    //thread KillAllZombies();
     //SimpleToggle( "No Zombie Spawns", serious::ToggleZombSpawns, serious::ToggleZombSpawns );
-    level waittill("ice_allzkilled");
-    level.zombie_total = 0;
+    //level waittill("ice_allzkilled");
+    //level.zombie_total = 0;
     thread SpawnZombie(player, true);
     iPrintLnBold("ZOMBIE BOSS SPAWNED ^7!");
 }
@@ -2285,12 +2285,19 @@ SpawnZombie(player, boss = false)
         ai.find_flesh_struct_string = "find_flesh";
         ai doDamage(1, ai.origin, player);
         if(boss == true) {
-            health = ( 500 * get_roundnumber() );
+            health = ( 5000 * get_roundnumber() );
             ai.maxhealth    = health;
             ai.health       = health;
             ai.ice_isBoss   = true;
             ai.allowpain    = false;
             ai.no_gib       = true; 
+            ai.lightning_chain_immune = 1;
+            ai.ignore_round_robbin_death = 1;
+            ai.is_immune_to_knockdown = 1;
+            ai.ignoresuppression = 1;
+            ai thread clientfield::set( "zm_aat_turned", 1 );
+            ai zombie_utility::set_zombie_run_cycle("sprint");
+            ai.ice_turned = true;
             while( isDefined(ai) ) wait 0.5;
             iPrintLnBold("Boss Defeated!");
         }
@@ -4032,44 +4039,14 @@ giveallbuildable() {
     }
     if (!isDefined(level.cheat_craftables)) {
         level.cheat_craftables = [];
+        ice_init_buildables();
     }
-    foreach(craftable in level.zombie_include_craftables) {
-        _a112 = craftable.a_piecestubs;
-        _k112 = getFirstArrayKey(_a112);
-        while (isDefined(_k112)) {
-            s_piece = _a112[_k112];
-            id_string = undefined;
-            client_field_val = undefined;
-            if (isDefined(s_piece.client_field_id)) {
-                id_string = s_piece.client_field_id;
-                client_field_val = id_string;
-            } else if (isDefined(s_piece.client_field_state)) {
-                id_string = "gem";
-                client_field_val = s_piece.client_field_state;
-            }
-            tokens = strtok(id_string, "_");
-            display_string = "piece";
-            _a134 = tokens;
-            _k134 = getFirstArrayKey(_a134);
-            while (isDefined(_k134)) {
-                token = _a134[_k134];
-                if (token != "piece" && token != "staff" && token != "zm") {
-                    display_string = (display_string + "_") + token;
-                }
-                _k134 = getNextArrayKey(_a134, _k134);
-            }
-            level.cheat_craftables["" + client_field_val] = s_piece;
-            s_piece.waste = "waste";
-            _k112 = getNextArrayKey(_a112, _k112);
-        }
-    }
-    foreach(key in getArrayKeys(level.cheat_craftables)) {
+    foreach(key in getArrayKeys(level.cheat_craftables)) {  
         piece_spawn = level.cheat_craftables[key].piecespawn;
         if (isDefined(piece_spawn)) {
             self zm_craftables::player_take_piece(piece_spawn);
         }
     }
 }
-
 
 #endif

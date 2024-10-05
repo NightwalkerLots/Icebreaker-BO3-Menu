@@ -195,6 +195,8 @@ ICE V4.1
 + Added "trigger soul boxes" into origins map options (credit to zomboss)
 + Added "Trigger all shootables" to new custom map submenu (may not work for all maps)
 + Added FX for all Teleport options
++ Added ability to set Custom Weapon Limit in Weapons Menu (Requires MuleKick)
++ Added ability to collect parts and buildibles individually through Map Progress menu
 + Added option for Respin Mystery Box in Map -> MysteryBox Options (can also be set to custom binds as Recycle Spin option)
 + Added Powerup Vacuum to misc -> trigger gums menu
 + Changed Infinite Ammo in basic options to also include grenades/tacticals
@@ -231,3 +233,18 @@ ICE V4.1
 // icebreaker 4.1 commit can be ported to ps4
 // Make other crosshairs like shaders or text faces 
 // option to have endless drops per round    zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 4);
+// level.zombie_vars["zombie_perk_juggernaut_health"] // make super jug with this
+
+// Test to make sure personal weapon limit can't go below mulekick one
+// test to make sure mulekick limit gets set when having the perk
+// set player's individual weapon limit
+
+=== AI Generated Ideas ===
+Enhanced Power-ups: Extend durations or modify effects. Imagine a "Firesale" that not only lasts longer but also reduces the cost of certain weapons even more drastically.
+Custom Challenges: Introduce new in-game challenges, like getting a certain number of headshots within a time limit for an extra reward.
+AI Behavior Tweaks: Modify zombie behavior patterns. For instance, a “Hyper Aggression” mode where zombies become faster and more relentless for a brief period.
+Weapon Modifications: Adjust weapon stats dynamically. If a player is struggling, temporarily increase the damage or decrease the reload time of their weapon.
+Temporary Abilities: Activate temporary abilities like increased speed, double points, or improved health regeneration using existing mechanics.
+Scavenger Hunts: Set up mini scavenger hunts using existing in-game assets, where players collect items for bonuses or unlock new areas.
+Dynamic Environmental Changes: Change environmental aspects such as lighting or weather, adding fog or darkness to increase difficulty.
+Random Power Boost: One zombie per wave gets a random power boost, like increased health, speed, or resistance to certain weapons.
