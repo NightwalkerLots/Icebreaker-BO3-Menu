@@ -105,7 +105,7 @@ S(i, sound = true)
             return;
         }
         self thread lui_draw(i);
-        if(sound == true) self playsound("zmb_powerup_grabbed");
+        if(sound == true) self playsound("zmb_powerup_grabbed");  
     }
 }
 
@@ -218,6 +218,7 @@ Display_maybe_message( method = "print" ) {
 
     if( method == "print" ) printforall(i);
     if( method == "hint" ) CustomHintText(i);
+
 }
 
 Display_Random_ModMessage( method = "print" ) {

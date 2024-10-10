@@ -976,5 +976,6 @@ SetMaxWeapons(player, number)
         level.maxweaponsarray = [];
     
     level.maxweaponsarray[player GetEntityNumber()] = number;
-    S("Player has been allowed ^2" + number + "^7 weapons");
+    S(CleanName(player.name) + " has been allowed ^2" + number + "^7 weapons");
+
 }

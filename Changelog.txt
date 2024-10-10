@@ -162,7 +162,7 @@ ICE V4.1
 - Fixed UEM Rank XP Multipler not being developer only (Regular XP gain is supposed to be disabled)
 - Fixed UEM Disable not working correctly for all players
 
-4.8 ( Public Build )
+4.8 
 + Added Automated Account Recovery Script in Personal -> Stats
 + Added new KeyBind Options
 + Added more options to be available for other players (no spread, Super Melee, Rapid Fire, ect..)
@@ -172,7 +172,7 @@ ICE V4.1
 - Changed "Fuck Their Game" Troll option to developer only
 - Removed the "Zod Hot Fix" Debug Message when playing on SOE
 
-4.9 ( Dev Build )
+4.9 ( Public Build )
 + Added a feature that force-closes the menu when pressing sprint key
 + Added Cinimatic Camera mode in misc menu. Good for getting map shots. ( glorified noclip with no hud or weapons / same controls )
 + Added Zombie ESP (all players will see this)
@@ -196,6 +196,7 @@ ICE V4.1
 + Added "Trigger all shootables" to new custom map submenu (may not work for all maps)
 + Added FX for all Teleport options
 + Added ability to set Custom Weapon Limit in Weapons Menu (Requires MuleKick)
++ Added ability to set Personal Weapon Limit (Will be default of 5 for the host, will overide Mulekick weapon limit if you get the perk and a custom mulekick limit wasn't set)
 + Added ability to collect parts and buildibles individually through Map Progress menu
 + Added option for Respin Mystery Box in Map -> MysteryBox Options (can also be set to custom binds as Recycle Spin option)
 + Added Powerup Vacuum to misc -> trigger gums menu
@@ -208,6 +209,7 @@ ICE V4.1
 + Changed all versions of the Lil Arnie and Monkey Bomb spawn options to only show if they are loaded by the map
 + Changed the "kill player" option to be in client troll options instead of control options
 + Changed the Bot AI behavior messages to be debug messages instead
++ Changed Logic for spawning Zombie Boss via Zombie Fun Options
 + Changed NoTarget to bypass UEM not giving XP while enabled ( developer only )
 + Chanded Quick bind menu to open with "Sprint + Aim" instead (stops throwing your monkeys when trying to open this)
 + Reorganzied the Menu Customization Options
@@ -235,9 +237,6 @@ ICE V4.1
 // option to have endless drops per round    zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 4);
 // level.zombie_vars["zombie_perk_juggernaut_health"] // make super jug with this
 
-// Test to make sure personal weapon limit can't go below mulekick one
-// test to make sure mulekick limit gets set when having the perk
-// set player's individual weapon limit
 
 === AI Generated Ideas ===
 Enhanced Power-ups: Extend durations or modify effects. Imagine a "Firesale" that not only lasts longer but also reduces the cost of certain weapons even more drastically.

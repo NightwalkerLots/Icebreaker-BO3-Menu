@@ -159,10 +159,11 @@ AddClientMenu(menu)
         AddOption("Apply option to player", menu, "Toggle Snail Aura", ::ice_snail_zombies, player);
         break;
         
-        case "player_weapons":
+        case "player_weapons": 
             AddSubmenu(menu, mToClient("give_custom_standard_other", client), "[ ^5Non-Updgraded^7 ]", player);
             AddSubmenu(menu, mToClient("give_custom_upgraded_other", client), "[ ^5Upgraded^7 ]", player);
             AddSubmenu(menu, mToClient("weapon_damage_custom_player", client), "[ ^5Set Weapon Damage^7 ]", player);
+            AddSubmenu(menu, mToClient("player_weapon_limit", client), "[ ^5Set Weapon Limit^7 ]", player);
             AddSubmenu(menu, mToClient("player_hmColor", client), "[ ^5Set HitMarker Color^7 ]", player);
             AddOption("pack a punch player's current weapon", menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
             AddOption("(Ultimate Experiance Mod)\nUpgrade player's current weapon enchantment", menu, "UEM Upgrade Weapon", ::uem_pack_weapon, player);
@@ -263,6 +264,13 @@ AddClientMenu(menu)
         AddOption(undefined, menu, "RubberBand", ::ice_rubberband, player);
         AddOption(undefined, menu, "Puppet Mode", serious::SimpleToggle, "Puppet Mode", serious::Puppet, undefined, player, self);
         AddOption(undefined, menu, "Lag Switch", serious::SimpleToggle, "Lag Switch", serious::LagSwitch, undefined, player);
+        break;
+
+        case "player_weapon_limit":
+        for(h = 2; h <= 15; h += 1)
+        {
+            AddOption("Set Personal Max Primary Weapons Limit", menu, "Set Weapon Limit to " + h, ::SetMaxWeapons, player, h);
+        }
         break;
 
         case "cli_input_toggles":
