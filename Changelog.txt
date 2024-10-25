@@ -1,4 +1,4 @@
-ICE V4.0 ( First Free Release Outside of IL 8/19/23 )
+ICE V 4.0 ( First Free Release Outside of IL 8/19/23 )
 
 - Added Widows Wine Nades in weapon options
 - Added Sound Options in host menu
@@ -39,7 +39,7 @@ ICE V4.0 ( First Free Release Outside of IL 8/19/23 )
 - Re-Organized Map Menu
 - The quick mods UI now only shows what main mods are on. And auto-resizes based on how many options are enabled
 
-ICE V4.1  
+ICE V 4.1  
 
 - Added Anti-Detection Options - Found in Basic Menu (Prevents Maps or Experience Mods from disabling options like godmode)
 - Added Drinking Protection to Basic options
@@ -157,7 +157,7 @@ ICE V4.1
 4.7 
 + Added new StartUp pack for flaky in Personal -> Dev Starter
 + Fixed some things not initializing fast enough on map start up
-+ Fixed a bug in v4.6 that had a chance for the map to crash on start-up
++ Fixed a bug in v 4.6 that had a chance for the map to crash on start-up
 - Locked UEM Camo XP to Developer Only
 - Fixed UEM Rank XP Multipler not being developer only (Regular XP gain is supposed to be disabled)
 - Fixed UEM Disable not working correctly for all players
@@ -230,20 +230,19 @@ ICE V4.1
 - Removed Powerup Grabbed Notifications if grabbed by the host ( prevents string buffer getting too large )
 - Removed "player paid points" notifications ( prevents string buffer getting too large )
 
+5.0 ( Dev Build )
++ Added zombie sprinters to zombie speed menus
++ Added more title shaders (taken from our frostbite menu)
++ Added Menu Open, close, and selection sound options
++ Added Options for Pegasus Mod from Steam Workshop ( Credit to Zomboss for most functions )
++ Added Summon Margwa into SOE Map options
++ Changed UI format of the menu to display more options at once
++ Changed level sounds options to be in misc menu
++ Changed default modded weapon limit to 3 instead of 5
++ Changed Shift to Close to be off by default wit optional toggle in menu options
++ Changed Fast Menu open bind to be editable
++ Fixed an issue that would cause menu controls intructions loop to bug out
+- Removed
 
-== Things i want to workout ==
-// icebreaker 4.1 commit can be ported to ps4
-// Make other crosshairs like shaders or text faces 
-// option to have endless drops per round    zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 4);
-// level.zombie_vars["zombie_perk_juggernaut_health"] // make super jug with this
-
-
-=== AI Generated Ideas ===
-Enhanced Power-ups: Extend durations or modify effects. Imagine a "Firesale" that not only lasts longer but also reduces the cost of certain weapons even more drastically.
-Custom Challenges: Introduce new in-game challenges, like getting a certain number of headshots within a time limit for an extra reward.
-AI Behavior Tweaks: Modify zombie behavior patterns. For instance, a “Hyper Aggression” mode where zombies become faster and more relentless for a brief period.
-Weapon Modifications: Adjust weapon stats dynamically. If a player is struggling, temporarily increase the damage or decrease the reload time of their weapon.
-Temporary Abilities: Activate temporary abilities like increased speed, double points, or improved health regeneration using existing mechanics.
-Scavenger Hunts: Set up mini scavenger hunts using existing in-game assets, where players collect items for bonuses or unlock new areas.
-Dynamic Environmental Changes: Change environmental aspects such as lighting or weather, adding fog or darkness to increase difficulty.
-Random Power Boost: One zombie per wave gets a random power boost, like increased health, speed, or resistance to certain weapons.
+== Dev TODO ==
+-

@@ -22,6 +22,8 @@ precacheoptions()
         AddSubmenu(menuId, "misc", "[ ^5Misc Options^7 ]", undefined, 3);
         AddSubmenu(menuId, "map_options", "[ ^5Map Options^7 ]", undefined, 3);
         AddSubmenu(menuId, "menu_options", "[ ^5Menu Options^7 ]", undefined, 1);
+        if( level.isUEM == true ) AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
+        if( isDefined(level.var_48258012) ) AddSubmenu(menuId, "pegasus_options", "[ ^5Pegasus Options^7 ]");
         AddSubmenu(menuId, "hostmenu", "[ ^5Host Menu^7 ]", undefined, 4);
         break;
 
@@ -239,16 +241,40 @@ precacheoptions()
         case "menu_options":
         AddSubmenu(menuId, "menu_cosmetics", "[ ^5Cosmetic / Appearance^7 ]");
         AddSubmenu(menuId, "edit_keybinds", "[ ^5Edit Quick Binds^7 ]");
+        AddSubmenu(menuId, "edit_keybinds_fastmenu", "[ ^5Edit FastMenu Binds^7 ]");
+        AddSubmenu(menuId, "menu_select_sounds", "[ ^5Set Selection Sound^7 ]");
+        AddSubmenu(menuId, "menu_open_sounds", "[ ^5Set Open Sound^7 ]");
+        AddSubmenu(menuId, "menu_close_sounds", "[ ^5Set Close Sound^7 ]");
         AddSubmenu(menuId, "mini_games", "[ ^5Mini Games^7 ]");
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
         AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
-        AddSubmenu(menuId, "menu_when_open", "[ ^5When-Menu-Open Options^7 ]");
+        AddSubmenu(menuId, "menu_when_open", "[ ^5Menu Features^7 ]");
         AddSubmenu(menuId, "menu_protections_while_open", "[ ^5While-Open Protections^7 ]");
-        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
-        AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
-        AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
-        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
         AddOption("No clue", menuId, "Toggle DoF Info", ::DoFInfo);
+        break;
+
+        case "edit_keybinds_fastmenu":
+        for( i = 0; i <= level.ice_binds_array.size; i++ ) {
+        AddOption("Set second bind for Fast Menu", menuId, MakeLocalizedString(level.ice_bind_string[i]), ::ChangeFastBind, level.ice_binds_array[i]);
+        }
+        break;
+
+        case "menu_open_sounds":
+        foreach( sound in level.ice_menusounds ) {
+        AddOption("Set sound that plays when opening menu", menuId, CleanString(sound), ::ChangeOpenSound, sound);
+        }
+        break;
+
+        case "menu_close_sounds":
+        foreach( sound in level.ice_menusounds ) {
+        AddOption("Set sound that plays when closing menu", menuId, CleanString(sound), ::ChangeCLoseSound, sound);
+        }
+        break;
+
+        case "menu_select_sounds":
+        foreach( sound in level.ice_menusounds ) {
+        AddOption("Set sound that plays when selecting an option", menuId, CleanString(sound), ::ChangeSelectSound, sound);
+        }
         break;
 
         case "menu_protections_while_open":
@@ -270,29 +296,41 @@ precacheoptions()
         break;
 
         case "menu_icon_shader_edit":
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 1", ::ice_change_menu_shaders, "menu_zm_rank_1");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 2", ::ice_change_menu_shaders, "menu_zm_rank_2");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 3", ::ice_change_menu_shaders, "menu_zm_rank_3");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 4", ::ice_change_menu_shaders, "menu_zm_rank_4");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank 5", ::ice_change_menu_shaders, "menu_zm_rank_5");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 3", ::ice_change_menu_shaders, "menu_zm_rank_3_ded");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 4", ::ice_change_menu_shaders, "menu_zm_rank_4_ded");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "ZM Rank Dead 5", ::ice_change_menu_shaders, "menu_zm_rank_5_ded");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 1", ::ice_change_menu_shaders, "rank_prestige01_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 2", ::ice_change_menu_shaders, "rank_prestige02_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 3", ::ice_change_menu_shaders, "rank_prestige03_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 4", ::ice_change_menu_shaders, "rank_prestige04_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 5", ::ice_change_menu_shaders, "rank_prestige05_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 6", ::ice_change_menu_shaders, "rank_prestige06_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 7", ::ice_change_menu_shaders, "rank_prestige07_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 8", ::ice_change_menu_shaders, "rank_prestige08_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 9", ::ice_change_menu_shaders, "rank_prestige09_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 10", ::ice_change_menu_shaders, "rank_prestige10_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 11", ::ice_change_menu_shaders, "rank_prestige11_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 12", ::ice_change_menu_shaders, "rank_prestige12_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 13", ::ice_change_menu_shaders, "rank_prestige13_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 14", ::ice_change_menu_shaders, "rank_prestige14_128");
-        AddOption("Changes Menu Title Icons to Selected Value", menuId, "Prestige 15", ::ice_change_menu_shaders, "rank_prestige15_128");
+        AddSubmenu(menuId, "menu_shader_ranks", "[ ^5Rank Shaders^7 ]");
+        AddSubmenu(menuId, "menu_shader_sights", "[ ^5Sight Shaders^7 ]");
+        AddSubmenu(menuId, "menu_shader_icons", "[ ^5Icon Shaders^7 ]");
+        AddSubmenu(menuId, "menu_shader_huds", "[ ^5Huds Shaders^7 ]");
+        AddSubmenu(menuId, "menu_shader_various", "[ ^5Various Shaders^7 ]");
+        break;
+
+        case "menu_shader_various":
+        foreach( s in level.shader_Various ) {
+            AddOption("Changes Menu Title Icons to Selected Value", menuId, CleanString(s), ::ice_change_menu_shaders, s);
+        }
+        break;
+
+        case "menu_shader_huds":
+        foreach( s in level.shader_Huds ) {
+            AddOption("Changes Menu Title Icons to Selected Value", menuId, CleanString(s), ::ice_change_menu_shaders, s);
+        }
+        break;
+
+        case "menu_shader_icons":
+        foreach( s in level.shader_Icons ) {
+            AddOption("Changes Menu Title Icons to Selected Value", menuId, CleanString(s), ::ice_change_menu_shaders, s);
+        }
+        break;
+
+        case "menu_shader_sights":
+        foreach( s in level.shader_Sights ) {
+            AddOption("Changes Menu Title Icons to Selected Value", menuId, CleanString(s), ::ice_change_menu_shaders, s);
+        }
+        break;
+
+        case "menu_shader_ranks":
+        foreach( s in level.shader_Ranks ) {
+            AddOption("Changes Menu Title Icons to Selected Value", menuId, CleanString(s), ::ice_change_menu_shaders, s);
+        }
         break;
 
         case "menu_when_open":
@@ -300,6 +338,11 @@ precacheoptions()
         AddOption("Menu will fully close without Mini UI", menuId, "Toggle Minimize Menu", ::Toggle_Minimization);
         AddOption("On by default\nToggles this tooltip that you're reading right now", menuId, "Menu Instructions/Tips Toggle", ::Menu_Instructions);
         AddOption("On by default\nToggle the in-game UI disappearing when menu is open", menuId, "UI Hide when-open Toggle", ::Menu_Hide_UI);
+        AddOption("Press Shift to Force Close the menu", menuId, "Toggle Shift to Close", ::ToggleShiftClose, self);
+        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
+        AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
+        AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
+        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
         break;
         
         case "draw_crosshair":
@@ -689,9 +732,9 @@ precacheoptions()
         AddSubmenu(menuId, "fx_options", "[ ^5FX Options^7 ]");
         AddSubmenu(menuId, "vision_options", "[ ^5Vision Options^7 ]");
         AddSubmenu(menuId, "misc_fun", "[ ^5Fun Options^7 ]", undefined, 4);
+        AddSubmenu(menuId, "play_sounds", "[ ^5Sound Options^7 ]");
         AddSubmenu(menuId, "trigger_gobbles", "[ ^5Trigger GobbleGums^7 ]");
         AddSubmenu(menuId, "w_pos_options", "[ ^5Weapon Position^7 ]");
-        AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
         AddSubmenu(menuId, "ice_hm_options", "[ ^5HitMarker Color^7 ]");
         AddOption("Great for getting map shots", menuId, "Cinamatic Camera", ::ice_do_cincam);
         AddOption("Applies to all players", menuId, "Toggle Hit Markers", ::ice_do_hitmarkers);
@@ -766,7 +809,6 @@ precacheoptions()
         AddSubmenu(menuId, "lobby_options", "[ ^5Lobby Options^7 ]", 4);
         AddSubmenu(menuId, "server_options", "[ ^5Server Options^7 ]", 4);
         AddSubmenu(menuId, "play_music", "[ ^5Music Options^7 ]");
-        AddSubmenu(menuId, "play_sounds", "[ ^5Sound Options^7 ]");
         AddSubmenu(menuId, "dvar_options", "[ ^5Dvar Options^7 ]", undefined, 2);
         #ifdef ZM AddSubmenu(menuId, "set_rounds", "[ ^5Round Options^7 ]"); #endif
         AddSubmenu(menuId, "debug_ice_funcs", "[ ^5Debug Options^7 ]", 4);
@@ -860,6 +902,7 @@ precacheoptions()
             AddOption("Set to their normal speed", menuId, "Reset", ::do_zombiespeed, 5);
             AddOption("Slower Zombies", menuId, "Toggle Walkers", ::do_zombiespeed, 0);
             AddOption("Faster Zombies", menuId, "Toggle Runners", ::do_zombiespeed, 1);
+            AddOption("Faster Zombies", menuId, "Toggle Sprinters", ::do_zombiespeed, 2);
         break;
     
         case "pod_options":
@@ -876,6 +919,8 @@ precacheoptions()
         AddSubmenu(menuId, "pod_options", "[ ^5Pod Options^7 ]", undefined, 3);
         AddSubmenu(menuId, "zod_sounds", "[ ^5Play Sounds^7 ]", undefined, 3);
         AddSubmenu(menuId, "zod_progress", "[ ^5Progress Options^7 ]", undefined, 3);
+        AddOption("Summons a Margwa", menuId, "Spawn Normal Margwa", ::SpawnMargwa, "Normal"); 
+        AddOption("Summons a Margwa", menuId, "Spawn Super Margwa", ::SpawnMargwa, "Super"); 
         AddOption("Code on wall starts from left to right in numbers", menuId, "Show Wall Code", ::SOEShowCode); 
         AddOption("Portal shown in EE cutseen, middle of map", menuId, "Toggle EE Portal", ::toggle_soe_ee_portal); 
         AddOption("Give yourself the Fumigator", menuId, "Give Fumigator", ::FumigatorGive, self);   
@@ -1350,6 +1395,44 @@ precacheoptions3()
         AddOption("Hitmarker color applies to only you\nSet player's hitmarker color via client options", menuId, "Set Purple", ::ice_sethitmarker_color, self, "normal", color_rgb(142,79,236), "Purple");
         break;
 
+        case "pegasus_options":
+        AddSubmenu(menuId, "paga_stats", "[ ^5Stats^7 ]");
+        AddSubmenu(menuId, "paga_cosmetic", "[ ^5Cosmetics^7 ]");
+        AddOption("(Pegasus Mod)\nForce an Exfil to happen", menuId, "Start Exfil", ::peg_do_exfil);
+        break;
+
+        case "paga_cosmetic":
+        AddOption("(Pegasus Mod)\nApply Soda Hat Model (Credit Zomboss)", menuId, "Toggle Soda Hat", ::PegasusSoda);
+        AddOption("(Pegasus Mod)\nApply Halo Hat Model (Credit Zomboss)", menuId, "Toggle Halo", ::PegasusHalo);
+        AddOption("(Pegasus Mod)\nApply Wings Model (Credit Zomboss)", menuId, "Toggle Wings", ::PegasusWing);
+        break;
+
+        case "paga_tokens_remove":
+        for( value = 0; value <= 500; value += 50 ) {
+        AddOption("(Pegasus Mod)\nSkip Current Rank (Credit Zomboss)", menuId, "Remove Tokens " + value, ::GiveTokens, value, self, true);
+        }
+        break;
+
+        case "paga_tokens":
+        for( value = 0; value <= 500; value += 50 ) {
+        AddOption("(Pegasus Mod)\nSkip Current Rank (Credit Zomboss)", menuId, "Add Tokens " + value, ::GiveTokens, value, self);
+        }
+        break; 
+
+        case "paga_stats":
+        AddSubmenu(menuId, "paga_rank", "[ ^5Set Rank^7 ]");
+        AddSubmenu(menuId, "paga_tokens", "[ ^5Add Tokens^7 ]");
+        AddSubmenu(menuId, "paga_tokens_remove", "[ ^5Remove Tokens^7 ]");
+        AddOption("(Pegasus Mod)\nSkip Current Rank (Credit Zomboss)", menuId, "Rank ++", ::rankskip, "add", self);
+        AddOption("(Pegasus Mod)\nSkip Current Rank (Credit Zomboss)", menuId, "Rank --", ::rankskip, "minus", self);
+        break;
+
+        case "paga_rank":
+        for( value = 0; value <= 1000; value += 10 ) {
+        AddOption("(Pegasus Mod)\nSkip Current Rank (Credit Zomboss)", menuId, "Set Rank to " + value, ::rankskip, value, self);
+        }
+        break;
+
         case "uem_options":
         if(icedev(self)) {AddSubmenu(menuId, "uem_debug", "[ ^5UEM Debugs^7 ]");}
         if(icedev(self)) { AddSubmenu(menuId, "uem_stats", "[ ^5UEM Stat Edit^7 ]"); }
@@ -1378,10 +1461,15 @@ precacheoptions3()
         break;
 
         case "uem_stats":
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Force stats to save", menuId, "Force Save Stats", ::UEMForceSaveStats, self); // made by CF4
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Unlocks Current UEM Camo", menuId, "Unlock Current Camo", ::UEMCompleteCurrentCamo, self); // made by CF4
         AddOption("(Ultimate Experiance Mod)\nDeveloper only. Give double current BR XP", menuId, "Double BrutalRank XP", ::ice_uem_brutal_lvlup);
         AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Level ++", ::uem_change_level, self, "plus");
         AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Level --", ::uem_change_level, self, "minus");
-        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Prestige Legend ++", ::uem_add_prestige_legend, self);
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Prestige ++", ::uem_edit_prestige, self, "add");
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Current Prestige --", ::uem_edit_prestige, self, "take");
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Prestige Legend ++", ::uem_add_prestige_legend, self, "add");
+        AddOption("(Ultimate Experiance Mod)\nDeveloper only. Add Player Level", menuId, "Prestige Legend --", ::uem_add_prestige_legend, self, "take");
 
         break;
 
@@ -1421,7 +1509,7 @@ precacheoptions3()
         AddOption("All players see this message", menuId, "Youtube", ::CreateTextCustom, "youtube.com/nightwalkerlots");
         AddOption("All players see this message", menuId, "Host Name", ::CreateTextCustom, HostsName());
         AddOption("All players see this message", menuId, "Modded Lobby?", ::CreateTextCustom, "Modded Lobby?");
-        AddOption("All players see this message", menuId, "IceBreaker", ::CreateTextCustom, "ICEBREAKER V4");
+        AddOption("All players see this message", menuId, "IceBreaker", ::CreateTextCustom, "ICEBREAKER V5");
         AddOption("All players see this message", menuId, "Join Discord", ::CreateTextCustom, "discord.gg/e6GKUsbFaE");
         AddOption("All players see this message", menuId, "Suck me", ::CreateTextCustom, "You can all suck off " + HostsName());
         AddOption("All players see this message", menuId, "Let's do EE", ::CreateTextCustom, "Let's Complete Easter Egg");
@@ -1510,7 +1598,7 @@ precacheoptions3()
         case "fx2_options":
         foreach(k, v in level._effect)
         {
-            AddOption("\nSpawn selected FX", menuId, MakeLocalizedString(v), ::ice_playfx, k, self);
+            AddOption("\nSpawn selected FX", menuId, MakeLocalizedString(CleanString(v)), ::ice_playfx, k, self);
         }
         break;
         

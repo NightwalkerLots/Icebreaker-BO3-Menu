@@ -113,7 +113,7 @@ override_game_over_hud_elem(player, game_over, survived)
     game_over.color          = (1, 1, 1);
     game_over.hidewheninmenu = 1;
 
-    game_over SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n^7      Hold ^2[{+melee}]^2 ^7to restart the match" : &"ZOMBIE_GAME_OVER");
+    game_over SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n^7      Hold ^2[{+melee}]^2 ^7to restart the match" : &"ZOMBIE_GAME_OVER");
     game_over FadeOverTime(1);
     game_over.alpha = 1;
 
@@ -135,7 +135,7 @@ override_game_over_hud_elem(player, game_over, survived)
     survived.alpha          = 0;
     survived.color          = player IsHost() ? color(0x17eaf8) : (1, 1, 1);
     survived.hidewheninmenu = 1;
-    survived SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS": &"ZOMBIE_SURVIVED_ROUNDS", level.round_number);
+    survived SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS": &"ZOMBIE_SURVIVED_ROUNDS", level.round_number);
 
     if(player IsSplitScreen())
     {
@@ -153,18 +153,18 @@ override_game_over_hud_elem(player, game_over, survived)
                 player_survival_time = Int(nomanslandtime / 1000);
                 player_survival_time_in_mins = zm::to_mins(player_survival_time);
 
-                survived SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_NOMANS": &"ZOMBIE_SURVIVED_NOMANS", player_survival_time_in_mins);
+                survived SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_NOMANS": &"ZOMBIE_SURVIVED_NOMANS", player_survival_time_in_mins);
             }
             else if(level.left_nomans_land == 2)
-                survived SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUND": &"ZOMBIE_SURVIVED_ROUND");
+                survived SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUND": &"ZOMBIE_SURVIVED_ROUND");
         }
         else
-        survived SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUND": &"ZOMBIE_SURVIVED_ROUND");
+        survived SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUND": &"ZOMBIE_SURVIVED_ROUND");
     }
     else
-        survived SetText(player IsHost() ? "^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS": &"ZOMBIE_SURVIVED_ROUNDS", level.round_number);
+        survived SetText(player IsHost() ? "^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS": &"ZOMBIE_SURVIVED_ROUNDS", level.round_number);
 
-    survived SetText("^5ICEBREAKER V4 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS");
+    survived SetText("^5ICEBREAKER V5 ^7By NightwalkerLots \n"  + &"ZOMBIE_SURVIVED_ROUNDS");
     survived FadeOverTime(1);
     survived.alpha = 1;
 }

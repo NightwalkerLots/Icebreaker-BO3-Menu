@@ -163,7 +163,7 @@ do_blackscreen(player, val)
         player.blackscreentext Destroy();
         player.has_ice_blackscreen = true;
         player.blackscreenbox  = player createRectangle("CENTER", "CENTER", 0, 0, 900, 900, mBG_COLOR, 0, 1, "white"); 
-        player.blackscreentext = player createText("default", 3, 1, "^5        ICEBREAKER V4 \n^5    Created by ^2NightwalkerLots \n^7youtube.com/c/nightwalkerlots", "CENTER", "CENTER", 0, 0, 1, quickcolor);
+        player.blackscreentext = player createText("default", 3, 1, "^5        ICEBREAKER V5 \n^5    Created by ^2NightwalkerLots \n^7youtube.com/c/nightwalkerlots", "CENTER", "CENTER", 0, 0, 1, quickcolor);
         
         S("Black Screen given to ^5" + player.name);
     }
@@ -187,7 +187,7 @@ do_blackscreen(player, val)
             }
             player.has_ice_blackscreen = true;
             player.blackscreenbox  = player createRectangle("CENTER", "CENTER", 0, 0, 900, 900, mBG_COLOR, 0, 1, "white"); 
-            player.blackscreentext = player createText("default", 3, 1, "^5        ICEBREAKER V4 \n^5    Created by ^2NightwalkerLots \n^7youtube.com/c/nightwalkerlots", "CENTER", "CENTER", 0, 0, 1, quickcolor);
+            player.blackscreentext = player createText("default", 3, 1, "^5        ICEBREAKER V5 \n^5    Created by ^2NightwalkerLots \n^7youtube.com/c/nightwalkerlots", "CENTER", "CENTER", 0, 0, 1, quickcolor);
             IPrintLnBold("Black Screen given to all players");
         }
     }

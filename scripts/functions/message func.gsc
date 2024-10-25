@@ -96,6 +96,10 @@ S(i, sound = true)
     if(!isdefined(self.lui_alerts)) {
         self iPrintLnBold(i);
     }
+    if( isDefined(level.var_48258012) ) {
+        peg_function_d9064d69(i);
+        return;
+    }
     if(isdefined(self.lui_alerts)) {
         if(self laststand::player_is_in_laststand()) {
             self iPrintLnBold(i);
@@ -105,7 +109,7 @@ S(i, sound = true)
             return;
         }
         self thread lui_draw(i);
-        if(sound == true) self playsound("zmb_powerup_grabbed");  
+        if(sound == true) self playsoundtoplayer(self.ice_menuselect_sound, self);  
     }
 }
 
@@ -236,7 +240,7 @@ Display_Random_ModMessage( method = "print" ) {
         cc + "It's Just a prank bro",
         "^5WHO IS ^1HACKING???",
         "^5 ASK LIAM FOR THE ^1STORE^7!!",
-        "^5ICEBREAKER V4 ^7Mod Menu!",
+        "^5ICEBREAKER V5 ^7Mod Menu!",
         "Welcome to my Lobby",
         cc + "Welcome to my Lobby",
         "All Players ^2Co-Hosted^7!",
@@ -252,8 +256,8 @@ Display_Random_ModMessage( method = "print" ) {
         cc + b4 + b5 + b1 + b2 +  " Who asked " + b1 + b2 + b3 + b4,
         cc + b4 + b5 + b1 + b2 +  " Cope " + b1 + b2 + b3 + b4,
         self.name + " is your host!!" + b2 + b3,
-        b1 + b1 + " ^5ICEBREAKER V4 ^7" + b4 + b4,
-        b1 + b1 + cc + " ICEBREAKER V4 ^7" + b4 + b4
+        b1 + b1 + " ^5ICEBREAKER V5 ^7" + b4 + b4,
+        b1 + b1 + cc + " ICEBREAKER V5 ^7" + b4 + b4
     ];
     i = Array::random(random_messages);
     if( method == "print" ) printforall(i);
@@ -720,7 +724,7 @@ ice_rainbow_discord_advert( elm ) {
 ice_display_discord_advert(  ) {
     if( !isDefined( level.ice_discord_advert ) ) {
         level.ice_discord_advert = true;
-        message = "Icebreaker V4 - Discord.gg/e6GKUsbFaE";
+        message = "Icebreaker V5 - Discord.gg/e6GKUsbFaE";
         foreach( p in level.players ) {
             elm = p createText("small", 1, 1.5, message, "CENTER", "CENTER", 0, -233, 0, (1,1,1));
             elm FadeOverTime(fadetime);
@@ -781,7 +785,7 @@ do_menu_welcome()
     bottom_line.alpha = 0.75; 
     bottom_line ScaleOverTime(1.5, 390, 5);
     wait .10;
-    welcome1 = self CustomFadeTop("WELCOME^7 " + self.name + " ^7TO ^5ICEBREAKER V4");
+    welcome1 = self CustomFadeTop("WELCOME^7 " + self.name + " ^7TO ^5ICEBREAKER V5");
     wait .75;
     welcome4 = self CustomFadeTop("^5Press ^2[{+speed_throw}]^5 AND ^2[{+melee}]^5 to ^2OPEN");
     wait .75;
@@ -1048,7 +1052,7 @@ twforall2(message)
 
 MenuCredit()
 {
-    iPrintLnBold("Welcome to ^5ICEBREAKER V4");
+    iPrintLnBold("Welcome to ^5ICEBREAKER V5");
     wait 2;
     iPrintLnBold("Base code by ^2Serious.");
     wait 2;
@@ -1069,7 +1073,7 @@ TWMenuCredit(message)
 
 TWMenuCredit2(message)
 {
-    tw("Welcome to ^5ICEBREAKER V4");
+    tw("Welcome to ^5ICEBREAKER V5");
     wait 7;
     tw("Base code by ^2serious");
     wait 7;

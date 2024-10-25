@@ -1,4 +1,4 @@
-irc.Title = "ICEBREAKER V4";
+irc.Title = "ICEBREAKER V5";
 irc.Developer  = "NightwalkerLots";
 irc.Version    = "1.3.0";
 irc.LastUpdate = "April 26th, 2023";

@@ -121,7 +121,7 @@ AddClientMenu(menu)
             case "player_fx_options":
             foreach(k, v in level._effect)
             {
-                AddOption("\nSpawn selected FX on player", menu, MakeLocalizedString(v), ::ice_playfx, k, player);
+                AddOption("\nSpawn selected FX on player", menu, MakeLocalizedString(CleanString(v)), ::ice_playfx, k, player);
             }   
             break;
             

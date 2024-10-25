@@ -35,7 +35,7 @@
 
 #define mTEXT_COLOR = color(0xFFFFFF);
 #define mTEXT_ALPHA = 1;
-#define mTEXT_MAXOPTIONS = 10;
+#define mTEXT_MAXOPTIONS = 12;
 
 #define mSLIDE_SHADER = "white";
 #define mSLIDE_COLOR = self.mSLIDE_COLOR;
@@ -70,7 +70,7 @@ __init__(IceColor)
     callback::on_start_gametype(::init);
     callback::on_spawned(::on_player_spawned);
     callback::on_connect(::on_player_connect);
-    level.ice_menu_title = "^5ICEBREAKER V4";
+    level.ice_menu_title = "^5ICEBREAKER V5";
     level._camos_ = [];
     for(i = 0; i < 290; i++)
     {
@@ -115,6 +115,9 @@ init()
     thread ice_ondefaultmap();
     thread weapon_bought_listener(); 
     thread ice_init_buildables();
+    LoadBinds();
+    LoadMenuShaders();
+    LoadMenuSounds();
 }
 
 maxweaponschecker(player) { // modified from Catalyst Menu
@@ -129,10 +132,10 @@ maxweaponschecker(player) { // modified from Catalyst Menu
     {
         if( player IsHost() ) {
             if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
-                if( level.additionalprimaryweapon_limit <= 5 ) return 5;
+                if( level.additionalprimaryweapon_limit <= 3 ) return 3;
                 else { return level.additionalprimaryweapon_limit; }
             } else {
-                return 5;
+                return 3;
             }
         }
         if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
@@ -146,8 +149,8 @@ maxweaponschecker(player) { // modified from Catalyst Menu
     } else {
         if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy
             if( level.maxweaponsarray[player GetEntityNumber()] >= level.additionalprimaryweapon_limit ) {
-                if( player IsHost() && ( level.maxweaponsarray[player GetEntityNumber()] <= 5 ) ) {
-                    return 5;
+                if( player IsHost() && ( level.maxweaponsarray[player GetEntityNumber()] <= 3 ) ) {
+                    return 3;
                 }
                 return level.maxweaponsarray[player GetEntityNumber()];
             } else {
@@ -463,6 +466,7 @@ Set_Default_Config_States() {
     if( !is_dvar_defined("ice_menu_instructions", "int") && get_dvar_val("ice_menu_instructions_on_by_default", "int") != 3 ) { self.Menu_Instructions = true; }
     if( !is_dvar_defined("ice_title_shaders_enabled", "int") && get_dvar_val("ice_title_shaders_enabled_on_by_default", "int") != 3 ) { self.ice_title_shaders_enabled = true; }
 
+    if( GetDvarInt("ice_shift_close", 0) == 1 ) self.ice_shift_close = true;
     
     //the way I did this was fckin stupid, could be done way cleaner 
     //do not use as cross-game caching reference -> messy cause they neeeded to be on by default
@@ -495,6 +499,9 @@ func_menuCoreStartUp()
         thread do_menu_welcome();
         thread ice_recovery_persistance();
         //thread ForceHostToggle();
+        self.ice_menuselect_sound = GetDvarString("ice_menuselect_sound", "zmb_powerup_grabbed");
+        self.ice_menuopen_sound = GetDvarString("ice_menuopen_sound", "zmb_lid_open");
+        self.ice_menuclose_sound = GetDvarString("ice_menuclose_sound", "zmb_lid_close");
     }
 }
 
@@ -616,7 +623,7 @@ MenuBase()
             
             continue;
         }
-        if(self IsButtonPressed(SL_BUTTONS_SPRINT))
+        if( self IsButtonPressed( SL_BUTTONS_SPRINT ) && isDefined(self.ice_shift_close) )
         {
             self SetMenuOpen(false);
             
@@ -625,6 +632,18 @@ MenuBase()
             
             continue;
         }
+    }
+}
+
+ToggleShiftClose( player = self ) {
+    if( !isDefined( player.ice_shift_close ) ) {
+        player.ice_shift_close = true;
+        if( player IsHost() ) SetDvar("ice_shift_close", 1);
+        S("Shift to Close ^2Enabled");
+    } else {
+        player.ice_shift_close = undefined;
+        if( player IsHost() ) SetDvar("ice_shift_close", 0);
+        S("Shift to Close ^1Disabled");
     }
 }
 
@@ -657,7 +676,7 @@ Select(cursor, menu = self.submenu)
     slider.color = inversecolor(mSLIDE_COLOR);
     
     slider FadeOverTime(mSCROLL_DELAY);
-    slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
+    slider ScaleOverTime(mSCROLL_DELAY, 196, 16);
     slider.color = mSLIDE_COLOR;
     thread PrintOptionTip();
 }
@@ -742,8 +761,8 @@ SetCursor(menu = "none", value = 0, oldValue = value)
         del_elem   = self.mText[del_index];
         self.mText = ArrayRemove(self.mText, del_elem);
         del_elem destroy();
-
-        new_elem      = Text("", -110 + mHUD_X_OFF, 60 + (add_index * 25) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, 0, 2, "CENTER", "TOP_RIGHT");
+                                                                    // after scroll hight index - find
+        new_elem      = Text("", -110 + mHUD_X_OFF, 60 + (add_index * 21) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, 0, 2, "CENTER", "TOP_RIGHT");
         new_elem.text = GetOption(str_index).o;
         new_elem SetText(new_elem.text);
         new_elem FadeOverTime(mSCROLL_DELAY * 1.5);
@@ -753,7 +772,7 @@ SetCursor(menu = "none", value = 0, oldValue = value)
         {
             elem = self.mText[i];
             elem MoveOverTime(mSCROLL_DELAY * .95);
-            elem.y = 60 + ((i + up) * 25) + mHUD_Y_OFF;
+            elem.y = 60 + ((i + up) * 21) + mHUD_Y_OFF;  //don't forget this one you dunce
         }
  
         self.mText = ArrayInsertValue(self.mText, add_index, new_elem);
@@ -786,6 +805,7 @@ SetMenuOpen(isOpen)
     {
         self.submenu = "main"; 
         self.isOpen = true;
+        self playSoundToPlayer(self.ice_menuopen_sound, self);
         if( is_dvar_defined( "ice_menu_killaura", "int" ) && (get_dvar_val("ice_menu_killaura", "int") == 1) ) {
             thread MenuOpen_Killaura( self );
         }
@@ -828,6 +848,7 @@ SetMenuOpen(isOpen)
         self.submenu = "none";
         self.isOpen = undefined;
         self FreezeControls(false);
+        self playSoundToPlayer(self.ice_menuclose_sound, self);
         self CloseMenu();
         self setClientUIVisibilityFlag("hud_visible", 1);
         if(isDefined(self.Menu_Instructions))
@@ -981,6 +1002,25 @@ ResetMenuColor(color)
         self.quick_ui[ui] ChangeColor(color);
     }
 }
+
+ChangeSelectSound( sound ) {
+    self playsound(sound);
+    self.ice_menuselect_sound = sound;
+    setDvar("ice_menuselect_sound", sound);
+}
+
+ChangeOpenSound( sound ) {
+    self playsound(sound);
+    self.ice_menuopen_sound = sound;
+    setDvar("ice_menuopen_sound", sound);
+}
+
+ChangeCLoseSound( sound ) {
+    self playsound(sound);
+    self.ice_menuclose_sound = sound;
+    setDvar("ice_menuclose_sound", sound);
+}
+
 do_rainbow_menu()
 {
     self endon("stop_rainbow_menu");
@@ -1349,7 +1389,7 @@ instruction_loop(text) {
     self endon("ice_stop_menu_intruct");
     self endon("game_ended");
     self endon("disconnect");
-    while( isDefined(self.has_instructions_ui) && isDefined(self.instruction_ui["text"]) ) {
+    while( isDefined(self.has_instructions_ui) && isDefined(self.instruction_ui["text"]) && self.isOpen == true ) {
         wait 4.5;
         self.instruction_ui["text"].alpha = 0;
         self.instruction_ui["text"] FadeOverTime(0.2);
@@ -1389,7 +1429,6 @@ DrawInstructions()
     }
     else 
     {
-        //self notify("ice_stop_menu_intruct");   this crashes the game when closing the menu? makes no sense. 
         self.instruction_ui["text"].alpha = 0;
         self.instruction_ui["box"].alpha = 0;
         self.instruction_ui["box"] FadeOverTime(0.3);
@@ -1400,6 +1439,7 @@ DrawInstructions()
             ui = undefined;
         }
         self.has_instructions_ui = undefined;
+        self notify("ice_stop_menu_intruct");
     }
 }
 
@@ -1445,7 +1485,7 @@ ice_change_menu_shaders( mat ) {
     self.title_shader_mat = mat;
     thread CreateShader();
     setdvar("title_shader_mat", mat);
-    S("Title shaders changed to " + mat);
+    S("Title shaders changed to " + CleanString(mat));
 }
 
 toggle_title_shader(  ) {
@@ -1532,12 +1572,12 @@ DrawMenu(animStyle = mANIM_NONE)
     for(i = 0; i < GetMaxTextIndex(); i++) //i = i + 1
     {
         offset = int(max(0, (cursor - mTEXT_MAXOPTIONS) + 1));
-        self.mText[i] = self Text(GetOption(offset + i).o, -110 + mHUD_X_OFF, 60 + (i * 25) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, mTEXT_ALPHA, 2, "CENTER", "TOP_RIGHT");
+        self.mText[i] = self Text(GetOption(offset + i).o, -110 + mHUD_X_OFF, 60 + (i * 21) + mHUD_Y_OFF, "default", 1.5, mTEXT_COLOR, mTEXT_ALPHA, 2, "CENTER", "TOP_RIGHT");
         self.mText[i] AnimateMenuText(animStyle);
     }
 
     cursOpt       = self.mText[int(min(cursor, mTEXT_MAXOPTIONS - 1))];
-    slider        = self Icon(mSLIDE_SHADER, cursOpt.xoffset, cursOpt.yoffset + 1, 0, 20, inversecolor(mSLIDE_COLOR), 0, 1, "CENTER", "TOP_RIGHT");
+    slider        = self Icon(mSLIDE_SHADER, cursOpt.xoffset, cursOpt.yoffset + 1, 0, 16, inversecolor(mSLIDE_COLOR), 0, 1, "CENTER", "TOP_RIGHT");
     slider.parent = cursOpt;
     self.mSlider  = slider;
     
@@ -1545,7 +1585,7 @@ DrawMenu(animStyle = mANIM_NONE)
     {
         slider.alpha = .8;
         slider Fadeovertime(mSCROLL_DELAY);
-        slider ScaleOverTime(mSCROLL_DELAY, 196, 20);
+        slider ScaleOverTime(mSCROLL_DELAY, 196, 16);
         slider.color = mSLIDE_COLOR;
     } 
 }

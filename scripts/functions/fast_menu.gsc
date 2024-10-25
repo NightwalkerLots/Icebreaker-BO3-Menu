@@ -1,15 +1,22 @@
 FastBind() {
     self.ice_bind_listener = true;
+    self.ice_fast_bind_1 = GetDvarInt("ice_fast_bind_1", SL_BUTTONS_SPRINT);
     while( self.ice_bind_listener == true ) {
         wait 0.025;
-        if( self IsButtonPressed(SL_BUTTONS_SPRINT) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
+        if( self IsButtonPressed(self.ice_fast_bind_1) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
             self thread Draw_BindMenu();
-            while( self IsButtonPressed(SL_BUTTONS_SPRINT) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
+            while( self IsButtonPressed(self.ice_fast_bind_1) && self IsButtonPressed(SL_BUTTONS_ADS) ) {
                 wait 0.025;
             }
             continue;
         }
     }
+}
+
+ChangeFastBind( bind ) {
+    self.ice_fast_bind_1 = bind;
+    SetDvar("ice_fast_bind_1", bind);
+    S("Fast Menu Bind Set to ^1" + bind);
 }
 
 Draw_BindMenu() { //most primitive menu base you'll ever see

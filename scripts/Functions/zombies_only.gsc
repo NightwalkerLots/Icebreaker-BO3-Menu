@@ -2323,12 +2323,20 @@ do_zombiespeed(speed) {
         setaispeed("run");
         S("Zombie Speed set to ^2RUN");
     }
+    if(speed == 2) {
+        self.custom_zombie_speed = true;
+        setaispeed("sprint");
+        S("Zombie Speed set to ^2SPRINT");
+    }
     while(IsDefined(self.custom_zombie_speed)) {
         if(speed == 0) {
             setaispeed("walk");
         }
         if(speed == 1) {
             setaispeed("run");
+        }
+        if(speed == 2) {
+            setaispeed("sprint");
         }
         wait 1;
     }

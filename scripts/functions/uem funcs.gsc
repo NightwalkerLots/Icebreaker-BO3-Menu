@@ -281,18 +281,54 @@ uem_ammo_yeet( player = self ) {
     }
 }
 
-uem_add_prestige_legend( player = self ) {
+uem_edit_prestige( player = self, mode ) {
     if( !icedev(player) ) { return S("Developer Only"); }
-    player.var_b74a3cd1["prestige_legend"]++;
-    player.var_b74a3cd1["prestige"] = int(0);
-    player.var_b74a3cd1["level"] = int(1);
-    player.var_b74a3cd1["xp"] = int(0);
-	player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige_legend"]));
+    if( mode == "add" ) {
+        player.var_b74a3cd1["prestige"]++;
+        player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige"]));
 
-    player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
-    player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
-    player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
-    player iPrintLnBold("Get a kill to update level");
+        player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
+        player iPrintLnBold("Get a kill to update level");
+    }
+    if( mode == "take" ) {
+        player.var_b74a3cd1["prestige"]--;
+        player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige"]));
+
+        player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
+        player iPrintLnBold("Get a kill to update level");
+    }
+}
+
+uem_add_prestige_legend( player = self, mode ) {
+    if( !icedev(player) ) { return S("Developer Only"); }
+    if( mode == "add" ) {
+        player.var_b74a3cd1["prestige_legend"]++;
+        player.var_b74a3cd1["prestige"] = int(0);
+        player.var_b74a3cd1["level"] = int(1);
+        player.var_b74a3cd1["xp"] = int(0);
+        player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige_legend"]));
+
+        player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
+        //player UEMForceSaveStats(player);
+        player iPrintLnBold("Get a kill to update level");
+    }
+    if( mode == "take" ) {
+        player.var_b74a3cd1["prestige_legend"]--;
+        player luinotifyevent(&"spx_rank_up_notification", 2, 3, int(player.var_b74a3cd1["prestige_legend"]));
+
+        player luinotifyevent(&"spx_save_data", 2, int(level.var_ac46587c["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_weapon_save_data", 2, int(level.var_e2a6fd15["savedatabackup"]), 1);
+        player luinotifyevent(&"spx_maps_save_data", 2, level.var_c3e446a["savedatabackup"], 1);
+        //player UEMForceSaveStats(player);
+        player iPrintLnBold("Get a kill to update level");
+    }
+    
 }
 
 uem_change_level( player = self, input ) {
@@ -342,6 +378,66 @@ uem_weap_xp_mult( player ) {
     //iPrintLnBold(weap.var_79fe8f18 + " / ^1" + level.var_ce9bfb71[weap.var_4c25c2f2]);
 }
 
+UEMForceSaveStats(player) // credit to CF4 for making
+{
+    if(isDefined(player.var_c6452f46["leveling"]) && player.var_c6452f46["leveling"])
+		player thread function_e35ae7ed(level.var_ac46587c, &"spx_save_data");
+
+	if(isDefined(player.var_c6452f46["map"]) && player.var_c6452f46["map"])
+		player thread function_e35ae7ed(level.var_c3e446a, &"spx_maps_save_data");
+    
+	if(isDefined(player.var_c6452f46["weapon"]) && player.var_c6452f46["weapon"])
+		player thread function_e35ae7ed(level.var_e2a6fd15, &"spx_weapon_save_data");
+    
+    player SetControllerUIModelValue("UEM.send_leaderboard_data", 1);
+    wait 1;
+    
+    player SetControllerUIModelValue("UEM.send_leaderboard_data", 0);
+	player iPrintlnBold("Stats ^2Saved");
+}
+
+UEMCompleteCurrentCamo(player) // credit to CF4 / modified by nightwalker
+{
+    currentWeapon = player GetCurrentWeapon();
+    var_480fed80 = player function_1c1990e8(currentWeapon);
+
+    if(!isDefined(var_480fed80))
+        return S("^1ERROR: ^7Weapon Not Found");
+    
+    if(var_480fed80.var_4c25c2f2 >= 20)
+        return S("^1ERROR: ^7Weapon Camo Is At Max");
+    
+    if(player.CompleteCurrentCamo == true)
+        return S("^1ERROR: ^7Camo Is Being Completed");
+    player.CompleteCurrentCamo = true;
+    
+    var_480fed80.var_79fe8f18 = level.var_ce9bfb71[var_480fed80.var_4c25c2f2];
+    player LUINotifyEvent(&"spx_gun_level", 2, Int(var_480fed80.var_79fe8f18), Int(level.var_ce9bfb71[var_480fed80.var_4c25c2f2]));
+    wait 0.1;
+
+    if(var_480fed80.var_79fe8f18 >= level.var_ce9bfb71[var_480fed80.var_4c25c2f2])
+    {
+        var_480fed80.var_4c25c2f2 = (var_480fed80.var_4c25c2f2 + 1);
+        var_480fed80.var_79fe8f18 = 0;
+        var_480fed80.pap_camo_to_use = level.var_1e656cc4[var_480fed80.var_4c25c2f2];
+
+		/*
+			This part of the block is guess work
+			The real line is getplayers()[0] function_c8540b60(self.damageWeapon, getplayers()[0] calcweaponoptions(level.var_1e656cc4[var_480fed80.var_4c25c2f2], 0, 0));
+		*/
+        player TakeWeapon(currentWeapon);
+        player GiveWeapon(currentWeapon, player CalcWeaponOptions(level.var_1e656cc4[var_480fed80.var_4c25c2f2], 0, 0));
+        player SetSpawnWeapon(currentWeapon, true);
+
+        player LUINotifyEvent(&"spx_camo_notification", 1, int(var_480fed80.var_4c25c2f2));
+        player LUINotifyEvent(&"spx_gun_level", 2, Int(var_480fed80.var_79fe8f18), Int(level.var_ce9bfb71[var_480fed80.var_4c25c2f2]));
+        player thread function_e5bef058(var_480fed80.var_4c25c2f2);
+    }
+
+    player thread function_cf47e18304e(var_480fed80.stored_weapon.rootweapon.name, var_480fed80.var_4c25c2f2, var_480fed80.var_79fe8f18);
+    player.CompleteCurrentCamo = false;
+}
+
 ice_function_2d147fe0(model, player = self) // custom uem hats
 {
 	player notify("hash_5f7623c6");
@@ -378,6 +474,26 @@ uem_fix_healthregen( player = self ) {
     player.health = player.max_health;
 }
 
+function_e35ae7ed(var_6820b605, var_66873ffe)
+{
+	var_c0d6d88 = 0;
+
+	for(i = 0; i < GetPlayers().size; i++)
+		if(self IsSplitScreen() && self.name == level.players[i].name + " 1" || (self IsSplitScreen() && self.name == level.players[i].name + " 2") || (self IsSplitScreen() && self.name == level.players[i].name + " 3") || (self IsSplitScreen() && self.name == level.players[i].name + " 4"))
+			var_c0d6d88 = 1;
+
+	if(!(isDefined(var_c0d6d88) && var_c0d6d88))
+	{
+		self LUINotifyEvent(var_66873ffe, 2, var_6820b605["savedata"], 1);
+
+		if(self.var_9ee9bcc6 >= 20 && self.var_dc71288)
+			self LUINotifyEvent(var_66873ffe, 2, var_6820b605["savedatabackup"], 1);
+        
+		if(self.var_9ee9bcc6 == 5 && self.var_dc71288)
+			self LUINotifyEvent(var_66873ffe, 2, var_6820b605["savedatabackupfirst"], 1);
+	}
+}
+
 function_1c1990e8(weapon) // utility function UEM uses for XP camo shit
 {
 	if(isdefined(self.var_3818be12) && self.var_3818be12.size > 0)
@@ -391,6 +507,27 @@ function_1c1990e8(weapon) // utility function UEM uses for XP camo shit
 		}
 	}
 	return undefined;
+}
+
+function_cf47e18304e(var_bd058c01, weapon_level, var_2b90edc8) // UEM weapon Util Function
+{
+	if(!isDefined(weapon_level))
+		weapon_level = 0;
+    
+	if(!isDefined(var_2b90edc8))
+		var_2b90edc8 = 0;
+    
+	if(self IsSplitScreen() && self.name == level.players[0].name + " 1" || (self IsSplitScreen() && self.name == level.players[0].name + " 2") || (self IsSplitScreen() && self.name == level.players[0].name + " 3") || (self IsSplitScreen() && self.name == level.players[0].name + " 4") || (self IsSplitScreen() && self.name == level.players[0].name + " 5") || (self IsSplitScreen() && self.name == level.players[0].name + " 6") || (self IsSplitScreen() && self.name == level.players[0].name + " 7"))
+		return;
+    
+    self LUINotifyEvent(&"spx_weapon_save_data", 2, Int(level.var_e2a6fd15["xuid"]), Int(self GetXUID(1)));
+    wait 0.1;
+
+    self LUINotifyEvent(&"spx_weapon_save_data", 2, Int(level.var_e2a6fd15["reset_keyword"]), Int(35184));
+    wait 0.1;
+
+    self LUINotifyEvent(&"spx_weapon_save_data", 3, Int(level.var_e2a6fd15[var_bd058c01]), Int(weapon_level), Int(var_2b90edc8));
+    wait 0.1;
 }
 
 function_9c955ddd() // uem upgrade camo util function
