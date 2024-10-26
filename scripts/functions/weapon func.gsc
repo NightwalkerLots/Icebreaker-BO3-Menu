@@ -888,7 +888,7 @@ Give_Saved_Weapons() {
     //self.ice_weapons_saved = true;
 }
  
-InfiniteAmmo()
+InfiniteAmmo(player = self)
 {
     self endon("disconnect");
     level endon("end_game");

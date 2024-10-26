@@ -1065,7 +1065,7 @@ LagSwitch()
     level notify( "joined_team" );
 }
 
-toggle_invis(player) {
+toggle_invis(player = self) {
     if(!isDefined(player.ice_invis)) {
         player hide();
         player.ice_invis = true;

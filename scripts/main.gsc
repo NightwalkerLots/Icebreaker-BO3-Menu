@@ -512,6 +512,9 @@ SetAccess(access, player = self)
         player iPrintLnBold("Host tried removing your perms xD");
         return;
     }
+    //if( isDefined(player.ice_access) && player IsHost() && player == self ) {
+    //    S("You're already the host"); return;
+    //}
     player.submenu = "none";
     player.cursors = [];
     player.menus   = [];
@@ -519,7 +522,7 @@ SetAccess(access, player = self)
     wait 1;
     player thread EraseMenu(player);
     wait 0.025;
-    if( player.ice_developer == 1 )
+    if( icedev(player) )
     {
         access = 6;
         player notify("access");

@@ -1,5 +1,3 @@
-#include scripts\shared\ai\margwa;
-
 seo_egg()
 {
         locker = level.var_ca7eab3b;
@@ -401,11 +399,12 @@ SpawnMargwa(player, type)
 		level.var_b398aafa[0].script_forcespawn = 1;
 		ai = zombie_utility::spawn_zombie(level.var_b398aafa[0], "margwa", s_location);
 		ai DisableAimAssist();
-		ai.actor_damage_func = ::local_margwadmg;
 		ai.canDamage = 0;
 		ai.targetname = "margwa";
         ai.headAttached = 3;
 		ai.holdFire = 1;
+        ai.max_health = ( level.round_number * 500 );
+        ai.health = ( level.round_number * 500 );
 		e_player = zm_utility::get_closest_player(s_location.origin);
 		v_dir = e_player.origin - s_location.origin;
 		v_dir = VectorNormalize(v_dir);
@@ -419,7 +418,6 @@ SpawnMargwa(player, type)
 		ai.ignore_round_robbin_death = 1;
 		ai thread function_3d56f587();
         n_health = level.round_number * 100 + 100;
-		ai MargwaServerUtils::margwaSetHeadHealth(n_health);
 	    level.var_95981590 = ai;
 	    level notify(#"hash_c484afcb");
 		if(type == "Super")
@@ -461,9 +459,4 @@ function_26c35525()
 	self show();
 	self solid();
 	self PathMode("move allowed");
-}
-
-local_margwadmg(inflictor, attacker, damage, dFlags, mod, weapon, point, dir, hitLoc, offsetTime, boneIndex, modelIndex)
-{
-    return self [[MargwaServerUtils::margwaDamage]](inflictor, attacker, damage, dFlags, mod, weapon, point, dir, hitLoc, offsetTime, boneIndex, modelIndex);
 }
