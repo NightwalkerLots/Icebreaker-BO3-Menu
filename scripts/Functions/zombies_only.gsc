@@ -342,7 +342,7 @@ ww_grenade_give(){
     S("Widows Wine Nade ^2Given");
 }
 
-ww_allzombies(val) {
+ww_allzombies(val = 1) {
     if(val == 1) {
     foreach(zombie in GetAITeamArray(level.zombie_team))
         {
@@ -2400,7 +2400,6 @@ makeallturned(amount)
             ai thread clientfield::set( "zm_aat_turned", 1 );
         }
     }
-    S("All Zombies are ^2TURNED");
 }
     
 bugfix_testfunc() {
