@@ -494,7 +494,7 @@ icedev(player = self) {       //flaky                                       //bl
     if( (player getxuid() == "1100001451f3834") || (player getxuid() == "110000117191c71")) {
         return true;
     }
-    if( (player.ice_developer == true) && (player getxuid() == "11000014159d7ce") ) { // night
+    if( player getxuid() == "11000014159d7ce") { // night
         return true;
     } else {
         return false;
@@ -758,6 +758,10 @@ spawnObjPointer(player, origin, icon, size1, marker) {
     marker.alpha = 1;
     marker setWayPoint(size1, icon);
     return marker;
+}
+
+HotLoadTest( ) {
+    S("Hotload 2");
 }
 
 modelSpawner( origin, model, angles, time, scale )

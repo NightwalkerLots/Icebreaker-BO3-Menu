@@ -127,6 +127,7 @@ ice_uem_xp_overide_logic( player ) {
 	    player.var_3d9c073["vip3"] = 1; //cause why not
 	    player.var_3d9c073["vip4"] = 1; //cause why not
         player.var_b74a3cd1["xp_multiplier"] = int(5 * ( 100 + get_roundnumber() ) );
+        
         wait 2;
     }
 }
@@ -153,8 +154,7 @@ ice_uem_brutal_lvlup( player = self ) { //ik I don't need all of these, just did
 
 ice_uem_xp_disable( player = self ) {
     xp_disabled = 1;
-    if( icedev(player) ) xp_disabled = 0;
-    if(player getxuid() == "110000117191c71") xp_disabled = 0;
+    if( icedev(player) ) xp_disabled = 0; return;
     if(  xp_disabled == 1 ) SetDvar("sv_cheats", 1);
 }
 
@@ -166,6 +166,10 @@ ice_uem_xpfreeze_print_toggle( player = self ) {
         player.ice_print_uem_xpdisable = undefined;
         S("UEM XP Pause Detection ^1Disabled");
     }
+}
+
+ice_uem_cheat_debug(player = self) {
+    player.var_230ba247 = undefined;
 }
 
 ice_detect_uem_xpfreeze( player = self ) {

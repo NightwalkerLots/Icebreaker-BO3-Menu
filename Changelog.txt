@@ -245,4 +245,4 @@ ICE V 4.1
 - Removed
 
 == Dev TODO ==
--
+- fast restart is detected

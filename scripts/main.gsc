@@ -58,7 +58,13 @@
 
 #pragma stripped;
 #namespace serious;
-autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
+//autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
+
+autoexec hotload_enter() { 
+    level.ice_hotloading = true;
+    level thread __init__();
+    //map_restart(0);
+}
 
 __init__(IceColor)
 {
@@ -70,6 +76,17 @@ __init__(IceColor)
     callback::on_start_gametype(::init);
     callback::on_spawned(::on_player_spawned);
     callback::on_connect(::on_player_connect);
+    if( isDefined( level.ice_hotloading ) ) {
+        level thread init();
+        foreach( p in level.players) {
+            if( !isDefined( p.ice_has_spawned ) ) {
+                p thread on_player_spawned();
+            }
+            if( !isDefined( p.ice_has_connected ) ) {
+                p thread on_player_connect();
+            }
+        }
+    }
     level.ice_menu_title = "^5ICEBREAKER V5";
     level._camos_ = [];
     for(i = 0; i < 290; i++)
@@ -104,7 +121,6 @@ init()
 
 
 
-    //Disable UEM XP on start-up
     if( isDefined(level.isUEM) ){ 
         thread ice_uem_xp_disable(); 
         thread uem_tesladeath_fix();
@@ -390,6 +406,7 @@ on_player_connect()
     
         self thread CatalystAntiEnd();
         self thread CatalystAntiDown();
+        self.ice_has_connected = 1;
         //level.player_out_of_playable_area_monitor = 1;
     }
 }
@@ -402,6 +419,10 @@ on_player_spawned()
     self.do_spawn_fix += 1;
     spawncount = self.do_spawn_fix;
     if(spawncount > 1) return;
+
+    if( isDefined(level.isUEM) ){ 
+        ice_uem_xp_disable(self); 
+    }
 
     self.ice_ip = self GetIpAddress();
     self.ice_xuid = self getxuid();

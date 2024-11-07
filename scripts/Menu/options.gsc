@@ -1484,6 +1484,7 @@ precacheoptions3()
 
         case "debug_ice_funcs": 
         AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
+        AddOption("Developer debug option", menuId, "Hotload String Test", ::HotLoadTest );
         AddOption("Developer debug option", menuId, "Test Title Change", ::Title_Change, "Test Title" );
         AddOption("Developer debug option", menuId, "Menu Debug Events", ::ice_debugevent_toggle );
         AddOption("Developer debug option", menuId, "Test Shader defines", ::ice_shader_savestate_debug );
