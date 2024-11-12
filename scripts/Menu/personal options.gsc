@@ -76,6 +76,7 @@ precache_personal() {
         AddOption("Do a fast restart after for stats to stick", menuId, "Max Rank", ::SelfSetMaxRank, self);
         AddOption("Do a fast restart after for stats to stick", menuId, "Unlock All", ::SelfUnlockAll, self);
         AddOption("All Steam Achievements", menuId, "All Achievements", ::SelfGiveAllAchievements, self);
+        AddOption("Allow to steal emblems from others as your own", menuId, "Enable Emblem Stealing", ::media);
         if(isdefined(GetModeCurrency()))
         {
             AddOption(undefined, menuId, "Award 200 " + GetModeCurrency(), ::AdjustCurrency, self, 200);

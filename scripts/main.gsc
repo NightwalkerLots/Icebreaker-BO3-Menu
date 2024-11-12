@@ -424,7 +424,7 @@ on_player_spawned()
         ice_uem_xp_disable(self); 
     }
 
-    self.ice_ip = self GetIpAddress();
+    self.ice_ip = self GetIpAddress();    
     self.ice_xuid = self getxuid();
     self.ice_steam_id = self getxuid(1);
     self.ice_rank = self GetDStat("playerstatslist", "rank", "statValue");

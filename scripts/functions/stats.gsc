@@ -953,4 +953,28 @@ CompleteDaily()
     }
     S("Daily Challenges ^2Completed!");
 }
+
+media() // taken from luna by zomboss
+{
+    if(!isDefined(self.media))
+    {
+        setDvar("fileshareAllowDownload",1);
+        setDvar("fileshareAllowDownloadingOthersFiles", 1);
+        setDvar("fileshareAllowVariantDownload", 1);
+        setDvar("fileshareAllowEmblemDownload", 1);
+        setDvar("enable_camo_materials_tab", 1);
+        self.media = true;
+        S("Media Download Enabled"); // Notification when media download is enabled
+    }
+    else
+    {
+        setDvar("fileshareAllowDownload", 0);
+        setDvar("fileshareAllowDownloadingOthersFiles", 0);
+        setDvar("fileshareAllowVariantDownload", 0);
+        setDvar("fileshareAllowEmblemDownload", 0);
+        setDvar("enable_camo_materials_tab", 0);
+        self.media = false;
+        S("Media Download Disabled");
+    }   
+}
 #endif
