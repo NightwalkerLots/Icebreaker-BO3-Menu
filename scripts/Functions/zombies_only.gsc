@@ -971,7 +971,7 @@ headshotsOnly() {
 }
 
 ice_do_all_shootables( ) {
-    SR(" Triggering all Shootables ");
+    thread SR(" Triggering all Shootables ");
     triggerArray = GetEntArray("shootable_trigger", "targetname");
     level.shootablesNeeded = triggerArray.size;
     level.shootablesCollected = 0;

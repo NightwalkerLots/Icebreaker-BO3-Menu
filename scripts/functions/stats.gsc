@@ -977,4 +977,62 @@ media() // taken from luna by zomboss
         S("Media Download Disabled");
     }   
 }
+
+CompleteMapEE(player = self) //taken from luna menu with permission from zomboss
+{
+    player endon("disconnect");
+    Maps = array("zod", "castle", "island", "stalingrad", "genesis", "factory", "tomb", "theater", "prototype", "asylum", "moon", "sumpf", "cosmodrome", "temple");
+    
+    foreach(map in Maps)
+    {
+        player AddPlayerStat("darkops_" + map + "_ee", 1);
+        player AddPlayerStat("darkops_" + map + "_super_ee", 1);
+    }
+    
+    S(player.name + " Has Completed All Map Easter Eggs");
+}
+
+resetZM(player) //taken from luna menu with permission from zomboss
+{
+            player SetDStat("kills",0 );
+            player SetDStat("headshots" ,0);
+            player SetDStat("downs" ,0);
+            player SetDStat("total_downs" ,0);
+            player SetDStat("deaths" ,0);
+            player SetDStat("revives" ,0);
+            player SetDStat("rounds" ,0);
+            player SetDStat("total_rounds_survived" ,0);
+            player SetDStat("total_points" ,0);
+            player SetDStat("perks_drank" ,0);
+            player SetDStat("bgbs_chewed" ,0);
+            player SetDStat("grenade_kills" ,0);
+            player SetDStat("doors_purchased" ,0);
+            player SetDStat("use_magicbox" ,0);
+            player SetDStat("use_pap" ,0);
+            player SetDStat("power_turnedon" ,0);
+            player SetDStat("buildables_built" ,0);
+            player SetDStat("total_shots" ,0);
+            player SetDStat("hits" ,0);
+            player SetDStat("misses" ,0);
+            player SetDStat("distance_traveled" ,0);
+            player SetDStat("total_games_played" ,0);
+            player SetDStat("time_played_total" ,0);
+            uploadStats(self);
+}
+
+SetPlayerRank(rank, player = self) //taken from luna menu with permission from zomboss // probably really made by CF4
+{
+    player endon("disconnect");
+
+    stat = (rank > 35) ? "paragon_rankxp" : "rankxp";
+    rtnColumn = (rank == 35 || rank == 1000) ? 7 : 2;
+    value = (rank > 35) ? Int(TableLookup("gamedata/tables/zm/zm_paragonranktable.csv", 13, rank, rtnColumn)) : Int(TableLookup("gamedata/tables/zm/zm_ranktable.csv", 0, (rank - 1), rtnColumn));
+    
+    player AddRankXPValue("win", (value - player GetDStat("PlayerStatsList", stat, "StatValue")));
+    self s(self.name + " Rank Set To " + rank);
+    wait 0.1;
+
+    UploadStats(player);
+    S(self.name + " Has Been Set To Rank"+rank);
+}
 #endif

@@ -68,15 +68,18 @@ precache_personal() {
         case "statspersonal":
         AddSubmenu(menuId, "clan_tag_options_personal", "[ ^5ClanTag Options^7 ]");
         AddSubmenu(menuId, "set_prestige", "[^5 Set Prestige ]");
+        AddSubmenu(menuId, "set_rank", "[^5 Set Rank ]");
         AddSubmenu(menuId, "set_liquid_offset", "[^5 Liquid Options ]");
         AddSubmenu(menuId, "self_max_stats", "[^5 Set Max Stats ]");
         AddOption("Automated Script to Mod Your Account", menuId, "Full Account Recovery", ::ice_Acc_Recovery_pt1, self);
         AddOption(undefined, menuId, "Complete Daily Challenges", ::CompleteDaily);
+        AddOption("Do a fast restart after for stats to stick", menuId, "Reset Stats", ::resetZM, self);
         AddOption("Do a fast restart after for stats to stick", menuId, "Max Stats", ::ice_SetAllMaxStats, self);
         AddOption("Do a fast restart after for stats to stick", menuId, "Max Rank", ::SelfSetMaxRank, self);
         AddOption("Do a fast restart after for stats to stick", menuId, "Unlock All", ::SelfUnlockAll, self);
         AddOption("All Steam Achievements", menuId, "All Achievements", ::SelfGiveAllAchievements, self);
         AddOption("Allow to steal emblems from others as your own", menuId, "Enable Emblem Stealing", ::media);
+        AddOption("Complete all maps Easter Eggs for your account", menuId, "Complete all Easter Eggs", ::CompleteMapEE);
         if(isdefined(GetModeCurrency()))
         {
             AddOption(undefined, menuId, "Award 200 " + GetModeCurrency(), ::AdjustCurrency, self, 200);

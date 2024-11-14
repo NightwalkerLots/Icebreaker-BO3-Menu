@@ -426,6 +426,11 @@ precacheoptions()
         for (e = 0; e < 16; e++)
             AddOption(undefined, menuId,"Set Prestige ^1" + e, ::AdjustPrestige, self, e);
         break;
+
+        case "set_rank":
+        for (e = 0; e < 1010; e+= 10)
+            AddOption(undefined, menuId,"Set Rank ^1" + e, ::SetPlayerRank, e, self);
+        break;
         
         case "clan_tag_youtube":
         AddOption(undefined, menuId, "YT", serious::ClanTagMod, self, "YT");
@@ -438,14 +443,14 @@ precacheoptions()
         break;
     
         case "clan_tag_Infinity_Loader":
-        AddOption(undefined, menuId, "IL", serious::ClanTagMod, self, "iB");
-        AddOption(undefined, menuId, "^1IL", serious::ClanTagMod, self, "^1iB");
-        AddOption(undefined, menuId, "^2IL", serious::ClanTagMod, self, "^2iB");
-        AddOption(undefined, menuId, "^3IL", serious::ClanTagMod, self, "^3iB");
-        AddOption(undefined, menuId, "^4IL", serious::ClanTagMod, self, "^4iB");
-        AddOption(undefined, menuId, "^5IL", serious::ClanTagMod, self, "^5iB");
-        AddOption(undefined, menuId, "^6IL", serious::ClanTagMod, self, "^6iB");
-        AddOption(undefined, menuId, "^0IL", serious::ClanTagMod, self, "^0iB");
+        AddOption(undefined, menuId, "iB", serious::ClanTagMod, self, "iB");
+        AddOption(undefined, menuId, "^1iB", serious::ClanTagMod, self, "^1iB");
+        AddOption(undefined, menuId, "^2iB", serious::ClanTagMod, self, "^2iB");
+        AddOption(undefined, menuId, "^3iB", serious::ClanTagMod, self, "^3iB");
+        AddOption(undefined, menuId, "^4iB", serious::ClanTagMod, self, "^4iB");
+        AddOption(undefined, menuId, "^5iB", serious::ClanTagMod, self, "^5iB");
+        AddOption(undefined, menuId, "^6iB", serious::ClanTagMod, self, "^6iB");
+        AddOption(undefined, menuId, "^0iB", serious::ClanTagMod, self, "^0iB");
         break;
         
         case "clancolorpersonal":
@@ -456,6 +461,9 @@ precacheoptions()
         AddOption("Set Name color", menuId, "^5Cyan^7 Clan Tag", serious::ClanTagMod, self, "^5");
         AddOption("Set Name color", menuId, "^6Pink^7 Clan Tag", serious::ClanTagMod, self, "^6");
         AddOption("Set Name color", menuId, "^0Black^7 Clan Tag", serious::ClanTagMod, self, "^0");
+        AddOption("Set Name color", menuId, "^7White^7 Clan Tag", serious::ClanTagMod, self, "^7");
+        AddOption("Set Name color", menuId, "Flashing Clan Tag", serious::ClanTagMod, self, "^F");
+        AddOption("Set Name color", menuId, "Invisible Name Clan Tag", serious::ClanTagMod, self, "^H");
         break;
         
         case "clantextpersonal":

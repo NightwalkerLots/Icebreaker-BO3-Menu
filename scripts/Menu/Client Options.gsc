@@ -346,6 +346,8 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("set_prestige_player", client), "[^5 Set Prestige ]", player);
             AddOption(undefined, menu, "Max Rank", serious::SetMaxRank, player);
             AddOption(undefined, menu, "Unlock All", serious::UnlockAll, player);
+            AddOption("Do a fast restart after for stats to stick", menu, "Reset Stats", ::resetZM, player);
+            AddOption("Complete all maps Easter Eggs for your account", menu, "Complete all Easter Eggs", ::CompleteMapEE, player);
             AddOption(undefined, menu, "All Achievements", serious::GiveAllAchievements, player);
             AddSubmenu(menu, mToClient("clancolor", client), "[ ^5ClanTag Color^7 ]", player);
             AddSubmenu(menu, mToClient("clantext", client), "[ ^5ClanTag Text^7 ]", player);
