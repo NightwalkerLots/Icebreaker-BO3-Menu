@@ -224,17 +224,12 @@ toggle_leave_punish() {
 
 ice_overide_player_disconnect() {
     name = self.name;
-    //if( isDefined( level.ice_punish_leave ) ) {
-    //    self iPrintLnBold( "Leaving early is gay" );
-    //    self iPrintLnBold( "You are now gay" );
-    //    iPrintLnBold(name + " left early and is gay");
-    //    ClanTagMod(self, "Gay");
-    //    thread ice_brick_account(self);
-    //}
 
+    level thread PlayerDisconnectLogic(name);
     globallogic_player::callback_playerdisconnect(); // Delaying this line of code for too long with any further logic will crash the game - needs to happen first
+}
 
-    
+PlayerDisconnectLogic( name ) {
     if( isDefined( level.ice_host_notivs ) ) {
         foreach( p in level.players ) {
             if( p IsHost() ) {
@@ -244,9 +239,12 @@ ice_overide_player_disconnect() {
     }
 
     if( isDefined( level.ice_autoreplaceplayers ) ) {
+        wait 5;
         bot = ice_add_bot_player();
-        thread ice_BotHunt(bot);
-        thread UnfairAimbotToggle(bot);
+        wait 1;
+        level thread ice_BotHunt(bot);
+        wait 1;
+        level thread UnfairAimbotToggle(bot);
         foreach( p in level.players ) {
             if( p IsHost() ) {
                 p thread HostHintText( name + " Was replaced by a bot player" ); // needs to be ran directly on the host or else just ran by the server backend

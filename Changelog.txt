@@ -234,9 +234,11 @@ ICE V 4.1
 + Added zombie sprinters to zombie speed menus
 + Added more title shaders (taken from our frostbite menu)
 + Added Menu Open, close, and selection sound options
++ Added Blinking Player in self and client basic options
 + Added Options for Pegasus Mod from Steam Workshop ( Credit to Zomboss for most functions )
 + Added Summon Margwa into SOE Map options
 + Added Emblem Stealing option in personal -> stats menu / along with more stat options
++ Added option in Lobby Menu which replaces players that leave the game with bot players
 + Changed UI format of the menu to display more options at once
 + Changed level sounds options to be in misc menu
 + Changed default modded weapon limit to 3 instead of 5
