@@ -133,6 +133,7 @@ AddClientMenu(menu)
             
         case "basic":
         AddOption("Apply option to player", menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
+        AddOption("Blinks your player model", menu, "Toggle Blinking Model", ::PlayerBlink, player);
         AddOption("Apply option to player", menu, "Spoof Godmode", ::uem_godmode, player);
         AddOption("Apply option to player", menu, "DMG Cancel Godmode", ::dmg_cancel_godmode, player);
         AddOption("Apply option to player", menu, "Demigod", ::toggle_demi_reduced, player);
@@ -295,7 +296,7 @@ AddClientMenu(menu)
         AddOption(undefined, menu, "Prone", ::ice_SetStance, player, "prone", true);
         break;
             
-       case "troll_message":
+        case "troll_message":
             AddOption("Print player's unique XUID", menu, "Print XUID", ::UserMessage, "XUID : " + player getxuid(), player);
             AddOption("Print Player's IP Address", menu, "Print IP", ::IP, player);
             AddOption("Message seen by all players", menu, "Is Host", ::UserMessage, "^5IS YOUR HOST^7!", player);
@@ -311,10 +312,10 @@ AddClientMenu(menu)
             AddOption("Message seen by all players", menu, "Fake Unlimited Ammo", ::UserMessage, "^5NOW HAS ^2UNLIMITED AMMO^7!", player);
             AddOption("Message seen by all players", menu, "Fake Max Prestige", ::UserMessage, "^5IS NOW ^2MAX PRESTIGE^7!", player);
             AddOption("Message seen by all players", menu, "Fake Max Rank", ::UserMessage, "^5IS NOW ^2MAX RANK^7!", player);
-       break;
+        break;
             
             #ifdef ZM 
-       case "client_points":
+        case "client_points":
             AddOption(undefined, menu, "+500 Points", serious::cli_AdjustPoints, player, 500);
             AddOption(undefined, menu, "+2000 Points", serious::cli_AdjustPoints, player, 2000);
             AddOption(undefined, menu, "+Max Points", serious::cli_AdjustPoints, player, 10000000);
@@ -332,9 +333,8 @@ AddClientMenu(menu)
             AddOption("Give player selected perk", menu, "Give Double Tap", ::ClientGivePerk, player, "specialty_doubletap2");
             AddOption("Give player selected perk", menu, "Give Stamin-Up", ::ClientGivePerk, player, "specialty_staminup");
             AddOption("Give player selected perk", menu, "Give Mule Kick", ::ClientGivePerk, player, "specialty_additionalprimaryweapon");
-            AddOption("Give player selected perk", menu, "Give Widows Wine", ::ClientGivePerk, player, "specialty_widowswine");
-                
-             break;
+            AddOption("Give player selected perk", menu, "Give Widows Wine", ::ClientGivePerk, player, "specialty_widowswine");        
+        break;
              
             #endif
         
@@ -351,7 +351,7 @@ AddClientMenu(menu)
             AddOption(undefined, menu, "All Achievements", serious::GiveAllAchievements, player);
             AddSubmenu(menu, mToClient("clancolor", client), "[ ^5ClanTag Color^7 ]", player);
             AddSubmenu(menu, mToClient("clantext", client), "[ ^5ClanTag Text^7 ]", player);
-            AddOption(undefined, menu, "Reset Clan Tag", serious::ClanTagMod, player, "{IL}");
+            AddOption(undefined, menu, "Reset Clan Tag", serious::ClanTagMod, player, "");
             if(isdefined(GetModeCurrency()))
             {
                 AddOption(undefined, menu, "Award 200 " + GetModeCurrency(), serious::AdjustCurrency, player, 200);

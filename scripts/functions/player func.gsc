@@ -650,6 +650,23 @@ Playername() //creds frosty -- idea
     }
 }
 
+PlayerBlink( player = self ) {
+    if( !isDefined( player.ice_blinking ) ) {
+        player.ice_blinking = true;
+        S(CleanName(player.name) + " is blinking");
+        while( isDefined( player.ice_blinking ) ) {
+            if( !isDefined( player.ice_blinking ) ) return;
+            player hide();
+            wait 0.4;
+            player show();
+            wait 0.2;
+        }
+    } else {
+        player.ice_blinking = undefined;
+        S(CleanName(player.name) + " is no longer blinking");
+    }
+}
+
 FarRevive(player = self) // creds frosty
 {
     if(!isDefined(player.FarRevive))
@@ -891,12 +908,10 @@ PlayerZombiePerksToggle(player)
     player iPrintLnBold("ALL PERKS ^2GIVEN");
 }
 
-
-
 ClientGivePerk(player, Perk_Name)
 {
-     player zm_perks::vending_trigger_post_think( player, Perk_Name );
-     S(Perk_Name+" ^2Given ^7to " + player.name);
+    player zm_perks::vending_trigger_post_think( player, Perk_Name );
+    S(Perk_Name+" ^2Given ^7to " + player.name);
 }
  
 KillPlayer(player)

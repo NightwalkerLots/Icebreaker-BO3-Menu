@@ -827,6 +827,7 @@ precacheoptions()
             AddOption("Applies to all players\nToggle weather names display above player's head", menuId, "Toggle Player Names", ::Playername);
             AddOption("Add a player bot into the lobby\nGo to their client options to enable custom AI", menuId, "Add Bot", serious::ice_add_bot_player);
             AddOption("Remove all bot players from the lobby", menuId, "Remove all Bots", ::zbot_remove);
+            AddOption("Will Auto Replace players with a \nbot once they leave", menuId, "Replace Missing Players with Bots", ::AutoReplacePlayers_toggle);
             AddOption(undefined, menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
             AddOption(undefined, menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(undefined, menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif

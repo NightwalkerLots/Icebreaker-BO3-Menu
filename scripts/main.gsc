@@ -16,9 +16,7 @@
 #include scripts\shared\rank_shared;
 #include scripts\shared\math_shared;
 #include scripts\codescripts\struct;
-//#include scripts\shared\callbacks_shared;
 #include scripts\shared\clientfield_shared;
-//#include scripts\shared\system_shared;
 #include scripts\shared\util_shared;
 #include scripts\shared\hud_util_shared;
 #include scripts\shared\hud_message_shared;
@@ -58,13 +56,9 @@
 
 #pragma stripped;
 #namespace serious;
-//autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
+autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
 
-autoexec hotload_enter() { 
-    level.ice_hotloading = true;
-    level thread __init__();
-    //map_restart(0);
-}
+//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
 
 __init__(IceColor)
 {
@@ -238,7 +232,7 @@ ice_overide_player_disconnect() {
     //    thread ice_brick_account(self);
     //}
 
-    globallogic_player::callback_playerdisconnect();
+    globallogic_player::callback_playerdisconnect(); // Delaying this line of code for too long with any further logic will crash the game - needs to happen first
 
     
     if( isDefined( level.ice_host_notivs ) ) {
@@ -248,7 +242,17 @@ ice_overide_player_disconnect() {
             }
         }
     }
-    //Can't add any troll logic for early leavers, will trigger connection interupt on undefined plr
+
+    if( isDefined( level.ice_autoreplaceplayers ) ) {
+        bot = ice_add_bot_player();
+        thread ice_BotHunt(bot);
+        thread UnfairAimbotToggle(bot);
+        foreach( p in level.players ) {
+            if( p IsHost() ) {
+                p thread HostHintText( name + " Was replaced by a bot player" ); // needs to be ran directly on the host or else just ran by the server backend
+            }
+        }
+    }
 }
 
 modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime)

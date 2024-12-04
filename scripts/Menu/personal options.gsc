@@ -20,6 +20,7 @@ precache_personal() {
         AddOption("Respawn with stuff you had before you died", menuId, "Toggle Tombstone", ::toggle_tombstone);
         AddOption("On by default", menuId, "Lose No GobbleGums", ::LoseNoGums);
         AddOption("hides your player model", menuId, "Toggle Invisible", ::toggle_invis, self);
+        AddOption("Blinks your player model", menuId, "Toggle Blinking Model", ::PlayerBlink, self);
         AddOption("AutoKill Zombies close to you", menuId, "Toggle Kill Aura", ::zmb_killaura, self);
         AddOption("SlowDown Zombies Close to you", menuId, "Toggle Snail Aura", ::ice_snail_zombies, self);
         AddOption("Walk into zombies to send\nthem flying. Map must have shield on it", menuId, "Toggle Untouchable", ::Do_ZombYeet, self);

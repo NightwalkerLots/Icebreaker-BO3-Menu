@@ -24,6 +24,17 @@ ice_add_bot_player() {
         wait 1.5;
         bot thread ice_BotRevive_Listener(bot); //on by default
     }
+    return bot;
+}
+
+AutoReplacePlayers_toggle( ) {
+    if( !isDefined( level.ice_autoreplaceplayers ) ) {
+        level.ice_autoreplaceplayers = true;
+        S("Players Auto-Replaced by Bots ^2ON");
+    } else {
+        level.ice_autoreplaceplayers = undefined;
+        S("Players Auto-Replaced by Bots ^1OFF");
+    }
 }
 
 ice_bot_revive_loop(bot, player) {
