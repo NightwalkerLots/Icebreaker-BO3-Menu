@@ -304,6 +304,16 @@ get_dvar_val(dvar, type) {
     return i;
 }
 
+DvarData( dvar, type ) { // a better version of the above function
+    if( type == "string" ) i = GetDvarString(dvar, "undefined");
+    if( type == "int" ) i = GetDvarInt(dvar, 999);
+    if( type == "float" ) i = GetDvarFloat(dvar, 999);
+
+    if( i == int(999) || i == "undefined" ) i = undefined;
+
+    return i;
+}
+
 is_dvar_defined(dvar, type) {
     result = true;
     if( type == "string" ) i = GetDvarString(dvar, "undefined");

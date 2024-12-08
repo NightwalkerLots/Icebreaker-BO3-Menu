@@ -55,8 +55,8 @@
 #define ice_menu_title = level.ice_menu_title;
 
 #pragma stripped;
-#namespace serious;
-autoexec __init__system__() { system::register("serious", ::__init__, undefined, undefined); }
+#namespace duplicate_render;
+autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
 //autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
 
@@ -194,7 +194,7 @@ ice_pu_event_handler( pu, player ) {
     level.ice_sending_pu_event = true;
     level notify("ice_pu_grabbed", self, player);
     
-    if( isDefined( level.ice_host_notivs ) ) ice_pu_event_notification(pu, player); // we don't thread here, we only undefine after this function is done
+    if( isDefined( level.ice_host_notivs ) && DvarData( "ice_powerup_event", "int" ) == 1 ) ice_pu_event_notification(pu, player); // we don't thread here, we only undefine after this function is done
     
     waittillframeend; //fixes cycling overflow issue
     level.ice_sending_pu_event = undefined;
@@ -392,7 +392,7 @@ on_player_connect()
     
         #ifdef ZM
         level.old_lost_perk  = level.perk_lost_func;
-        level.perk_lost_func = serious::LostPerkOverride;
+        level.perk_lost_func = ::LostPerkOverride;
         
             if(!isdefined(level._zombie_custom_spawn_logic))
             {
@@ -402,7 +402,7 @@ on_player_connect()
             {
                 level._zombie_custom_spawn_logic = array(level._zombie_custom_spawn_logic);
             }
-            level._zombie_custom_spawn_logic[level._zombie_custom_spawn_logic.size] = serious::ZmExploder;
+            level._zombie_custom_spawn_logic[level._zombie_custom_spawn_logic.size] = ::ZmExploder;
             
         #endif
     
@@ -491,8 +491,14 @@ Set_Default_Config_States() {
 
     if( GetDvarInt("ice_shift_close", 0) == 1 ) self.ice_shift_close = true;
     
-    //the way I did this was fckin stupid, could be done way cleaner 
+    // ^ the way I did this was fckin stupid, could be done way cleaner 
     //do not use as cross-game caching reference -> messy cause they neeeded to be on by default
+
+    level.ice_event_notification_types = [ "ice_beastmode_event", "ice_weapon_buy_event", "ice_weapon_pack_event", "ice_gobblegum_event", "ice_down_event", "ice_spectating_event", "ice_poweron_event", "ice_powerup_event", "ice_perk_event"];
+
+    foreach( dvar in level.ice_event_notification_types ) {
+        if( !isDefined( DvarData( dvar, "int" ) ) ) { Setdvar( dvar, 1 ); }
+    }
 }
 
 func_menuCoreStartUp()

@@ -292,7 +292,7 @@ AdjustCurrency(player, amount)
     {
         if(!IsDefined(self.loop_gui)) {
             color = self.icecolor;
-            self SimpleToggle("Currency Loop", serious::CurrencyLoop, undefined, player);
+            self SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, player);
             text = self createText("default", 1.1, 1, "Yeet", "TOPLEFT", "CENTER", -250, 150, 0, color);
             text FadeOverTime(.3);
             text.alpha = 1;
@@ -304,7 +304,7 @@ AdjustCurrency(player, amount)
             self.loop_gui = true;
         }
         else {
-            self SimpleToggle("Currency Loop", serious::CurrencyLoop, undefined, player);
+            self SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, player);
             self.loop_gui = undefined;
             foreach(ui in self.liquidstr)
             {
@@ -335,7 +335,7 @@ AllAdjustCurrency(player, amount)
     {
         if(amount < 0)
         {
-            return player SimpleToggle("All Currency Loop", serious::CurrencyLoop, undefined, player);
+            return player SimpleToggle("All Currency Loop", ::CurrencyLoop, undefined, player);
         }
     
         player GiveLoot(player, !SessionModeIsMultiplayerGame(), amount);
@@ -376,7 +376,7 @@ GiveLoot(player, IsVials = false, amount)
     
     player.currency_awarded += baseAmount;
     if(player.currency_awarded >= 340000) {
-        self SimpleToggle("Currency Loop", serious::CurrencyLoop, undefined, player);
+        self SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, player);
         S("^1Max Liquid Achieved this game");
         self.loop_gui = undefined;
         foreach(ui in self.liquidstr)

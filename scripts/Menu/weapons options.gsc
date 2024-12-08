@@ -181,7 +181,7 @@ precache_weapons() {
         case "nades":
         AddOption("Give yourself selected weapon", menuId, "Widow Wine Grenades", ::ww_grenade_give);
         AddOption("Give yourself selected weapon", menuId, "Infinite Grenades", ::PermGrenade);
-        AddOption("Give yourself selected weapon", menuId, "Cluster Grenades", serious::SimpleToggle, "Cluster Grenades", serious::ClusterGrenades);
+        AddOption("Give yourself selected weapon", menuId, "Cluster Grenades", ::SimpleToggle, "Cluster Grenades", ::ClusterGrenades);
         AddOption("Give yourself selected weapon", menuId, "Frag Grenade", ::givewonder, "frag_grenade");
         #ifdef ZM
         if(isDefined(level.w_octobomb)) AddOption("Give yourself selected weapon", menuId, "Lil Arnie", ::givewonder, "octobomb");

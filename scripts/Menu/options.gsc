@@ -27,23 +27,6 @@ precacheoptions()
         AddSubmenu(menuId, "hostmenu", "[ ^5Host Menu^7 ]", undefined, 4);
         break;
 
-        case "personal":
-        AddSubmenu(menuId, "quickmods", "[ ^5Quick Mods^7 ]");
-        AddSubmenu(menuId, "basicpersonal", "[ ^5Basic Options^7 ]");
-        AddSubmenu(menuId, "action_protections", "[ ^5Protections^7 ]");
-        AddSubmenu(menuId, "anti_detect_personal", "[ ^5Anti-Detections^7 ]");
-        AddSubmenu(menuId, "set_health", "[ ^5Set Max Health^7 ]");
-        AddSubmenu(menuId, "teleport", "[ ^5Teleport^7 ]", undefined, 2);
-        AddSubmenu(menuId, "fovpersonal", "[ ^5FOV Options^7 ]", undefined, 4);
-        AddSubmenu(menuId, "statspersonal", "[ ^5Stats Options^7 ]");
-        AddSubmenu(menuId, "self_set_model", "[ ^5Set Player Model^7 ]");
-        AddSubmenu(menuId, "aimbot", "[ ^5Aimbot Options^7 ]");
-        #ifdef ZM AddSubmenu(menuId, "give_points", "[ ^5Score Options^7 ]"); #endif
-        #ifdef ZM AddSubmenu(menuId, "perks", "[ ^5Perk Options^7 ]", undefined, 2); #endif
-        #ifdef ZM AddSubmenu(menuId, "give_gums", "[ ^5Give Gobblegum^7 ]"); #endif
-        AddSubmenu(menuId, "dev_startups", "[ ^5Dev Starter Packs^7 ]");
-        break;
-
         case "set_points_mult":
         AddOption("This value is global for all players", menuId, "Reset Points Mult", ::Do_PointsMult, 2);
         for(h = 50; h <= 2000; h += 50)
@@ -249,8 +232,22 @@ precacheoptions()
         AddSubmenu(menuId, "draw_crosshair", "[ ^5Custom Crosshair^7 ]");
         AddSubmenu(menuId, "save_menu_config", "[ ^5Save Menu States^7 ]");
         AddSubmenu(menuId, "menu_when_open", "[ ^5Menu Features^7 ]");
+        AddSubmenu(menuId, "event_notifs", "[ ^5Event Notifications^7 ]");
         AddSubmenu(menuId, "menu_protections_while_open", "[ ^5While-Open Protections^7 ]");
         AddOption("No clue", menuId, "Toggle DoF Info", ::DoFInfo);
+        break;
+
+        case "event_notifs":
+        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle BeastMode Events", ::ice_notification_type_toggles, "Beast Mode");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Weapon Buy Events", ::ice_notification_type_toggles, "Weapon Buy");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Weapon Pack Events", ::ice_notification_type_toggles, "Weapon Pack");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle PowerUp Grab Events", ::ice_notification_type_toggles, "PowerUp");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Perk Drink Events", ::ice_notification_type_toggles, "Perk");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Gobble Gum Events", ::ice_notification_type_toggles, "Gobble Gum");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Player Down Events", ::ice_notification_type_toggles, "Down");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Player Spectating Events", ::ice_notification_type_toggles, "Spectating");
+        AddOption("Toggles the selected notification type \nAll are on by default", menuId, "Toggle Power On Events", ::ice_notification_type_toggles, "Power");
         break;
 
         case "edit_keybinds_fastmenu":
@@ -339,7 +336,6 @@ precacheoptions()
         AddOption("On by default\nToggles this tooltip that you're reading right now", menuId, "Menu Instructions/Tips Toggle", ::Menu_Instructions);
         AddOption("On by default\nToggle the in-game UI disappearing when menu is open", menuId, "UI Hide when-open Toggle", ::Menu_Hide_UI);
         AddOption("Press Shift to Force Close the menu", menuId, "Toggle Shift to Close", ::ToggleShiftClose, self);
-        AddOption("Notifications for player actions such as\nSpending points, Drinking Perks, Using GobbleGums, And more", menuId, "Toggle Event Notifications", ::ToggleHostNotivs);
         AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
         AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
         AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
@@ -386,18 +382,6 @@ precacheoptions()
         AddOption("Change Position of Mod Menu", menuId, "Move Down", ::MoveMenuOffset, 4);
         break;
         
-        case "clan_tag_options_personal":
-        AddSubmenu(menuId, "clancolorpersonal", "[ ^5ClanTag Color^7 ]");
-        AddSubmenu(menuId, "clantextpersonal", "[ ^5ClanTag Text^7 ]");
-        AddSubmenu(menuId, "clan_tag_youtube", "[ ^5ClanTag Youtube^7 ]");
-        AddSubmenu(menuId, "clan_tag_Infinity_Loader", "[ ^5ClanTag Icebreaker^7 ]");
-        break;
-        
-        case "set_liquid_offset":
-        AddSubmenu(menuId, "set_liquid_chance", "[^5 Liquid Drop Chance ]");
-        AddSubmenu(menuId, "set_liquid_amount", "[^5 Liquid Drop Amount ]");
-        break;
-        
         case "set_liquid_chance":
         AddOption("Reset modded chance", menuId,"Reset Liquid Drop Chance", ::Set_Liquid_offset, 1, -1);
         AddOption("Set chance of earning Liquid", menuId,"Set Liquid Drop Chance ^1100", ::Set_Liquid_offset, 1, 0);
@@ -422,66 +406,56 @@ precacheoptions()
         AddOption("Set amount of liquid to earn when dropped", menuId,"Set Liquid Drop Amount to ^1" + e, ::Set_Liquid_offset, 0, e);
         break;
         
-        case "set_prestige":
-        for (e = 0; e < 16; e++)
-            AddOption(undefined, menuId,"Set Prestige ^1" + e, ::AdjustPrestige, self, e);
-        break;
-
-        case "set_rank":
-        for (e = 0; e < 1010; e+= 10)
-            AddOption(undefined, menuId,"Set Rank ^1" + e, ::SetPlayerRank, e, self);
-        break;
-        
         case "clan_tag_youtube":
-        AddOption(undefined, menuId, "YT", serious::ClanTagMod, self, "YT");
-        AddOption(undefined, menuId, "^1YT", serious::ClanTagMod, self, "^1YT");
-        AddOption(undefined, menuId, "^2YT", serious::ClanTagMod, self, "^2YT");
-        AddOption(undefined, menuId, "^3YT", serious::ClanTagMod, self, "^3YT");
-        AddOption(undefined, menuId, "^4YT", serious::ClanTagMod, self, "^4YT");
-        AddOption(undefined, menuId, "^5YT", serious::ClanTagMod, self, "^5YT");
-        AddOption(undefined, menuId, "^0YT", serious::ClanTagMod, self, "^0YT");
+        AddOption(undefined, menuId, "YT", ::ClanTagMod, self, "YT");
+        AddOption(undefined, menuId, "^1YT", ::ClanTagMod, self, "^1YT");
+        AddOption(undefined, menuId, "^2YT", ::ClanTagMod, self, "^2YT");
+        AddOption(undefined, menuId, "^3YT", ::ClanTagMod, self, "^3YT");
+        AddOption(undefined, menuId, "^4YT", ::ClanTagMod, self, "^4YT");
+        AddOption(undefined, menuId, "^5YT", ::ClanTagMod, self, "^5YT");
+        AddOption(undefined, menuId, "^0YT", ::ClanTagMod, self, "^0YT");
         break;
     
         case "clan_tag_Infinity_Loader":
-        AddOption(undefined, menuId, "iB", serious::ClanTagMod, self, "iB");
-        AddOption(undefined, menuId, "^1iB", serious::ClanTagMod, self, "^1iB");
-        AddOption(undefined, menuId, "^2iB", serious::ClanTagMod, self, "^2iB");
-        AddOption(undefined, menuId, "^3iB", serious::ClanTagMod, self, "^3iB");
-        AddOption(undefined, menuId, "^4iB", serious::ClanTagMod, self, "^4iB");
-        AddOption(undefined, menuId, "^5iB", serious::ClanTagMod, self, "^5iB");
-        AddOption(undefined, menuId, "^6iB", serious::ClanTagMod, self, "^6iB");
-        AddOption(undefined, menuId, "^0iB", serious::ClanTagMod, self, "^0iB");
+        AddOption(undefined, menuId, "iB", ::ClanTagMod, self, "iB");
+        AddOption(undefined, menuId, "^1iB", ::ClanTagMod, self, "^1iB");
+        AddOption(undefined, menuId, "^2iB", ::ClanTagMod, self, "^2iB");
+        AddOption(undefined, menuId, "^3iB", ::ClanTagMod, self, "^3iB");
+        AddOption(undefined, menuId, "^4iB", ::ClanTagMod, self, "^4iB");
+        AddOption(undefined, menuId, "^5iB", ::ClanTagMod, self, "^5iB");
+        AddOption(undefined, menuId, "^6iB", ::ClanTagMod, self, "^6iB");
+        AddOption(undefined, menuId, "^0iB", ::ClanTagMod, self, "^0iB");
         break;
         
         case "clancolorpersonal":
-        AddOption("Set Name color", menuId, "^1Red^7 Clan Tag", serious::ClanTagMod, self, "^1");
-        AddOption("Set Name color", menuId, "^2Green^7 Clan Tag", serious::ClanTagMod, self, "^2");
-        AddOption("Set Name color", menuId, "^3Yellow^7 Clan Tag", serious::ClanTagMod, self, "^3");
-        AddOption("Set Name color", menuId, "^4Blue^7 Clan Tag", serious::ClanTagMod, self, "^4");
-        AddOption("Set Name color", menuId, "^5Cyan^7 Clan Tag", serious::ClanTagMod, self, "^5");
-        AddOption("Set Name color", menuId, "^6Pink^7 Clan Tag", serious::ClanTagMod, self, "^6");
-        AddOption("Set Name color", menuId, "^0Black^7 Clan Tag", serious::ClanTagMod, self, "^0");
-        AddOption("Set Name color", menuId, "^7White^7 Clan Tag", serious::ClanTagMod, self, "^7");
-        AddOption("Set Name color", menuId, "Flashing Clan Tag", serious::ClanTagMod, self, "^F");
-        AddOption("Set Name color", menuId, "Invisible Name Clan Tag", serious::ClanTagMod, self, "^H");
+        AddOption("Set Name color", menuId, "^1Red^7 Clan Tag", ::ClanTagMod, self, "^1");
+        AddOption("Set Name color", menuId, "^2Green^7 Clan Tag", ::ClanTagMod, self, "^2");
+        AddOption("Set Name color", menuId, "^3Yellow^7 Clan Tag", ::ClanTagMod, self, "^3");
+        AddOption("Set Name color", menuId, "^4Blue^7 Clan Tag", ::ClanTagMod, self, "^4");
+        AddOption("Set Name color", menuId, "^5Cyan^7 Clan Tag", ::ClanTagMod, self, "^5");
+        AddOption("Set Name color", menuId, "^6Pink^7 Clan Tag", ::ClanTagMod, self, "^6");
+        AddOption("Set Name color", menuId, "^0Black^7 Clan Tag", ::ClanTagMod, self, "^0");
+        AddOption("Set Name color", menuId, "^7White^7 Clan Tag", ::ClanTagMod, self, "^7");
+        AddOption("Set Name color", menuId, "Flashing Clan Tag", ::ClanTagMod, self, "^F");
+        AddOption("Set Name color", menuId, "Invisible Name Clan Tag", ::ClanTagMod, self, "^H");
         break;
         
         case "clantextpersonal":
-        AddOption(undefined, menuId, "Box Clan Tag", serious::ClanTagMod, self, "^B^");
-        AddOption(undefined, menuId, "Fucked Box Tag", serious::ClanTagMod, self, "^I\x7F\x7F");
-        AddOption(undefined, menuId, "3arc", serious::ClanTagMod, self, "3arc");
-        AddOption(undefined, menuId, "JTAG", serious::ClanTagMod, self, "JTAG");
-        AddOption(undefined, menuId, "MODZ", serious::ClanTagMod, self, "MODZ");
-        AddOption(undefined, menuId, "RGH", serious::ClanTagMod, self, "RGH");
-        AddOption(undefined, menuId, "Fuck", serious::ClanTagMod, self, "FUCK");
-        AddOption(undefined, menuId, "Shit", serious::ClanTagMod, self, "SHIT");
-        AddOption(undefined, menuId, "hack", serious::ClanTagMod, self, "HACK");
-        AddOption(undefined, menuId, "slut", serious::ClanTagMod, self, "SLUT");
-        AddOption(undefined, menuId, "1337", serious::ClanTagMod, self, "1337");
-        AddOption(undefined, menuId, "FaZe", serious::ClanTagMod, self, "FaZe");
-        AddOption(undefined, menuId, "'_'", serious::ClanTagMod,  self, "'_'");
-        AddOption(undefined, menuId, "cunt", serious::ClanTagMod, self, "CUNT");
-        AddOption(undefined, menuId, "sex", serious::ClanTagMod, self, "SEX");
+        AddOption(undefined, menuId, "Box Clan Tag", ::ClanTagMod, self, "^B^");
+        AddOption(undefined, menuId, "Fucked Box Tag", ::ClanTagMod, self, "^I\x7F\x7F");
+        AddOption(undefined, menuId, "3arc", ::ClanTagMod, self, "3arc");
+        AddOption(undefined, menuId, "JTAG", ::ClanTagMod, self, "JTAG");
+        AddOption(undefined, menuId, "MODZ", ::ClanTagMod, self, "MODZ");
+        AddOption(undefined, menuId, "RGH", ::ClanTagMod, self, "RGH");
+        AddOption(undefined, menuId, "Fuck", ::ClanTagMod, self, "FUCK");
+        AddOption(undefined, menuId, "Shit", ::ClanTagMod, self, "SHIT");
+        AddOption(undefined, menuId, "hack", ::ClanTagMod, self, "HACK");
+        AddOption(undefined, menuId, "slut", ::ClanTagMod, self, "SLUT");
+        AddOption(undefined, menuId, "1337", ::ClanTagMod, self, "1337");
+        AddOption(undefined, menuId, "FaZe", ::ClanTagMod, self, "FaZe");
+        AddOption(undefined, menuId, "'_'", ::ClanTagMod,  self, "'_'");
+        AddOption(undefined, menuId, "cunt", ::ClanTagMod, self, "CUNT");
+        AddOption(undefined, menuId, "sex", ::ClanTagMod, self, "SEX");
         break;
         
         case "dvar_options":
@@ -512,9 +486,9 @@ precacheoptions()
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
         AddOption("Max Ammo will also refill clip", menuId, "Toggle BO4 Max Ammo", ::ice_bo4_maxammo);
         AddOption("Powerups Fly towards you", menuId, "Powerup Magnet", ::powerup_magnet);
-        AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", serious::SimpleToggle, "Shoot Powerups", serious::PowerupBullets);
-        AddOption("Beware indoor maps", menuId, "Rain Powerups", serious::SimpleToggle, "Rain Powerups", serious::RainPowerups);
-        AddOption("Powerups will never disappear until collected", menuId, "PowerUps No Despawn", serious::SimpleToggle, "Infinite Powerup Duration", serious::InfinitePowerupToggle, serious::InfinitePowerupToggle);
+        AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", ::SimpleToggle, "Shoot Powerups", ::PowerupBullets);
+        AddOption("Beware indoor maps", menuId, "Rain Powerups", ::SimpleToggle, "Rain Powerups", ::RainPowerups);
+        AddOption("Powerups will never disappear until collected", menuId, "PowerUps No Despawn", ::SimpleToggle, "Infinite Powerup Duration", ::InfinitePowerupToggle, ::InfinitePowerupToggle);
         break;
         
         case "trigger_gobbles":
@@ -608,7 +582,7 @@ precacheoptions()
         AddSubmenu(menuId, "all_player_stats", "[ ^5Stat Options^7 ]");
         AddOption("Teleport all players to you", menuId, "Summon All Players", ::AllToMe);
         #ifdef ZM AddOption(undefined, menuId, "Revive All Players", ::ReviveAll);
-        AddOption("Downed players will auto-matically be revived", menuId, "Auto-Revive Players", serious::SimpleToggle, "Auto-Revive Players", serious::ToggleAutoRes); #endif
+        AddOption("Downed players will auto-matically be revived", menuId, "Auto-Revive Players", ::SimpleToggle, "Auto-Revive Players", ::ToggleAutoRes); #endif
         AddOption("Don't use unless all players are dead", menuId, "Respawn All Players", ::RespawnAll);
         break;
         
@@ -689,9 +663,9 @@ precacheoptions()
         break;
 
         case "drop_weap":
-        AddOption(undefined, menuId, "Drop Current Weapon", serious::DropWeaponWrapper);
-        AddOption(undefined, menuId, "Drop All Your Weapons", serious::DropAllWeps);
-        AddOption(undefined, menuId, "Drop All The Weapons", serious::DropAllTheWeps);
+        AddOption(undefined, menuId, "Drop Current Weapon", ::DropWeaponWrapper);
+        AddOption(undefined, menuId, "Drop All Your Weapons", ::DropAllWeps);
+        AddOption(undefined, menuId, "Drop All The Weapons", ::DropAllTheWeps);
         break;
 
         case "give_custom_weapons":
@@ -708,7 +682,7 @@ precacheoptions()
             name = isdefined(weapon.displayname) ? MakeLocalizedString(weapon.displayname) : " ";
             if(name == " ") name = weapon.name;
 
-            AddOption("Give yourself selected weapon", menuId, name, serious::award_weapon, weapon);
+            AddOption("Give yourself selected weapon", menuId, name, ::award_weapon, weapon);
         }
         break;
 
@@ -721,7 +695,7 @@ precacheoptions()
             name = isdefined(weapon.displayname) ? MakeLocalizedString(weapon.displayname) : " ";
             if(name == " ") name = weapon.name;
 
-            AddOption("Give yourself selected weapon", menuId, name, serious::award_weapon, weapon);
+            AddOption("Give yourself selected weapon", menuId, name, ::award_weapon, weapon);
         }
         break;
         
@@ -729,7 +703,7 @@ precacheoptions()
         AddSubmenu(menuId, "give_options", "[ ^5AAT Options^7 ]");
         #ifdef ZM
             foreach(aat in getArrayKeys(level.AAT))
-                AddOption("Give yourself selected aat", menuId, "Give " + MakeLocalizedString(aat), serious::AwardAAT, aat);
+                AddOption("Give yourself selected aat", menuId, "Give " + MakeLocalizedString(aat), ::AwardAAT, aat);
         #endif
         break;
     
@@ -779,9 +753,9 @@ precacheoptions()
         AddOption("Triggers Widows Wine Explosion", menuId, "Explode", ::ww_explode);
         AddOption("No clue what this is", menuId, "Tris Lines Toggle", ::TrisLineSlide);
         AddOption("Triggers pap knuckle crack", menuId, "Knuckle Crack", ::KnuckleCrack);  
-        AddOption("Manipulate map models", menuId, "Forge Tool", serious::SimpleToggle, "Forge Tool", serious::ForgeTool);
-        AddOption("All players can see this", menuId, "Clone Yourself", serious::Cloner, false);
-        AddOption("All players can see this", menuId, "Clone, but Dead", serious::Cloner, true);
+        AddOption("Manipulate map models", menuId, "Forge Tool", ::SimpleToggle, "Forge Tool", ::ForgeTool);
+        AddOption("All players can see this", menuId, "Clone Yourself", ::Cloner, false);
+        AddOption("All players can see this", menuId, "Clone, but Dead", ::Cloner, true);
         break;
 
         case "misc_mwave":
@@ -825,10 +799,10 @@ precacheoptions()
         case "lobby_options":
             //AddOption(undefined, menuId, "Troll Early Leavers", ::toggle_leave_punish);
             AddOption("Applies to all players\nToggle weather names display above player's head", menuId, "Toggle Player Names", ::Playername);
-            AddOption("Add a player bot into the lobby\nGo to their client options to enable custom AI", menuId, "Add Bot", serious::ice_add_bot_player);
+            AddOption("Add a player bot into the lobby\nGo to their client options to enable custom AI", menuId, "Add Bot", ::ice_add_bot_player);
             AddOption("Remove all bot players from the lobby", menuId, "Remove all Bots", ::zbot_remove);
             AddOption("Will Auto Replace players with a \nbot once they leave", menuId, "Replace Missing Players with Bots", ::AutoReplacePlayers_toggle);
-            AddOption(undefined, menuId, "Trampoline Mode", serious::SimpleToggle, "Trampoline Mode", serious::ToggleBHop);
+            AddOption(undefined, menuId, "Trampoline Mode", ::SimpleToggle, "Trampoline Mode", ::ToggleBHop);
             AddOption(undefined, menuId, "Moon Jump", ::ToggleLowGrav);
             #ifdef ZM AddOption(undefined, menuId, "Toggle ModdedLobby", ::ModdedLobby, 0); #endif
         break;
@@ -836,9 +810,9 @@ precacheoptions()
         case "server_options":
         AddOption("Will basically stop time, including zombies", menuId, "Pause Server", ::ice_pauseworld); 
         AddOption("Slows down server time", menuId, "Slow Motion Server", ::ice_toggle_slowmo); 
-        AddOption("Players cannot open pause menu", menuId, "Anti-Quit", serious::SimpleToggle, "Anti-Quit", serious::ToggleAntiquit, serious::ToggleAntiquit);
-        #ifndef SP AddOption("Trigger regular end game", menuId, "End Game", serious::EndTheGame); #endif
-        #ifdef ZM AddOption("This is on by default", menuId, "Force Host", serious::SimpleToggle, "Force Host", serious::ForceHostToggle, serious::ForceHostToggle); #endif
+        AddOption("Players cannot open pause menu", menuId, "Anti-Quit", ::SimpleToggle, "Anti-Quit", ::ToggleAntiquit, ::ToggleAntiquit);
+        #ifndef SP AddOption("Trigger regular end game", menuId, "End Game", ::EndTheGame); #endif
+        #ifdef ZM AddOption("This is on by default", menuId, "Force Host", ::SimpleToggle, "Force Host", ::ForceHostToggle, ::ForceHostToggle); #endif
         AddOption("Will restart current match from beginning", menuId, "Fast Restart", sys::map_restart, 0);
         AddOption("Go straight back to pre-game lobby", menuId, "Kill Server", sys::ExitLevel, 0);
         break;
@@ -846,25 +820,25 @@ precacheoptions()
         
         #ifdef ZM
         case "set_rounds":
-        AddOption("Edit rounds with selected value", menuId, "Current Round + 1", serious::AdjustRounds, 1);
-        AddOption("Edit rounds with selected value", menuId, "Current Round + 5", serious::AdjustRounds, 5);
-        AddOption("Edit rounds with selected value", menuId, "Current Round + 10", serious::AdjustRounds, 10);
-        AddOption("Edit rounds with selected value", menuId, "Current Round + 100", serious::AdjustRounds, 100);
-        AddOption("Edit rounds with selected value", menuId, "Current Round + 1000", serious::AdjustRounds, 1000);
-        AddOption("Edit rounds with selected value", menuId, "Max Round Number", serious::AdjustRounds, 0x7FFFFFFF - level.round_number);
-        AddOption("Edit rounds with selected value", menuId, "Min Round Number", serious::AdjustRounds, 0xFFFFFFFF - level.round_number);
-        AddOption("Edit rounds with selected value", menuId, "Current Round - 1000", serious::AdjustRounds, -1000);
-        AddOption("Edit rounds with selected value", menuId, "Current Round - 100", serious::AdjustRounds, -100);
-        AddOption("Edit rounds with selected value", menuId, "Current Round - 10", serious::AdjustRounds, -10);
-        AddOption("Edit rounds with selected value", menuId, "Current Round - 5", serious::AdjustRounds, -5);
-        AddOption("Edit rounds with selected value", menuId, "Current Round - 1", serious::AdjustRounds, -1);
+        AddOption("Edit rounds with selected value", menuId, "Current Round + 1", ::AdjustRounds, 1);
+        AddOption("Edit rounds with selected value", menuId, "Current Round + 5", ::AdjustRounds, 5);
+        AddOption("Edit rounds with selected value", menuId, "Current Round + 10", ::AdjustRounds, 10);
+        AddOption("Edit rounds with selected value", menuId, "Current Round + 100", ::AdjustRounds, 100);
+        AddOption("Edit rounds with selected value", menuId, "Current Round + 1000", ::AdjustRounds, 1000);
+        AddOption("Edit rounds with selected value", menuId, "Max Round Number", ::AdjustRounds, 0x7FFFFFFF - level.round_number);
+        AddOption("Edit rounds with selected value", menuId, "Min Round Number", ::AdjustRounds, 0xFFFFFFFF - level.round_number);
+        AddOption("Edit rounds with selected value", menuId, "Current Round - 1000", ::AdjustRounds, -1000);
+        AddOption("Edit rounds with selected value", menuId, "Current Round - 100", ::AdjustRounds, -100);
+        AddOption("Edit rounds with selected value", menuId, "Current Round - 10", ::AdjustRounds, -10);
+        AddOption("Edit rounds with selected value", menuId, "Current Round - 5", ::AdjustRounds, -5);
+        AddOption("Edit rounds with selected value", menuId, "Current Round - 1", ::AdjustRounds, -1);
         break;
         #endif
 
         case "play_music":
         foreach(k, v in level._cmusic)
         {
-            AddOption("track must be loaded by the map", menuId, MakeLocalizedString(v), serious::PlayLobbyMusic, k);
+            AddOption("track must be loaded by the map", menuId, MakeLocalizedString(v), ::PlayLobbyMusic, k);
         }
         break;
 
@@ -956,20 +930,20 @@ precacheoptions()
         case "spawn_zombie":
         for(s = 10; s <= 40; s += 5)
         {
-            AddOption(undefined, menuId, "Spawn " + s + " Zombies", serious::SpawnZombieArray, self, s);
+            AddOption(undefined, menuId, "Spawn " + s + " Zombies", ::SpawnZombieArray, self, s);
         }
         break;
     
         case "control_zombies":
-        AddOption("Freezes all zombies in place", menuId, "Freeze All", serious::SimpleToggle, "Freeze AI", serious::AIToggle, serious::AIToggle);
+        AddOption("Freezes all zombies in place", menuId, "Freeze All", ::SimpleToggle, "Freeze AI", ::AIToggle, ::AIToggle);
         AddOption("Zombies no longer do damage", menuId, "Make all Harmless", ::ai_disable_melee);
         AddOption("All zombies die from electric damage", menuId, "Zap All Zombies", ::Electricute_All_Zombies);
-        AddOption("Uses nuke code", menuId, "Kill All Zombies", serious::KillAllZombies);
+        AddOption("Uses nuke code", menuId, "Kill All Zombies", ::KillAllZombies);
         AddOption("Basically unlimited instakill", menuId, "OneShot Zombies", ::OneShotKillZombie);
         //AddOption(undefined, menuId, "Set Custom Spawn", ::BugFix_ZombBar);
-        AddOption("Stops zombies from spawning", menuId, "No Zombie Spawns", serious::SimpleToggle, "No Zombie Spawns", serious::ToggleZombSpawns, serious::ToggleZombSpawns);
-        AddOption("Teleport all zombies to crosshair POS", menuId, "All to Crosshair", serious::AllZMToCrosshair);
-        AddOption("Teleport all zombies to me", menuId, "All to Me", serious::AllZMToMe);
+        AddOption("Stops zombies from spawning", menuId, "No Zombie Spawns", ::SimpleToggle, "No Zombie Spawns", ::ToggleZombSpawns, ::ToggleZombSpawns);
+        AddOption("Teleport all zombies to crosshair POS", menuId, "All to Crosshair", ::AllZMToCrosshair);
+        AddOption("Teleport all zombies to me", menuId, "All to Me", ::AllZMToMe);
         break;
     
         case "fun_zombie":
@@ -978,10 +952,10 @@ precacheoptions()
         AddOption("Turn all zombies into crawlers", menuId, "Make all Crawlers", ::do_missing_legs);
         AddOption("Toggle so zombies only take damage from headshots", menuId, "HeadShots Only", ::headshotsOnly);
         AddOption("Zombies can push you away", menuId, "Toggle ForceField", ::realForceField);
-        AddOption("Vertical Zombie Chain", menuId, "Stack Zombies", serious::ZStack);
+        AddOption("Vertical Zombie Chain", menuId, "Stack Zombies", ::ZStack);
         AddOption("Zombies send you flying. May crash game", menuId, "Zombie Super Melee", ::all_SM_toggle);
-        AddOption("Zombies will explode", menuId, "Zombie Terrorists", serious::ToggleZMExploders);
-        AddOption("Zombies blink in and out", menuId, "Spooky Zombies", serious::ToggleZMSpooky);
+        AddOption("Zombies will explode", menuId, "Zombie Terrorists", ::ToggleZMExploders);
+        AddOption("Zombies blink in and out", menuId, "Spooky Zombies", ::ToggleZMSpooky);
         AddOption("Removes head from all currently alive zombies", menuId, "Headless Zombies", ::HeadLess);
         AddOption("Zombies will float after dying", menuId, "Floating Zombies", ::FloatingZombies);
         break;
@@ -1314,11 +1288,11 @@ precacheoptions2() {
         
         case "message_style_top_print":
         AddSubmenu(menuId, "randomized_messages", "[ ^5Randomized Messages^7 ]");
-        AddOption("iprint messages at top of screen", menuId, "Creator Youtube", serious::printforall, "^3Subscribe to ^2NightwalkerLots ^3on youtube");
-        AddOption("iprint messages at top of screen", menuId, "Menu Credit", serious::MenuCredit);
-        AddOption("iprint messages at top of screen", menuId, "Your Host Is", serious::printforall, serious::HostsName()+"^1 is your host!");
-        AddOption("iprint messages at top of screen", menuId, "Lets find more players", serious::printforall, "^5LET'S FIND MORE PLAYERS");
-        AddOption("iprint messages at top of screen", menuId, "Modded Lobby?", serious::printforall, "^5Who wants a ^2MODDED LOBBY^7?");
+        AddOption("iprint messages at top of screen", menuId, "Creator Youtube", ::printforall, "^3Subscribe to ^2NightwalkerLots ^3on youtube");
+        AddOption("iprint messages at top of screen", menuId, "Menu Credit", ::MenuCredit);
+        AddOption("iprint messages at top of screen", menuId, "Your Host Is", ::printforall, HostsName()+"^1 is your host!");
+        AddOption("iprint messages at top of screen", menuId, "Lets find more players", ::printforall, "^5LET'S FIND MORE PLAYERS");
+        AddOption("iprint messages at top of screen", menuId, "Modded Lobby?", ::printforall, "^5Who wants a ^2MODDED LOBBY^7?");
         break;
 
         case "randomized_messages":

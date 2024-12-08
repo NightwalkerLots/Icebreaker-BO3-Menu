@@ -5,6 +5,23 @@ precache_personal() {
     menuId = self GetMenu().i;
     switch(menuId) {
 
+        case "personal":
+        AddSubmenu(menuId, "quickmods", "[ ^5Quick Mods^7 ]");
+        AddSubmenu(menuId, "basicpersonal", "[ ^5Basic Options^7 ]");
+        AddSubmenu(menuId, "action_protections", "[ ^5Protections^7 ]");
+        AddSubmenu(menuId, "anti_detect_personal", "[ ^5Anti-Detections^7 ]");
+        AddSubmenu(menuId, "set_health", "[ ^5Set Max Health^7 ]");
+        AddSubmenu(menuId, "teleport", "[ ^5Teleport^7 ]", undefined, 2);
+        AddSubmenu(menuId, "fovpersonal", "[ ^5FOV Options^7 ]", undefined, 4);
+        AddSubmenu(menuId, "statspersonal", "[ ^5Stats Options^7 ]");
+        AddSubmenu(menuId, "self_set_model", "[ ^5Set Player Model^7 ]");
+        AddSubmenu(menuId, "aimbot", "[ ^5Aimbot Options^7 ]");
+        #ifdef ZM AddSubmenu(menuId, "give_points", "[ ^5Score Options^7 ]"); #endif
+        #ifdef ZM AddSubmenu(menuId, "perks", "[ ^5Perk Options^7 ]", undefined, 2); #endif
+        #ifdef ZM AddSubmenu(menuId, "give_gums", "[ ^5Give Gobblegum^7 ]"); #endif
+        AddSubmenu(menuId, "dev_startups", "[ ^5Dev Starter Packs^7 ]");
+        break;
+
         case "quickmods":
         AddSubmenu(menuId, "quick_pos", "[ ^5Quick Mods Position^7 ]");
         AddOption("Toggles basic mods like \nGodmode, Unlimited Ammo, Sprint, ect..", menuId, "Quick Mods Toggle", ::quick_default_toggle);
@@ -31,8 +48,8 @@ precache_personal() {
         #ifdef ZM AddOption("Free shit", menuId, "Free Shopping", ::FreeShopping); #endif
         AddOption(undefined, menuId, "No Clip", ::toggle_noclip);
         AddOption("Max FOV", menuId, "Pro Mod", ::promod, self);
-        //#ifdef MP AddOption(undefined, menuId, "Infinite Specialist", serious::SimpleToggle, "Infinite Specialist", serious::InfiniteHeroPower);
-        //AddOption(undefined, menuId, "Infinite Scorestreaks", serious::SimpleToggle, "Infinite Scorestreaks", serious::ScoreStreaksForever);#endif
+        //#ifdef MP AddOption(undefined, menuId, "Infinite Specialist", ::SimpleToggle, "Infinite Specialist", ::InfiniteHeroPower);
+        //AddOption(undefined, menuId, "Infinite Scorestreaks", ::SimpleToggle, "Infinite Scorestreaks", ::ScoreStreaksForever);#endif
         AddOption("Fast asf boi", menuId, "Super Speed", ::toggle_superspeed);
         AddOption(undefined, menuId, "Third Person", ::toggle_thirdperson);
         #ifdef ZM AddOption("Zombies ignore you", menuId, "No Target", ::NoTarget); #endif
@@ -84,14 +101,36 @@ precache_personal() {
         if(isdefined(GetModeCurrency()))
         {
             AddOption(undefined, menuId, "Award 200 " + GetModeCurrency(), ::AdjustCurrency, self, 200);
-            AddOption("Auto gives 200 liquid at a time", menuId, "Give " + GetModeCurrency() + " Loop", serious::AdjustCurrency, self, -1);
+            AddOption("Auto gives 200 liquid at a time", menuId, "Give " + GetModeCurrency() + " Loop", ::AdjustCurrency, self, -1);
         }
+        break;
+
+        case "set_rank":
+        for (e = 0; e < 1010; e+= 10)
+            AddOption(undefined, menuId,"Set Rank ^1" + e, ::SetPlayerRank, e, self);
+        break;
+
+        case "set_prestige":
+        for (e = 0; e < 16; e++)
+            AddOption(undefined, menuId,"Set Prestige ^1" + e, ::AdjustPrestige, self, e);
         break;
 
         case "anti_detect_personal":
         AddOption(undefined, menuId, "?? What is this ??", ::Anti_Detections, self);
         AddOption("Prevents Notarget being turned off", menuId, "NoTarget Protection", ::Anti_Detections, self, 1);
         AddOption("Prevents Godmode being turned off", menuId, "Godmode Protection", ::Anti_Detections, self, 2);
+        break;
+        
+        case "clan_tag_options_personal":
+        AddSubmenu(menuId, "clancolorpersonal", "[ ^5ClanTag Color^7 ]");
+        AddSubmenu(menuId, "clantextpersonal", "[ ^5ClanTag Text^7 ]");
+        AddSubmenu(menuId, "clan_tag_youtube", "[ ^5ClanTag Youtube^7 ]");
+        AddSubmenu(menuId, "clan_tag_Infinity_Loader", "[ ^5ClanTag Icebreaker^7 ]");
+        break;
+        
+        case "set_liquid_offset":
+        AddSubmenu(menuId, "set_liquid_chance", "[^5 Liquid Drop Chance ]");
+        AddSubmenu(menuId, "set_liquid_amount", "[^5 Liquid Drop Amount ]");
         break;
         
         case "hurt_protections":
@@ -159,9 +198,9 @@ precache_personal() {
         case "teleport":
         AddSubmenu(menuId, "teleport_locations", "[ ^5Teleport Options^7 ]", undefined ,3);
         AddOption(undefined, menuId, "Sky Teleport Toggle", ::SkyTeleport);
-        AddOption(undefined, menuId, "Save Location", serious::SaveLoad, false);
-        AddOption(undefined, menuId, "Load Location", serious::SaveLoad, true);
-        AddOption(undefined, menuId, "Teleport Gun", serious::SimpleToggle, "Teleport Gun", serious::TeleportGun);
+        AddOption(undefined, menuId, "Save Location", ::SaveLoad, false);
+        AddOption(undefined, menuId, "Load Location", ::SaveLoad, true);
+        AddOption(undefined, menuId, "Teleport Gun", ::SimpleToggle, "Teleport Gun", ::TeleportGun);
         break;
     
         case "teleport_locations":
@@ -177,54 +216,54 @@ precache_personal() {
         AddOption("Shoots closest zombie through walls", menuId, "Silent Aimbot Legit", ::SilentLegitAimbot, self);
         AddOption("Unfair Aimbot no longer goes through\n walls. Turn Visual Check on.", menuId, "Toggle Aimbot's MagicBullet", ::aimbot_magicbullet_toggle, self);
         AddOption("Unfair Aimbot will Auto Aim \nto closest visible zombie", menuId, "Toggle Aimbot's Visual Check", ::aimbot_visualcheck_toggle, self);
-        AddOption("Grenade flys to zombies", menuId, "Grenade Aimbot", serious::SimpleToggle, "Grenade Aimbot", serious::GrenadeAimbot);
-        AddOption("RPG, WonderWaffe, Launcher, Ect...", menuId, "Projectile Aimbot", serious::SimpleToggle, "Projectile Aimbot", serious::ProjectileAimbot);
+        AddOption("Grenade flys to zombies", menuId, "Grenade Aimbot", ::SimpleToggle, "Grenade Aimbot", ::GrenadeAimbot);
+        AddOption("RPG, WonderWaffe, Launcher, Ect...", menuId, "Projectile Aimbot", ::SimpleToggle, "Projectile Aimbot", ::ProjectileAimbot);
         break;
         
         case "give_points":
         #ifdef ZM
-            AddOption("Give youself amount in points", menuId, "Give 100 Points", serious::AdjustPoints, 100);
-            AddOption("Give youself amount in points", menuId, "Give 1000 Points", serious::AdjustPoints, 1000);
-            AddOption("Give youself amount in points", menuId, "Give 10000 Points", serious::AdjustPoints, 10000);
-            AddOption("Give youself amount in points", menuId, "Give 100000 Points", serious::AdjustPoints, 100000);
-            AddOption("Give youself amount in points", menuId, "Give 1000000 Points", serious::AdjustPoints, 1000000);
-            AddOption("Give youself amount in points", menuId, "Give Max Points", serious::AdjustPoints, 10000000);
-            AddOption("Give youself amount in points", menuId, "Take Max Points", serious::AdjustPoints, -10000000);
-            AddOption("Give youself amount in points", menuId, "Take 1000000 Points", serious::AdjustPoints, -1000000);
-            AddOption("Give youself amount in points", menuId, "Take 100000 Points", serious::AdjustPoints, -100000);
-            AddOption("Give youself amount in points", menuId, "Take 10000 Points", serious::AdjustPoints, -10000);
-            AddOption("Give youself amount in points", menuId, "Take 1000 Points", serious::AdjustPoints, -1000);
-            AddOption("Give youself amount in points", menuId, "Take 100 Points", serious::AdjustPoints, -100);
+            AddOption("Give youself amount in points", menuId, "Give 100 Points", ::AdjustPoints, 100);
+            AddOption("Give youself amount in points", menuId, "Give 1000 Points", ::AdjustPoints, 1000);
+            AddOption("Give youself amount in points", menuId, "Give 10000 Points", ::AdjustPoints, 10000);
+            AddOption("Give youself amount in points", menuId, "Give 100000 Points", ::AdjustPoints, 100000);
+            AddOption("Give youself amount in points", menuId, "Give 1000000 Points", ::AdjustPoints, 1000000);
+            AddOption("Give youself amount in points", menuId, "Give Max Points", ::AdjustPoints, 10000000);
+            AddOption("Give youself amount in points", menuId, "Take Max Points", ::AdjustPoints, -10000000);
+            AddOption("Give youself amount in points", menuId, "Take 1000000 Points", ::AdjustPoints, -1000000);
+            AddOption("Give youself amount in points", menuId, "Take 100000 Points", ::AdjustPoints, -100000);
+            AddOption("Give youself amount in points", menuId, "Take 10000 Points", ::AdjustPoints, -10000);
+            AddOption("Give youself amount in points", menuId, "Take 1000 Points", ::AdjustPoints, -1000);
+            AddOption("Give youself amount in points", menuId, "Take 100 Points", ::AdjustPoints, -100);
         #endif
         break;
 
         #ifdef ZM
             case "perks":
-            AddOption("Give yourself all perks on the map", menuId, "Give all Perks", serious::SimpleToggle, "Zombie Perks", serious::ZombiePerksToggle, serious::ZombiePerksToggle); 
-            AddOption("Keep perks after being revived", menuId, "Perks While Downed", serious::SimpleToggle, "Perks While Downed", serious::PerksDownedToggle, serious::PerksDownedToggle); 
-            AddOption("No fuckin clue", menuId, "Super Perks", serious::SimpleToggle, "Magic Perks", serious::AllMagicPerksToggle, serious::AllMagicPerksToggle);
-            AddOption("Summons perk machines in a circle around you", menuId, "Summon Perk Machines", serious::SummonPerks);
+            AddOption("Give yourself all perks on the map", menuId, "Give all Perks", ::SimpleToggle, "Zombie Perks", ::ZombiePerksToggle, ::ZombiePerksToggle); 
+            AddOption("Keep perks after being revived", menuId, "Perks While Downed", ::SimpleToggle, "Perks While Downed", ::PerksDownedToggle, ::PerksDownedToggle); 
+            AddOption("No fuckin clue", menuId, "Super Perks", ::SimpleToggle, "Magic Perks", ::AllMagicPerksToggle, ::AllMagicPerksToggle);
+            AddOption("Summons perk machines in a circle around you", menuId, "Summon Perk Machines", ::SummonPerks);
             AddOption("Drains ammo from Reserve", menuId, "Bottomless Clip", ::GivePerkOther, "specialty_ammodrainsfromstockfirst");
             AddOption(undefined, menuId, "Flack Jacket", ::GivePerkOther, "specialty_flakjacket");
             AddOption(undefined, menuId, "Fast Weapon Switch", ::GivePerkOther, "specialty_fastweaponswitch");
             AddOption(undefined, menuId, "Extra Ammo", ::GivePerkOther, "specialty_extraammo");
-            AddOption("Give youself perk", menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
-            AddOption("Give youself perk", menuId, "Quick Revive", serious::GivePerk, "specialty_quickrevive");
-            AddOption("Give youself perk", menuId, "Speed Cola", serious::GivePerk, "specialty_fastreload");
-            AddOption("Give youself perk", menuId, "Juggernog", serious::GivePerk, "specialty_armorvest");
-            AddOption("Give youself perk", menuId, "Double Tap", serious::GivePerk, "specialty_doubletap2");
-            AddOption("Give youself perk", menuId, "Stamin-Up", serious::GivePerk, "specialty_staminup");
-            AddOption("Give youself perk", menuId, "Deadshot Daiquiri", serious::GivePerk, "specialty_deadshot");
-            AddOption("Give youself perk", menuId, "Mule Kick", serious::GivePerk, "specialty_additionalprimaryweapon");
-            AddOption("Give youself perk", menuId, "Eletric Cherry", serious::GivePerk, "specialty_electriccherry");
-            AddOption("Give youself perk", menuId, "Widows Wine", serious::GivePerk, "specialty_widowswine");
+            AddOption("Give youself perk", menuId, "Juggernog", ::GivePerk, "specialty_armorvest");
+            AddOption("Give youself perk", menuId, "Quick Revive", ::GivePerk, "specialty_quickrevive");
+            AddOption("Give youself perk", menuId, "Speed Cola", ::GivePerk, "specialty_fastreload");
+            AddOption("Give youself perk", menuId, "Juggernog", ::GivePerk, "specialty_armorvest");
+            AddOption("Give youself perk", menuId, "Double Tap", ::GivePerk, "specialty_doubletap2");
+            AddOption("Give youself perk", menuId, "Stamin-Up", ::GivePerk, "specialty_staminup");
+            AddOption("Give youself perk", menuId, "Deadshot Daiquiri", ::GivePerk, "specialty_deadshot");
+            AddOption("Give youself perk", menuId, "Mule Kick", ::GivePerk, "specialty_additionalprimaryweapon");
+            AddOption("Give youself perk", menuId, "Eletric Cherry", ::GivePerk, "specialty_electriccherry");
+            AddOption("Give youself perk", menuId, "Widows Wine", ::GivePerk, "specialty_widowswine");
             break;
         #endif
         
         case "give_gums":
         foreach(bgb in getArrayKeys(level.bgb))
         {  
-            AddOption("Give yourself selected GobbleGum", menuId, MakeLocalizedString( GobblegumName(level.bgb[bgb].name) ), serious::award_bgb, bgb);
+            AddOption("Give yourself selected GobbleGum", menuId, MakeLocalizedString( GobblegumName(level.bgb[bgb].name) ), ::award_bgb, bgb);
         }
         break;
 

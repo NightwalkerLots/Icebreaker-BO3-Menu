@@ -96,9 +96,9 @@ AddClientMenu(menu)
             AddOption("Shoot to teleport player to crosshair", menu, "Toggle Shoot TP", ::ice_shoot_tp_toggle, player); 
             AddOption(undefined, menu, "Player To Me", ::PlayerToMe, player); 
             AddOption(undefined, menu, "Me to Player", ::MeToPlayer, player);
-            #ifdef ZM AddOption(undefined, menu, "Revive Player", serious::ZM_RevivePlayer, player); #endif
-            AddOption(undefined, menu, "Spawn Player", serious::RespawnPlayer, player);
-            AddOption(undefined, menu, "Kick Player", serious::KickWrapper, player GetEntityNumber());
+            #ifdef ZM AddOption(undefined, menu, "Revive Player", ::ZM_RevivePlayer, player); #endif
+            AddOption(undefined, menu, "Spawn Player", ::RespawnPlayer, player);
+            AddOption(undefined, menu, "Kick Player", ::KickWrapper, player GetEntityNumber());
             AddOption("Player can no longer join you", menu, "Session Ban", ::ice_player_session_ban, player);
             break;
 
@@ -132,7 +132,7 @@ AddClientMenu(menu)
             break;
             
         case "basic":
-        AddOption("Apply option to player", menu, "Godmode", serious::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
+        AddOption("Apply option to player", menu, "Godmode", ::SimpleToggle, "Godmode", sys::EnableInvulnerability, sys::DisableInvulnerability, player);
         AddOption("Blinks your player model", menu, "Toggle Blinking Model", ::PlayerBlink, player);
         AddOption("Apply option to player", menu, "Spoof Godmode", ::uem_godmode, player);
         AddOption("Apply option to player", menu, "DMG Cancel Godmode", ::dmg_cancel_godmode, player);
@@ -145,9 +145,9 @@ AddClientMenu(menu)
         AddOption("Apply option to player", menu, "Toggle No Target", ::ice_player_ignore, player);
         AddOption("Apply option to player", menu, "Toggle Kill Aura", ::zmb_killaura, player);
         AddOption("Apply option to player", menu, "Lose No GobbleGums", ::LoseNoGums, player);
-        AddOption("Apply option to player", menu, "Infinite Ammo", serious::SimpleToggle, "Infinite Ammo", serious::InfiniteAmmo, undefined, player);
+        AddOption("Apply option to player", menu, "Infinite Ammo", ::SimpleToggle, "Infinite Ammo", ::InfiniteAmmo, undefined, player);
         AddOption("Apply option to player", menu, "Infinite Sprint", ::UnlimitedSprint, player);
-        AddOption("Apply option to player", menu, "Super Speed", serious::SimpleToggle, "Super Speed", serious::SpeedToggle, serious::SpeedToggle, player);
+        AddOption("Apply option to player", menu, "Super Speed", ::SimpleToggle, "Super Speed", ::SpeedToggle, ::SpeedToggle, player);
         break;
 
         case "player_advanced":
@@ -203,7 +203,7 @@ AddClientMenu(menu)
             name = isdefined(weapon.displayname) ? MakeLocalizedString(weapon.displayname) : " ";
             if(name == " ") name = weapon.name;
 
-            AddOption(undefined, menu, name, serious::award_weapon_other, weapon, player);
+            AddOption(undefined, menu, name, ::award_weapon_other, weapon, player);
         }
         break;
 
@@ -225,14 +225,14 @@ AddClientMenu(menu)
             name = isdefined(weapon.displayname) ? MakeLocalizedString(weapon.displayname) : " ";
             if(name == " ") name = weapon.name;
 
-            AddOption(undefined, menu, name, serious::award_weapon_other, weapon, player);
+            AddOption(undefined, menu, name, ::award_weapon_other, weapon, player);
         }
         break;
         
         case "give_gobble":
             foreach(bgb in getArrayKeys(level.bgb))
             {
-                #ifdef ZM AddOption("give player selected bgb", menu, MakeLocalizedString(bgb), serious::award_bgb_other, bgb, player); #endif
+                #ifdef ZM AddOption("give player selected bgb", menu, MakeLocalizedString(bgb), ::award_bgb_other, bgb, player); #endif
             }
         break;
             
@@ -251,20 +251,20 @@ AddClientMenu(menu)
         AddOption("Blind Player's Screen", menu, "Toggle Black Screen", ::do_blackscreen, player, 1);
         //AddOption(undefined, menu, "Toggle Blur Screen", ::ContentBlur, player);
         AddOption("Zombies only target this player", menu, "Toggle Zombie Target", ::set_p_target, player);
-        AddOption(undefined, menu, "Spawn a Zombie", serious::SpawnZombieArray, player, 1);
-        AddOption(undefined, menu, "Spawn 20 Zombies", serious::SpawnZombieArray, player, 20);
+        AddOption(undefined, menu, "Spawn a Zombie", ::SpawnZombieArray, player, 1);
+        AddOption(undefined, menu, "Spawn 20 Zombies", ::SpawnZombieArray, player, 20);
         #endif
         AddOption("Player is unable to use their weapons", menu, "Toggle Disable Weapon", ::ice_player_disable_weapon, player);
         AddOption("Take ammo for player's current weapon", menu, "Take Ammo", ::PlayerTakeAmmo, player);
         AddOption("Take player's current weapon", menu, "Take Weapon", ::Player_takeweapon, player);
         AddOption("Reset player's prestige and level", menu, "Derank Player", ::DerankPlayer, player);
-        #ifdef ZM AddOption(undefined, menu, "Down Player", serious::DownPlayer, player); #endif
-        AddOption(undefined, menu, "Kill Player", serious::KillPlayer, player);
-        AddOption(undefined, menu, "Kill Loop", serious::SimpleToggle, "Kill Loop", serious::KillLoop, undefined, player);
-        AddOption(undefined, menu, "Trip Balls", serious::SimpleToggle, "Trip Balls", serious::TripBalls, undefined, player);
+        #ifdef ZM AddOption(undefined, menu, "Down Player", ::DownPlayer, player); #endif
+        AddOption(undefined, menu, "Kill Player", ::KillPlayer, player);
+        AddOption(undefined, menu, "Kill Loop", ::SimpleToggle, "Kill Loop", ::KillLoop, undefined, player);
+        AddOption(undefined, menu, "Trip Balls", ::SimpleToggle, "Trip Balls", ::TripBalls, undefined, player);
         AddOption(undefined, menu, "RubberBand", ::ice_rubberband, player);
-        AddOption(undefined, menu, "Puppet Mode", serious::SimpleToggle, "Puppet Mode", serious::Puppet, undefined, player, self);
-        AddOption(undefined, menu, "Lag Switch", serious::SimpleToggle, "Lag Switch", serious::LagSwitch, undefined, player);
+        AddOption(undefined, menu, "Puppet Mode", ::SimpleToggle, "Puppet Mode", ::Puppet, undefined, player, self);
+        AddOption(undefined, menu, "Lag Switch", ::SimpleToggle, "Lag Switch", ::LagSwitch, undefined, player);
         break;
 
         case "player_weapon_limit":
@@ -316,12 +316,12 @@ AddClientMenu(menu)
             
             #ifdef ZM 
         case "client_points":
-            AddOption(undefined, menu, "+500 Points", serious::cli_AdjustPoints, player, 500);
-            AddOption(undefined, menu, "+2000 Points", serious::cli_AdjustPoints, player, 2000);
-            AddOption(undefined, menu, "+Max Points", serious::cli_AdjustPoints, player, 10000000);
-            AddOption(undefined, menu, "-Max Points", serious::cli_AdjustPoints, player, -10000000);
-            AddOption(undefined, menu, "-2000 Points", serious::cli_AdjustPoints, player, -2000);
-            AddOption(undefined, menu, "-500 Points", serious::cli_AdjustPoints, player, -500);
+            AddOption(undefined, menu, "+500 Points", ::cli_AdjustPoints, player, 500);
+            AddOption(undefined, menu, "+2000 Points", ::cli_AdjustPoints, player, 2000);
+            AddOption(undefined, menu, "+Max Points", ::cli_AdjustPoints, player, 10000000);
+            AddOption(undefined, menu, "-Max Points", ::cli_AdjustPoints, player, -10000000);
+            AddOption(undefined, menu, "-2000 Points", ::cli_AdjustPoints, player, -2000);
+            AddOption(undefined, menu, "-500 Points", ::cli_AdjustPoints, player, -500);
         break;
         
         case "client_perks":
@@ -340,55 +340,55 @@ AddClientMenu(menu)
         
         case "access":
         for(i = 0; i < level.status_strings.size && i < self.ice_access; i++)
-                AddOption("Give player menu access", menu, "Status: " + level.status_strings[i], serious::SetAccess, i, player);
+                AddOption("Give player menu access", menu, "Status: " + level.status_strings[i], ::SetAccess, i, player);
             break;
         case "stats":
             AddSubmenu(menu, mToClient("set_prestige_player", client), "[^5 Set Prestige ]", player);
-            AddOption(undefined, menu, "Max Rank", serious::SetMaxRank, player);
-            AddOption(undefined, menu, "Unlock All", serious::UnlockAll, player);
+            AddOption(undefined, menu, "Max Rank", ::SetMaxRank, player);
+            AddOption(undefined, menu, "Unlock All", ::UnlockAll, player);
             AddOption("Do a fast restart after for stats to stick", menu, "Reset Stats", ::resetZM, player);
             AddOption("Complete all maps Easter Eggs for your account", menu, "Complete all Easter Eggs", ::CompleteMapEE, player);
-            AddOption(undefined, menu, "All Achievements", serious::GiveAllAchievements, player);
+            AddOption(undefined, menu, "All Achievements", ::GiveAllAchievements, player);
             AddSubmenu(menu, mToClient("clancolor", client), "[ ^5ClanTag Color^7 ]", player);
             AddSubmenu(menu, mToClient("clantext", client), "[ ^5ClanTag Text^7 ]", player);
-            AddOption(undefined, menu, "Reset Clan Tag", serious::ClanTagMod, player, "");
+            AddOption(undefined, menu, "Reset Clan Tag", ::ClanTagMod, player, "");
             if(isdefined(GetModeCurrency()))
             {
-                AddOption(undefined, menu, "Award 200 " + GetModeCurrency(), serious::AdjustCurrency, player, 200);
-                AddOption(undefined, menu, "Give " + GetModeCurrency() + " Loop", serious::AdjustCurrency, player, -1);
+                AddOption(undefined, menu, "Award 200 " + GetModeCurrency(), ::AdjustCurrency, player, 200);
+                AddOption(undefined, menu, "Give " + GetModeCurrency() + " Loop", ::AdjustCurrency, player, -1);
             }
             if(SessionModeIsMultiplayerGame())
             {
-                AddOption(undefined, menu, "Reset Pending Keys", serious::ResetPendingKeys, player);
+                AddOption(undefined, menu, "Reset Pending Keys", ::ResetPendingKeys, player);
             }
             break;
             
         case "clancolor":
-            AddOption(undefined, menu, "Red Clan Tag", serious::ClanTagMod, player, "^1");
-            AddOption(undefined, menu, "Green Clan Tag", serious::ClanTagMod, player, "^2");
-            AddOption(undefined, menu, "Yellow Clan Tag", serious::ClanTagMod, player, "^3");
-            AddOption(undefined, menu, "Blue Clan Tag", serious::ClanTagMod, player, "^4");
-            AddOption(undefined, menu, "Cyan Clan Tag", serious::ClanTagMod, player, "^5");
-            AddOption(undefined, menu, "Pink Clan Tag", serious::ClanTagMod, player, "^6");
+            AddOption(undefined, menu, "Red Clan Tag", ::ClanTagMod, player, "^1");
+            AddOption(undefined, menu, "Green Clan Tag", ::ClanTagMod, player, "^2");
+            AddOption(undefined, menu, "Yellow Clan Tag", ::ClanTagMod, player, "^3");
+            AddOption(undefined, menu, "Blue Clan Tag", ::ClanTagMod, player, "^4");
+            AddOption(undefined, menu, "Cyan Clan Tag", ::ClanTagMod, player, "^5");
+            AddOption(undefined, menu, "Pink Clan Tag", ::ClanTagMod, player, "^6");
         break;
         
         case "clantext":
-            AddOption(undefined, menu, "Box Clan Tag", serious::ClanTagMod, player, "^B^");
-            AddOption(undefined, menu, "Fucked Box Tag", serious::ClanTagMod, player, "^I\x7F\x7F");
-            AddOption(undefined, menu, "3arc", serious::ClanTagMod, player, "3arc");
-            AddOption(undefined, menu, "JTAG", serious::ClanTagMod, player, "JTAG");
-            AddOption(undefined, menu, "RGH", serious::ClanTagMod, player, "RGH");
-            AddOption(undefined, menu, "Fuck", serious::ClanTagMod, player, "FUCK");
-            AddOption(undefined, menu, "Shit", serious::ClanTagMod, player, "SHIT");
-            AddOption(undefined, menu, "hack", serious::ClanTagMod, player, "HACK");
-            AddOption(undefined, menu, "slut", serious::ClanTagMod, player, "SLUT");
-            AddOption(undefined, menu, "1337", serious::ClanTagMod, player, "1337");
-            AddOption(undefined, menu, "FaZe", serious::ClanTagMod, player, "FaZe");
-            AddOption(undefined, menu, "'_'", serious::ClanTagMod, player, "'_'");
-            AddOption(undefined, menu, "cunt", serious::ClanTagMod, player, "CUNT");
-            AddOption(undefined, menu, "sex", serious::ClanTagMod, player, "SEX");
-            AddOption(undefined, menu, "^5IL", serious::ClanTagMod, player, "^5IL");
-            AddOption(undefined, menu, "^5YT", serious::ClanTagMod, player, "^5YT");
+            AddOption(undefined, menu, "Box Clan Tag", ::ClanTagMod, player, "^B^");
+            AddOption(undefined, menu, "Fucked Box Tag", ::ClanTagMod, player, "^I\x7F\x7F");
+            AddOption(undefined, menu, "3arc", ::ClanTagMod, player, "3arc");
+            AddOption(undefined, menu, "JTAG", ::ClanTagMod, player, "JTAG");
+            AddOption(undefined, menu, "RGH", ::ClanTagMod, player, "RGH");
+            AddOption(undefined, menu, "Fuck", ::ClanTagMod, player, "FUCK");
+            AddOption(undefined, menu, "Shit", ::ClanTagMod, player, "SHIT");
+            AddOption(undefined, menu, "hack", ::ClanTagMod, player, "HACK");
+            AddOption(undefined, menu, "slut", ::ClanTagMod, player, "SLUT");
+            AddOption(undefined, menu, "1337", ::ClanTagMod, player, "1337");
+            AddOption(undefined, menu, "FaZe", ::ClanTagMod, player, "FaZe");
+            AddOption(undefined, menu, "'_'", ::ClanTagMod, player, "'_'");
+            AddOption(undefined, menu, "cunt", ::ClanTagMod, player, "CUNT");
+            AddOption(undefined, menu, "sex", ::ClanTagMod, player, "SEX");
+            AddOption(undefined, menu, "^5IL", ::ClanTagMod, player, "^5IL");
+            AddOption(undefined, menu, "^5YT", ::ClanTagMod, player, "^5YT");
             break;
     }
 }

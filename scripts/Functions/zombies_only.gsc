@@ -1103,7 +1103,7 @@ do_uem_starter_pack() {
     //self thread UnlimitedSprint();
     self thread AdjustPoints(1500);
     //self thread ice_protection_toggles(self, "drink", "ignore");
-    self thread SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
+    self thread SimpleToggle("Perks While Downed", ::PerksDownedToggle, undefined, self);
     self thread uem_ammo_yeet(self);
     self thread super_nades( self );
     self thread ReducedSpread( self );
@@ -1117,7 +1117,7 @@ do_stealth_starter() {
         thread do_uem_starter_pack();
         return;
     }
-    thread SimpleToggle( "Anti-Quit", serious::ToggleAntiquit, serious::ToggleAntiquit );
+    thread SimpleToggle( "Anti-Quit", ::ToggleAntiquit, ::ToggleAntiquit );
     self thread super_nades( self );
     self thread LoseNoGums();
     self thread crosshair(1, 0);
@@ -1132,13 +1132,13 @@ do_stealth_starter() {
     thread ice_display_discord_advert();
     thread ice_toggle_favorite_camo(124);
     if(level.script == "zm_zod") self thread zod_nocursesleep(self);
-    self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
+    self SimpleToggle("Perks While Downed", ::PerksDownedToggle, undefined, self);
     SR("Dev Stealth Starter Pack...");
 }
 
 do_starter_pack()
 {
-    //lf SimpleToggle("Currency Loop", serious::CurrencyLoop, undefined, self);
+    //lf SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, self);
     //self thread AdjustCurrency(self, -1);
     set_vision(5);
     do_perklimitslider(20);
@@ -1156,7 +1156,7 @@ do_starter_pack()
     self thread UnlimitedSprint();
     self thread ReducedSpread( self );
     wait 0.25;
-    self SimpleToggle("Perks While Downed", serious::PerksDownedToggle, undefined, self);
+    self SimpleToggle("Perks While Downed", ::PerksDownedToggle, undefined, self);
     thread PlayerZombiePerksToggle(self);
     do_starter_irony();
     self thread award_bgb("zm_bgb_self_medication");
@@ -2229,7 +2229,7 @@ SpawnZombieArray(player, count = 0)
 
 SpawnBossZomb(player = self) {
     //thread KillAllZombies();
-    //SimpleToggle( "No Zombie Spawns", serious::ToggleZombSpawns, serious::ToggleZombSpawns );
+    //SimpleToggle( "No Zombie Spawns", ::ToggleZombSpawns, ::ToggleZombSpawns );
     //level waittill("ice_allzkilled");
     //level.zombie_total = 0;
     thread SpawnZombie(player, true);
@@ -2874,13 +2874,13 @@ toggle_unlimited_ammo()
     if(!isDefined(self.unlimited_ammo))
     {
         self.unlimited_ammo = true;
-        thread SimpleToggle("Infinite Ammo", serious::InfiniteAmmo);
+        thread SimpleToggle("Infinite Ammo", ::InfiniteAmmo);
         self notify("update_quickUI");
         ice_uem_xp_disable(self);
     }
     else 
     {
-        thread SimpleToggle("Infinite Ammo", serious::InfiniteAmmo);
+        thread SimpleToggle("Infinite Ammo", ::InfiniteAmmo);
         self.unlimited_ammo = undefined;
         self notify("update_quickUI");
     }
@@ -2981,12 +2981,12 @@ toggle_noclip()
 {
     if(!isDefined(self.has_noclip))
     {
-        thread SimpleToggle("No Clip", serious::ANoclipBind);
+        thread SimpleToggle("No Clip", ::ANoclipBind);
         self.has_noclip = true;
     }
     else
     {
-        thread SimpleToggle("No Clip", serious::ANoclipBind);
+        thread SimpleToggle("No Clip", ::ANoclipBind);
         self.ice_noclip_text destroy();
         self.has_noclip = undefined;
     }
@@ -2997,12 +2997,12 @@ toggle_superspeed()
     if(!isDefined(self.has_superspeed))
     {
         self.has_superspeed = true;
-        thread SimpleToggle("Super Speed", serious::SpeedToggle, serious::SpeedToggle);
+        thread SimpleToggle("Super Speed", ::SpeedToggle, ::SpeedToggle);
     } 
     else 
     {
         self.has_superspeed = undefined;
-        thread SimpleToggle("Super Speed", serious::SpeedToggle, serious::SpeedToggle);
+        thread SimpleToggle("Super Speed", ::SpeedToggle, ::SpeedToggle);
     }
 }
 
@@ -3011,12 +3011,12 @@ toggle_thirdperson()
     if(!isDefined(self.has_thirdperson))
     {
         self.has_thirdperson = true;
-        thread SimpleToggle("Third Person", serious::ThirdPersonToggle, serious::ThirdPersonToggle);
+        thread SimpleToggle("Third Person", ::ThirdPersonToggle, ::ThirdPersonToggle);
     }
     else 
     {
         self.has_thirdperson = undefined;
-        thread SimpleToggle("Third Person", serious::ThirdPersonToggle, serious::ThirdPersonToggle);
+        thread SimpleToggle("Third Person", ::ThirdPersonToggle, ::ThirdPersonToggle);
     }
 }
 

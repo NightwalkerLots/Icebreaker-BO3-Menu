@@ -125,7 +125,7 @@ ice_do_cincam( player = self ) {
     SetDvar("ui_enabled",0);
     player.ignoreme = 1;
     player disableWeapons();
-    thread SimpleToggle("No Clip", serious::ANoclipBind);
+    thread SimpleToggle("No Clip", ::ANoclipBind);
     wait 0.5;
     if(isDefined(player.ice_noclip_text)) {player.ice_noclip_text destroy();}
 
@@ -133,7 +133,7 @@ ice_do_cincam( player = self ) {
 
     SetDvar("ui_enabled",1);
     player.ignoreme = 0;
-    thread SimpleToggle("No Clip", serious::ANoclipBind);
+    thread SimpleToggle("No Clip", ::ANoclipBind);
     player enableWeapons();
 }
 

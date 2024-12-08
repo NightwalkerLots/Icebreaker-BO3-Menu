@@ -53,7 +53,7 @@ weapon_bought_listener(  ) { // self will belong to the server in this case
             player thread GiveCamo(int(player.ice_favorite_camo_index));
         }
 
-        if( isDefined(level.ice_host_notivs) ) { // weapon bought notifications
+        if( isDefined(level.ice_host_notivs) &&  DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { // weapon bought notifications
             wait 0.6;
             if( player ishost() ) continue;
             weap = player GetCurrentWeapon();
@@ -68,7 +68,7 @@ weapon_bought_listener(  ) { // self will belong to the server in this case
 ice_power_listener(player = self) {
     var_174ba740 = getent("use_elec_switch", "targetname");
     var_174ba740 waittill("trigger", user);
-    HostHintText(user.name + " Turned on Power");
+    if( DvarData( "ice_poweron_event", "int" ) == 1 ) HostHintText(user.name + " Turned on Power");
 }
 
 ice_ConsumeEventListener( player ) {
@@ -90,22 +90,24 @@ ice_ConsumeEventListener( player ) {
             if( w_name != "minigun" ) {
                 if( w == GetWeapon("zombie_bgb_grab") ) {
                     wait 2.5;
-                    HostHintText( player.name + " aquired " + MakeLocalizedString(GobblegumName(player.bgb))); 
+                    if( DvarData( "ice_gobblegum_event", "int" ) == 1 ) HostHintText( player.name + " aquired " + MakeLocalizedString(GobblegumName(player.bgb))); 
                 }
                 if( w == GetWeapon("zombie_bgb_use") ) { 
-                    HostHintText( player.name + " used their " + bgb ); 
+                    if( DvarData( "ice_gobblegum_event", "int" ) == 1 ) HostHintText( player.name + " used their " + bgb ); 
                 }
-                //I'd pay money to see a paster copy all this and wonder why it won't work for them
-                if( w == GetWeapon("zombie_perk_bottle_jugg") ) { HostHintText( player.name + " aquired Juggernog" ); }
-                if( w == GetWeapon("zombie_perk_bottle_marathon") ) { HostHintText( player.name + " aquired Staminup" ); }
-                if( w == GetWeapon("zombie_perk_bottle_doubletap") ) { HostHintText( player.name + " aquired DoubleTap" ); }
-                if( w == GetWeapon("zombie_perk_bottle_deadshot") ) { HostHintText( player.name + " aquired Deadshot" ); }
-                if( w == GetWeapon("zombie_perk_bottle_sleight") ) { HostHintText( player.name + " aquired SpeedCola" ); }
-                if( w == GetWeapon("zombie_perk_bottle_widows_wine") ) { HostHintText( player.name + " aquired Widows Wine" ); }
-                if( w == GetWeapon("zombie_perk_bottle_revive") ) { HostHintText( player.name + " aquired QuickRevive" ); }
-                if( w == GetWeapon("zombie_perk_bottle_cherry") ) { HostHintText( player.name + " aquired Electic Cherry" ); }
-                if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
-                while( player.is_drinking == 1 ) wait 0.1;
+                if( DvarData( "ice_perk_event", "int" ) == 1 ) {
+                    //I'd pay money to see a paster copy all this and wonder why it won't work for them
+                    if( w == GetWeapon("zombie_perk_bottle_jugg") ) { HostHintText( player.name + " aquired Juggernog" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_marathon") ) { HostHintText( player.name + " aquired Staminup" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_doubletap") ) { HostHintText( player.name + " aquired DoubleTap" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_deadshot") ) { HostHintText( player.name + " aquired Deadshot" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_sleight") ) { HostHintText( player.name + " aquired SpeedCola" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_widows_wine") ) { HostHintText( player.name + " aquired Widows Wine" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_revive") ) { HostHintText( player.name + " aquired QuickRevive" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_cherry") ) { HostHintText( player.name + " aquired Electic Cherry" ); }
+                    if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
+                    while( player.is_drinking == 1 ) wait 0.1;
+                }
             }
         }
         wait 0.1;
@@ -125,8 +127,8 @@ ice_PurchaseListener ( player ) {
         if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
         if( player.score < player.ice_oldscore ) {
             cost = ( player.ice_oldscore - player.score );
-            if( ( cost == int(5000) ) || ( cost == int(2500) ) ) thread HostHintText( player.name + " packed their weapon" );
-            if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player );
+            if( DvarData( "ice_weapon_pack_event", "int" ) == 1 ) { if( ( cost == int(5000) ) || ( cost == int(2500) ) ) thread HostHintText( player.name + " packed their weapon" ); }
+            if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player ); }
             player.ice_oldscore = player.score;
             //if( !player ishost() ) {thread HostHintText( player.name + " paid " + cost + " points" );} //quick maths
         }
@@ -147,7 +149,7 @@ ice_box_buy_listener( player ) {
         player thread GiveCamo(int(player.ice_favorite_camo_index));
         return;
     }
-    HostHintText( player.name + " aquired " + MakeLocalizedString(weapon.displayname) );
+    if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) HostHintText( player.name + " aquired " + MakeLocalizedString(weapon.displayname) );
 }
 
 ice_beast_listener(player) {
@@ -158,7 +160,7 @@ ice_beast_listener(player) {
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
         if( player IsHost() ) return;
-        if( player.beastmode == 1 ) {
+        if( player.beastmode == 1 && DvarData( "ice_beastmode_event", "int" ) == 1 ) {
             thread HostHintText( player.name + " Entered Beast Form" );
             while ( player.beastmode == 1 ) wait 1;
             thread HostHintText( player.name + " Left Beast Form" );
@@ -175,11 +177,11 @@ ice_DownPlayerListener( player ) {
         if( !isDefined(player) ) return;
         if( player IsHost() ) return;
         if( player laststand::player_is_in_laststand() ) {
-            HostHintText( player.name + " needs reviving" );
+            if( DvarData( "ice_down_event", "int" ) == 1 ) HostHintText( player.name + " needs reviving" );
             while( player laststand::player_is_in_laststand() ) wait 0.5;
         }
         if( player.sessionstate == "spectator" ) {
-            HostHintText( player.name + " is now spectating" );
+            if( DvarData( "ice_spectating_event", "int" ) == 1 ) HostHintText( player.name + " is now spectating" );    
             while( player.sessionstate == "spectator" ) wait 0.5;
         }
         wait 0.1;
@@ -280,4 +282,98 @@ ice_godbind_listener( player = self ) {
         if( IsButtonPressed( SL_BUTTONS_AS_2 ) ) { ice_keybind_selector( "2" ); }
         wait 2;
     }
+}
+
+ice_notification_type_toggles( type ) {
+    switch (type) {
+        case "Beast Mode":
+            if( DvarData( "ice_beastmode_event", "int" ) != 1 ) {
+                SetDvar("ice_beastmode_event", 1);
+                S("Player Beast Event Notifications ^2ON");
+            } else {
+                SetDvar("ice_beastmode_event", 0);
+                S("Player Beast Event Notifications ^1OFF");
+            }
+        break;
+
+        case "Weapon Buy":
+            if( DvarData( "ice_weapon_buy_event", "int" ) != 1 ) {
+                SetDvar("ice_weapon_buy_event", 1);
+                S("Player Weapon Buy Notifications ^2ON");
+            } else {
+                SetDvar("ice_weapon_buy_event", 0);
+                S("Player Weapon Buy Notifications ^1OFF");
+            }
+        break;
+
+        case "Weapon Pack":
+            if( DvarData( "ice_weapon_pack_event", "int" ) != 1 ) {
+                SetDvar("ice_weapon_pack_event", 1);
+                S("Player Weapon Pack Notifications ^2ON");
+            } else {
+                SetDvar("ice_weapon_pack_event", 0);
+                S("Player Weapon Pack Notifications ^1OFF");
+            }
+        break;
+
+        case "Gobble Gum":
+            if( DvarData( "ice_gobblegum_event", "int" ) != 1 ) {
+                SetDvar("ice_gobblegum_event", 1);
+                S("Player Gobble Gum Notifications ^2ON");
+            } else {
+                SetDvar("ice_gobblegum_event", 0);
+                S("Player Gobble Gum Notifications ^1OFF");
+            }
+        break;
+
+        case "Down":
+            if( DvarData( "ice_down_event", "int" ) != 1 ) {
+                SetDvar("ice_down_event", 1);
+                S("Player Down Notifications ^2ON");
+            } else {
+                SetDvar("ice_down_event", 0);
+                S("Player Down Notifications ^1OFF");
+            }
+        break;
+
+        case "Spectating":
+            if( DvarData( "ice_spectating_event", "int" ) != 1 ) {
+                SetDvar("ice_spectating_event", 1);
+                S("Player Spectating Notifications ^2ON");
+            } else {
+                SetDvar("ice_spectating_event", 0);
+                S("Player Spectating Notifications ^1OFF");
+            }
+        break;
+
+        case "Power":
+            if( DvarData( "ice_poweron_event", "int" ) != 1 ) {
+                SetDvar("ice_poweron_event", 1);
+                S("Power On Notifications ^2ON");
+            } else {
+                SetDvar("ice_poweron_event", 0);
+                S("Power On Notifications ^1OFF");
+            }
+        break;
+
+        case "PowerUp":
+            if( DvarData( "ice_powerup_event", "int" ) != 1 ) {
+                SetDvar("ice_powerup_event", 1);
+                S("Power Up Notifications ^2ON");
+            } else {
+                SetDvar("ice_powerup_event", 0);
+                S("Power Up Notifications ^1OFF");
+            }
+        break;
+
+        case "Perk":
+            if( DvarData( "ice_perk_event", "int" ) != 1 ) {
+                SetDvar("ice_perk_event", 1);
+                S("Perk Notifications ^2ON");
+            } else {
+                SetDvar("ice_perk_event", 0);
+                S("Perk Notifications ^1OFF");
+            }
+        break;
+    } 
 }
