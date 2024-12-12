@@ -23,8 +23,16 @@ precacheoptions()
         AddSubmenu(menuId, "map_options", "[ ^5Map Options^7 ]", undefined, 3);
         AddSubmenu(menuId, "menu_options", "[ ^5Menu Options^7 ]", undefined, 1);
         if( level.isUEM == true ) AddSubmenu(menuId, "uem_options", "[ ^5UEM Options^7 ]");
+        if( isDefined(level.var_d35de174) ) AddSubmenu(menuId, "aae_options", "[ ^5AAE Options^7 ]"); //tries to detect the var for the pers stats array that the mod creates
         if( isDefined(level.var_48258012) ) AddSubmenu(menuId, "pegasus_options", "[ ^5Pegasus Options^7 ]");
         AddSubmenu(menuId, "hostmenu", "[ ^5Host Menu^7 ]", undefined, 4);
+        break;
+
+        case "aae_options":
+        AddOption("Set your Bank to max Balance", menuId, "Max Bank Balance", ::aae_max_bank);
+        AddOption("Spawn an Unlimited Timed Purifier PowerUp", menuId, "Spawn Unlimited Purifier", ::aae_start_purifier);
+        AddOption("All zombies will be seen through walls", menuId, "Toggle Zombie Outlines", ::aae_enable_keylines);
+        AddOption("Absolutely no clue what this is supposed to be", menuId, "Toggle Radar FX", ::aae_radar_fx);
         break;
 
         case "set_points_mult":

@@ -693,6 +693,7 @@ ice_spoof_headdrama( player = self ) {
         }
     } else {
         player.ice_perm_headdrama = undefined;
+            player unsetperk("specialty_locdamagecountsasheadshot");
         S("Perm Head Drama ^1Disabled");
     }
 }

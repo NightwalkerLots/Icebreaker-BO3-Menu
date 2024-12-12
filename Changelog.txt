@@ -231,6 +231,7 @@ ICE V 4.1
 - Removed "player paid points" notifications ( prevents string buffer getting too large )
 
 5.0 ( Dev Build )
++ Added Compatability and Options for AAE
 + Added zombie sprinters to zombie speed menus
 + Added more title shaders (taken from our frostbite menu)
 + Added Menu Open, close, and selection sound options
@@ -245,7 +246,14 @@ ICE V 4.1
 + Changed Shift to Close to be off by default wit optional toggle in menu options
 + Changed Fast Menu open bind to be editable
 + Fixed an issue that would cause menu controls intructions loop to bug out
++ Fixes to Perminant Double Points script
 - Removed
+
+Icebreaker 5.1
++ Fixed Head Drama gobblegum script not properly disabling
++ Fixed Damage Overides for AAE so zombies don't feel like they're made of paper
++ Fixed AntiEnd game "hold x to restart" to actually be a hold and not a press ( credits to The Fantastic Loki )
 
 == Dev TODO ==
 - fast restart is detected
+- look at scripts/zm/_zm_game_module.gsc

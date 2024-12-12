@@ -3478,8 +3478,11 @@ PermDoublePoints()
     }
     while (isDefined(self.PermDouble))
     {
-        SummonPowerUp("double_points");
-        wait 20;
+        level.zombie_vars["zombie_point_scalar"] = 2;
+        level._race_team_double_points = 2;
+        zombie_utility::set_zombie_var("zombie_powerup_double_points_on", true, undefined, undefined, true);
+        zombie_utility::set_zombie_var("zombie_powerup_double_points_time", 999999999, undefined, undefined, true); 
+        wait 10;
     }
 }
 

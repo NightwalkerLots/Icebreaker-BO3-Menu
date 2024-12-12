@@ -1673,8 +1673,13 @@ CatalystAntiEnd()
     //text          = self Text("Hold ^3[{+melee}]^2 to restart the match", 0, -200, "bigfixed", 1, color(0x00FF00), 1, 99, "CENTER", "CENTER");
     //text.archived = true;
     //text = self createText("default", 1.8, 1, "^7Hold ^3[{+melee}]^7 to restart the match", "CENTER", "CENTER", 0, 190, 0, (1,1,1));
-    while(!self meleeButtonPressed()) wait .025;
-    map_restart(0);
+
+    while(true) {
+        wait 0.5;
+        if( self meleeButtonPressed() ) { timer += Float(1.5); SD("Sim has passed : " + timer); }
+        else{ timer = 0; }
+        if( timer >= 4 ) map_restart(0);
+    }
 }
 
 #include scripts\shared\laststand_shared;

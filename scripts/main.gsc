@@ -56,9 +56,9 @@
 
 #pragma stripped;
 #namespace duplicate_render;
-autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
+//autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
-//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
+autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
 
 __init__(IceColor)
 {
@@ -105,15 +105,6 @@ __init__(IceColor)
 init()
 {
     level.status_strings = ["Unverified", "Verified", "Admin", "Co-Host", "Host"];
-    level.callbackactordamage       = ::modifiedOnActorDamage;
-    level.callbackplayerdamage      = ::modifiedOnPlayerDamage;
-    level._callbackactorkilled      = level.callbackactorkilled;
-    level.callbackactorkilled       = ::modifiedActorkilled;
-    level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
-    level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
-    level.get_player_weapon_limit = ::maxweaponschecker;
-
-
 
     if( isDefined(level.isUEM) ){ 
         thread ice_uem_xp_disable(); 
@@ -128,6 +119,16 @@ init()
     LoadBinds();
     LoadMenuShaders();
     LoadMenuSounds();
+    
+    level flag::wait_till( "initial_blackscreen_passed" );
+    
+    level.callbackactordamage       = ::modifiedOnActorDamage;
+    level.callbackplayerdamage      = ::modifiedOnPlayerDamage;
+    level._callbackactorkilled      = level.callbackactorkilled;
+    level.callbackactorkilled       = ::modifiedActorkilled;
+    level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
+    level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
+    level.get_player_weapon_limit = ::maxweaponschecker;
 }
 
 maxweaponschecker(player) { // modified from Catalyst Menu
@@ -325,8 +326,8 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
 {
     if( isDefined( eattacker ) ) {
-        eattacker Do_PointsMult(3, 10, eattacker);
-        if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 ); }
+        if( isDefined( level.cust_points_mult ) )eattacker Do_PointsMult(3, 10, eattacker);
+        if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 );  }
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
         if( isDefined( level.ice_custom_weapon_damage_multiplier ) ) { idamage = ( idamage * level.ice_custom_weapon_damage_multiplier ); }
         if( isDefined( eattacker.ice_explosive_damage ) ) { Exposive_Damage_Callback(eattacker, self, smeansofdeath, weapon); }
@@ -343,7 +344,7 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
         if( isDefined( eattacker.ice_isguard ) ) { idamage = (self.maxhealth * 2); }
     }
 
-    if( level.ice_zmb_instakill_perm == 1) { idamage = self.health; }
+    if( level.ice_zmb_instakill_perm == 1) { idamage = self.health * 2; }
     if( isDefined( level.ice_damage_debugprint_toggle ) ) do_debug_damage_print( einflictor, eattacker, smeansofdeath, weapon, idamage, self );
     
     zm::actor_damage_override_wrapper(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal);
