@@ -39,6 +39,7 @@ precache_weapons() {
         break;
 
         case "give_weapons":
+        AddOption("Gives you a random weapon loaded by the map", menuId, "Give Random Weapons", ::IceGiveRandomWeapon);
         AddSubmenu(menuId, "give_custom_weapons", "[ ^5Custom Map Weapons^7 ]");
         AddSubmenu(menuId, "give_wonderweapons", "[ ^5Give Wonder Weapons^7 ]");
         AddSubmenu(menuId, "other_weap", "[ ^5DLC / Other^7 ]");

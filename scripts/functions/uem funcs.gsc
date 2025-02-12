@@ -695,3 +695,45 @@ function_e5bef058(var_4c25c2f2) // hopes of getting uem camos to save after unlo
 		}
 	}
 }
+
+uem_challanges_test(  ) {
+    thread progress_bar("Starting Unlock UEM", 0.2);
+    self notify("hash_63cf7d21", "map0_motd_complete_all", 1, 1, 250000, 500);
+    self.var_44fb8955["map0_motd_rounds"] = 65; 
+    self.var_44fb8955["map0_motd_kills"] = 1500; 
+    self.var_44fb8955["map0_motd_escape"] = 1;
+    self.var_44fb8955["map0_motd_golden_escape"] = 3;
+    self.var_44fb8955["map0_motd_headshots"] = 750; 
+    self.var_44fb8955["map0_motd_perks"] = 15; 
+    self.var_44fb8955["map0_motd_revive"] = 3 ;
+    self.var_44fb8955["map0_motd_dog_heads"] = 1;
+    self.var_44fb8955["map0_motd_blundergat"] = 250 ;
+    self.var_44fb8955["map0_motd_bridge_kills"] = 500;
+    self.var_44fb8955["map0_motd_warden_kills"] = 10;
+    self.var_44fb8955["map0_motd_hells_retriever"] = 100; 
+    self.var_44fb8955["map0_motd_pack_a_punched"] = 1;
+    self.var_44fb8955["map0_motd_pack_a_punched_multiple"] = 25;
+    self.var_44fb8955["map0_motd_pack_a_punched_multiple_2"] = 125;
+    self.var_44fb8955["map0_motd_enchantment_kills"] = 1500;
+    self.var_44fb8955["map0_motd_enchantment_kills_2"] = 10000;
+    self.var_44fb8955["map0_motd_enchantment_kills_3"] = 50000;
+    self.var_44fb8955["map0_motd_complete_all"] = 1;
+    wait(5);
+    iPrintLn( "^5ICE ^8[Challenges] ^7Doing Part 2" );
+    self notify("hash_63cf7d21", "map0_motd_dog_heads", 1, 1, 90000, 20);
+    self.var_44fb8955["cc2_ultimate_completionist"] = 1;
+    self.var_44fb8955["christmas_pet"] = 1;
+    self.var_44fb8955["christmas_hat_2"] = 1;
+    wait(5);
+    iPrintLn( "^5ICE ^8[Challenges] ^7Doing Part 3" );
+    self.var_44fb8955["motd_camo_0"] = 1;
+    self.var_44fb8955["motd_camo_1"] = 1;
+    self.var_44fb8955["motd_camo_2"] = 1;
+    self.var_44fb8955["motd_camo_3"] = 1;
+    self.var_44fb8955["motd_plushie"] = 1;
+    self.var_44fb8955["motd_title"] = 1;
+	iPrintLn("^5ICE ^8[Challenges] ^7MOTD Ultimate Completionist Completed");
+    self notify("hash_63cf7d21", "map0_skyblock_complete_all", 1, 1, 250000, 500);
+    self.var_44fb8955["mc_plushie_1"] = 1;
+    self.var_44fb8955["mc_title_1"] = 1;
+}

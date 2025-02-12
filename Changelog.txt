@@ -230,7 +230,7 @@ ICE V 4.1
 - Removed Powerup Grabbed Notifications if grabbed by the host ( prevents string buffer getting too large )
 - Removed "player paid points" notifications ( prevents string buffer getting too large )
 
-5.0 ( Dev Build )
+5.0 ( Public Build )
 + Added Compatability and Options for AAE
 + Added zombie sprinters to zombie speed menus
 + Added more title shaders (taken from our frostbite menu)
@@ -240,6 +240,7 @@ ICE V 4.1
 + Added Summon Margwa into SOE Map options
 + Added Emblem Stealing option in personal -> stats menu / along with more stat options
 + Added option in Lobby Menu which replaces players that leave the game with bot players
++ Added feature that allows to Force Close menu when holding the back/knife button
 + Changed UI format of the menu to display more options at once
 + Changed level sounds options to be in misc menu
 + Changed default modded weapon limit to 3 instead of 5
@@ -247,13 +248,12 @@ ICE V 4.1
 + Changed Fast Menu open bind to be editable
 + Fixed an issue that would cause menu controls intructions loop to bug out
 + Fixes to Perminant Double Points script
-- Removed
-
-Icebreaker 5.1
 + Fixed Head Drama gobblegum script not properly disabling
 + Fixed Damage Overides for AAE so zombies don't feel like they're made of paper
 + Fixed AntiEnd game "hold x to restart" to actually be a hold and not a press ( credits to The Fantastic Loki )
 
-== Dev TODO ==
-- fast restart is detected
-- look at scripts/zm/_zm_game_module.gsc
+
+5.1 ( Dev Build)
++ Added Storm Aura 
+
++ Sorted some options in Basic to have it's own advanced options submenu

@@ -30,17 +30,21 @@ precache_personal() {
         AddOption("Saves all mods Currently Enabled in Basic Menu", menuId, "Save Quick Mods", ::get_quick_toggles);
         AddOption("Reset all saved custom mods", menuId, "Reset Quick Mods", ::reset_quick_mods);
         break;
+
+        case "advanced_personal":
+        AddOption("Respawn with stuff you had before you died", menuId, "Toggle Tombstone", ::toggle_tombstone);
+        AddOption("Blinks your player model", menuId, "Toggle Blinking Model", ::PlayerBlink, self);
+        AddOption("AutoKill Zombies close to you", menuId, "Toggle Kill Aura", ::zmb_killaura, self);
+        AddOption("AutoKill Zombies close to you", menuId, "Toggle Storm Aura", ::zmb_killaura, self, "storm_surge");
+        AddOption("SlowDown Zombies Close to you", menuId, "Toggle Snail Aura", ::ice_snail_zombies, self);
+        AddOption("Walk into zombies to send\nthem flying. Map must have shield on it", menuId, "Toggle Untouchable", ::Do_ZombYeet, self);
+        break;
         
         case "basicpersonal":
         AddSubmenu(menuId, "godmode_methods", "[ ^5Godmode Methods^7 ]");
         AddOption("Put yourself into laststand", menuId, "Down Self", ::DownPlayer, self, false);
-        AddOption("Respawn with stuff you had before you died", menuId, "Toggle Tombstone", ::toggle_tombstone);
         AddOption("On by default", menuId, "Lose No GobbleGums", ::LoseNoGums);
         AddOption("hides your player model", menuId, "Toggle Invisible", ::toggle_invis, self);
-        AddOption("Blinks your player model", menuId, "Toggle Blinking Model", ::PlayerBlink, self);
-        AddOption("AutoKill Zombies close to you", menuId, "Toggle Kill Aura", ::zmb_killaura, self);
-        AddOption("SlowDown Zombies Close to you", menuId, "Toggle Snail Aura", ::ice_snail_zombies, self);
-        AddOption("Walk into zombies to send\nthem flying. Map must have shield on it", menuId, "Toggle Untouchable", ::Do_ZombYeet, self);
         AddOption(undefined, menuId, "Infinite Ammo", ::toggle_unlimited_ammo);
         AddOption("Refill Ammo for Current Weapon", menuId, "Refil Ammo", ::RefilAmmo, self);
         AddOption("Refill Ammo every few seconds", menuId, "Refil Ammo Toggle", ::RefilAmmoToggle, self);

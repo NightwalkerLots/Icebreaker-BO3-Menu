@@ -223,7 +223,7 @@ ice_addto_magicbox( i ) {
     }
 }
 
-zmb_killaura(player) {
+zmb_killaura(player, mode = "burnout") {
     if(!isDefined(player.ice_killaura)) {
         player.ice_killaura = true;
         S("Kill Aura ^2Enabled");
@@ -234,7 +234,7 @@ zmb_killaura(player) {
         while(player.ice_killaura == true) {
             wait 0.1;
             if(!isDefined(player.ice_killaura)) return;
-            Kill_Aura_Callback(player);
+            Kill_Aura_Callback(player, mode);
         }
     }
     else {
@@ -244,7 +244,7 @@ zmb_killaura(player) {
     
 }
 
-Kill_Aura_Callback(player) {
+Kill_Aura_Callback(player, mode = "burnout") {
     a_ai = GetAITeamArray(level.zombie_team);
     if( !isDefined( player ) ) return;
     if(!isDefined(player.ice_killaura_count)) {
@@ -257,13 +257,19 @@ Kill_Aura_Callback(player) {
             var_5a3ad5d6 = distancesquared(player.origin, a_ai[i].origin);
             if(var_5a3ad5d6 < 20000)
             {
-                a_ai[i] dodamage(a_ai[i].maxhealth + 666, a_ai[i].origin, player);
-                a_ai[i] kill();
                 player.ice_killaura_count += a_ai[i].size;
-                playfx(level._effect["teleport_aoe_kill"], a_ai[i].origin + vectorscale((0, 0, 1), 30));
-                player playsound("zmb_bgb_powerup_burnedout");
-                player clientfield::increment_to_player(("zm_bgb_burned_out" + "_1p") + "toplayer");
-                player clientfield::increment(("zm_bgb_burned_out" + "_3p") + "_allplayers");
+                if( mode == "burnout" ) {
+                    playfx(level._effect["teleport_aoe_kill"], a_ai[i].origin + vectorscale((0, 0, 1), 30));
+                    player playsound("zmb_bgb_powerup_burnedout");
+                    player clientfield::increment_to_player(("zm_bgb_burned_out" + "_1p") + "toplayer");
+                    player clientfield::increment(("zm_bgb_burned_out" + "_3p") + "_allplayers");
+                    a_ai[i] dodamage(a_ai[i].maxhealth + 666, a_ai[i].origin, player);
+                    a_ai[i] kill();
+                }
+                if( mode == "storm_surge" ) {
+                    playfx(level._effect["tesla_shock"], a_ai[i].origin + vectorscale((0, 0, 1), 30));
+                    thread Electric_Damage_CallBack(player, a_ai[i], "default");
+                }
                 player iPrintLnBold("KillAura Kill Count : ^1" + player.ice_killaura_count);
             }
         }
@@ -662,12 +668,14 @@ ice_enable_explosive_damage(player = self) {
     }
 }
 
-Electric_Damage_CallBack(attacker, victim) {
+Electric_Damage_CallBack(attacker, victim, params = "custom") {
     ice_uem_xp_disable(attacker);
     zombies = GetAITeamArray(level.zombie_team);
     weapon = attacker getCurrentWeapon();
     level.zm_aat_dead_wire_lightning_chain_params.weapon = weapon;
-    level.ice_lightning_chain_params = lightning_chain::create_lightning_chain_params(5, 10, 300, 20, 75, 0.11, 5, 100, 4, 1, 1, undefined, 0, 0);
+    if( params == "default" ) level.ice_lightning_chain_params = lightning_chain::create_lightning_chain_params(8, 9, 120);
+    if( params == "custom" ) level.ice_lightning_chain_params = lightning_chain::create_lightning_chain_params(5, 10, 300, 20, 75, 0.11, 5, 100, 4, 1, 1, undefined, 0, 0);
+
 
 	attacker.tesla_enemies = undefined;
 	attacker.tesla_enemies_hit = 1;

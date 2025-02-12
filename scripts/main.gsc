@@ -24,6 +24,7 @@
 #include scripts\shared\array_shared;
 #include scripts\shared\flag_shared;
 #include scripts\zm\gametypes\_globallogic_actor;
+#include scripts\zm\_zm_game_module;
 #include scripts\zm\_zm_spawner;
 #include scripts\zm\_zm;
 
@@ -56,9 +57,9 @@
 
 #pragma stripped;
 #namespace duplicate_render;
-//autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
+autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
-autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
+//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
 
 __init__(IceColor)
 {
@@ -628,9 +629,16 @@ MenuBase()
         if(self IsButtonPressed(SL_BUTTONS_MELEE))
         {
             self ExecMenu();
-            
-            while(self IsButtonPressed(SL_BUTTONS_MELEE))
-                wait .025;
+            self.closeholding = 0;
+            while(self IsButtonPressed(SL_BUTTONS_MELEE)) {
+                wait .2;
+                self.closeholding++;
+                if(!self IsButtonPressed(SL_BUTTONS_MELEE)) continue;
+                if( self.closeholding <= 1000000 ) {
+                    self SetMenuOpen(false);
+                    self.closeholding = 0;
+                }
+            }
             
             continue;
         }

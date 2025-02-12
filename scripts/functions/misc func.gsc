@@ -767,7 +767,7 @@ ForceHostToggle()
         SetDvar("partyMigrate_disabled", 1);
     }
     else
-    {
+    {   
         SetDvar("lobbySearchListenCountries", "");
         SetDvar("excellentPing", 30);
         SetDvar("goodPing", 100);
@@ -2187,15 +2187,3 @@ Menu_Freeze_Controls()
         //S("Menu Freeze Controls ^1Disabled");
     } 
 }
-
-#ifdef MP
-#include scripts\mp\gametypes\_globallogic_score;
-ScoreStreaksForever()
-{
-    while(self GetToggleState("Infinite Scorestreaks"))
-    {
-        self globallogic_score::_setplayermomentum(self, 20000);
-        wait .025;
-    }
-}
-#endif

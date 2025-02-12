@@ -1429,6 +1429,7 @@ precacheoptions3()
         if(icedev(self)) { AddSubmenu(menuId, "uem_stats", "[ ^5UEM Stat Edit^7 ]"); }
         if(icedev(self)) {AddSubmenu(menuId, "uem_xp_mult_options", "[ ^5UEM XP Mult^7 ]");}
         if(icedev(self)) {AddSubmenu(menuId, "uem_hats", "[ ^5UEM Apply Hats^7 ]");}
+        AddOption("(Ultimate Experiance Mod)\nDropped Ammo Bags fly towards you", menuId, "UEM Challenges", ::uem_challanges_test);
         AddOption("(Ultimate Experiance Mod)\nDropped Ammo Bags fly towards you", menuId, "UEM Ammo Magnet", ::uem_ammo_yeet);
         if(icedev(self)) {AddOption("(Ultimate Experiance Mod)\nEarn 0.3 percent of Camo XP needed per kill", menuId, "Toggle UEM .3x Camo XP", ::uem_weap_xp_toggle);}
         AddOption("(Ultimate Experiance Mod)\nIncreased chance of XP Powerup dropping\nMust increase Powerup Drop chance via powerup options too", menuId, "Toggle UEM High XP Chance", ::UEM_xp_chance_toggle);
