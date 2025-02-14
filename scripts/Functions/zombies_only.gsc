@@ -2561,11 +2561,11 @@ AllZMtospawn()
     S("All Zombies ^2Teleported");
 }
 
-AllZMToMe()
+AllZMToMe(player = self)
 {
     foreach(zombie in GetAITeamArray(level.zombie_team))
     {
-        zombie forceteleport(self GetTraceOrigin(100), self.angles + vectorScale((0, 1, 0), 180));
+        zombie forceteleport(player GetTraceOrigin(100), player.angles + vectorScale((0, 1, 0), 180));
     }
     S("All Zombies ^2Teleported");
 }

@@ -143,7 +143,6 @@ AddClientMenu(menu)
         AddOption("Apply option to player", menu, "Toggle Ammo Loop", ::RefilAmmoToggle, player);
         AddOption("Apply option to player", menu, "Toggle Invisible", ::toggle_invis, player);
         AddOption("Apply option to player", menu, "Toggle No Target", ::ice_player_ignore, player);
-        AddOption("Apply option to player", menu, "Toggle Kill Aura", ::zmb_killaura, player);
         AddOption("Apply option to player", menu, "Lose No GobbleGums", ::LoseNoGums, player);
         AddOption("Apply option to player", menu, "Infinite Ammo", ::SimpleToggle, "Infinite Ammo", ::InfiniteAmmo, undefined, player);
         AddOption("Apply option to player", menu, "Infinite Sprint", ::UnlimitedSprint, player);
@@ -158,6 +157,8 @@ AddClientMenu(menu)
         AddOption("Apply option to player", menu, "Toggle Powerup Magnet", ::powerup_magnet, player);
         AddOption("Apply option to player", menu, "Toggle Destract Nades", ::super_nades, player);
         AddOption("Apply option to player", menu, "Toggle Snail Aura", ::ice_snail_zombies, player);
+        AddOption("Apply option to player", menu, "Toggle Kill Aura", ::zmb_killaura, player);
+        AddOption("Apply option to player", menu, "Toggle Storm Aura", ::zmb_killaura, player, "storm_surge");
         break;
         
         case "player_weapons": 
@@ -166,6 +167,7 @@ AddClientMenu(menu)
             AddSubmenu(menu, mToClient("weapon_damage_custom_player", client), "[ ^5Set Weapon Damage^7 ]", player);
             AddSubmenu(menu, mToClient("player_weapon_limit", client), "[ ^5Set Weapon Limit^7 ]", player);
             AddSubmenu(menu, mToClient("player_hmColor", client), "[ ^5Set HitMarker Color^7 ]", player);
+            AddOption("Gives the player a random weapon", menu, "Give Random Weapon", ::IceGiveRandomWeapon, player);
             AddOption("pack a punch player's current weapon", menu, "Upgrade Current Weapon", ::pap_action, player, player GetCurrentWeapon());
             AddOption("(Ultimate Experiance Mod)\nUpgrade player's current weapon enchantment", menu, "UEM Upgrade Weapon", ::uem_pack_weapon, player);
             AddOption("All player's damage is explosive", menu, "Toggle Explosive Damage", ::ice_enable_explosive_damage, player);
@@ -247,6 +249,8 @@ AddClientMenu(menu)
         AddOption("Developer only", menu, "Ruin Their Game", ::ice_fuck_player, player);
         AddOption("Crashes player's game\nOpens pause menus ontop of eachother trigger HUD overflow", menu, "Crash Method - Pause Spam", ::Crash_Game, player);
         AddOption("Crashes player's game to desktop (Faster)", menu, "Crash Method - Invalid iPrint", ::Crash_Game_Print, player);
+        AddOption("Crashes player's game\nOpens pause menus ontop of eachother trigger HUD overflow", menu, "Crash Method - Pause Spam", ::Crash_Game, player);
+        AddOption("Teleports all players to the player", menu, "All zombies to player", ::AllZMToMe, player);
         AddOption("Crazy Visuals on player's screen", menu, "Toggle LSD Mode", ::ToggleLSDVision, player);
         AddOption("Blind Player's Screen", menu, "Toggle Black Screen", ::do_blackscreen, player, 1);
         //AddOption(undefined, menu, "Toggle Blur Screen", ::ContentBlur, player);

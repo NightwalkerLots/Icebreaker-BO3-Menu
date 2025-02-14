@@ -8,6 +8,7 @@ precache_personal() {
         case "personal":
         AddSubmenu(menuId, "quickmods", "[ ^5Quick Mods^7 ]");
         AddSubmenu(menuId, "basicpersonal", "[ ^5Basic Options^7 ]");
+        AddSubmenu(menuId, "advanced_personal", "[ ^5Advanced Options^7 ]");
         AddSubmenu(menuId, "action_protections", "[ ^5Protections^7 ]");
         AddSubmenu(menuId, "anti_detect_personal", "[ ^5Anti-Detections^7 ]");
         AddSubmenu(menuId, "set_health", "[ ^5Set Max Health^7 ]");

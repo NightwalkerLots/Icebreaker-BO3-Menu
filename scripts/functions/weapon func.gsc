@@ -615,7 +615,7 @@ IceGiveRandomWeapon( player = self) {
 
     new_weapon = weapons[RandomInt(weapons.size)];
     player zm_weapons::weapon_give(new_weapon, 0);
-    SD("Weapon Given :^1 " + new_weapon.displayname);
+    S("Weapon Given :^1 " + new_weapon.displayname);
 }
 
 do_aat_cooldown()
