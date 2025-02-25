@@ -32,7 +32,7 @@ precache_weapons() {
         break;
 
         case "additionalprimaryweapon_limit":
-        for(h = 3; h <= 15; h += 1)
+        for(h = 2; h <= 15; h += 1)
         {
             AddOption("Set Max Primary Weapons Limit\nRequires MuleKick", menuId, "Set Weapon Limit to " + h, ::ice_test_weaponlimit, h);
         }

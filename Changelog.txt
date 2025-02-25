@@ -258,3 +258,4 @@ ICE V 4.1
 + Added Spawn Random Weapon Option (appliable to players)
 + Added troll option that teleports all zombies to the player
 + Sorted some options in Basic to have it's own advanced options submenu
++ Changed Weapon Limit logic ; Now saves between matches (Personal Limit saves for host only) ; Default for both Mulekick and Personal Weapon Limit set to 2 instead of 3

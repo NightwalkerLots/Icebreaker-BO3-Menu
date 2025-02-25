@@ -973,6 +973,7 @@ ice_sethitmarker_color( player = self, mode = "normal", color = (0,0,0), coloral
 
 ice_test_weaponlimit( limit ) { //changes the weapon limit given by mulekick
     level.additionalprimaryweapon_limit = limit;
+    setdvar("additionalprimaryweapon_limit", limit);
     S("Weapon limit to ^1" + limit);
 }
 
@@ -986,5 +987,5 @@ SetMaxWeapons(player, number)
     
     level.maxweaponsarray[player GetEntityNumber()] = number;
     S(CleanName(player.name) + " has been allowed ^2" + number + "^7 weapons");
-
+    if( player ishost() ) Setdvar( "PersonalWeaponLimit", number );
 }

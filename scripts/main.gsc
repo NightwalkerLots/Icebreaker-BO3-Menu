@@ -135,7 +135,9 @@ init()
 maxweaponschecker(player) { // modified from Catalyst Menu
     if(!isdefined(player)) 
         return 0;
-    if(!isDefined(level.additionalprimaryweapon_limit)) level.additionalprimaryweapon_limit = 3;
+    if( !isDefined( DvarData( "additionalprimaryweapon_limit", "int" ) ) ) SetDvar("additionalprimaryweapon_limit", 2); //Get Mulekick value from cached data if it exists, if not, default is 3
+    level.additionalprimaryweapon_limit = DvarData( "additionalprimaryweapon_limit", "int" ); 
+    if( isDefined( DvarData("PersonalWeaponLimit", "int") ) ) level.maxweaponsarray[player GetEntityNumber()] = DvarData("PersonalWeaponLimit", "int"); // Personal Limit ; get cached value
     
     if(isdefined(player.altbody) && player.altbody)
         return 16;
@@ -147,7 +149,7 @@ maxweaponschecker(player) { // modified from Catalyst Menu
                 if( level.additionalprimaryweapon_limit <= 3 ) return 3;
                 else { return level.additionalprimaryweapon_limit; }
             } else {
-                return 3;
+                return DvarData( "additionalprimaryweapon_limit", "int" );
             }
         }
         if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
@@ -492,6 +494,7 @@ Set_Default_Config_States() {
     if( !is_dvar_defined("ice_title_shaders_enabled", "int") && get_dvar_val("ice_title_shaders_enabled_on_by_default", "int") != 3 ) { self.ice_title_shaders_enabled = true; }
 
     if( GetDvarInt("ice_shift_close", 0) == 1 ) self.ice_shift_close = true;
+    if( isDefined( DvarData( "additionalprimaryweapon_limit", "int" ) ) ) level.additionalprimaryweapon_limit = DvarData( "additionalprimaryweapon_limit", "int" );
     
     // ^ the way I did this was fckin stupid, could be done way cleaner 
     //do not use as cross-game caching reference -> messy cause they neeeded to be on by default
