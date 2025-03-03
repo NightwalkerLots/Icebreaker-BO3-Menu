@@ -253,9 +253,13 @@ ICE V 4.1
 + Fixed AntiEnd game "hold x to restart" to actually be a hold and not a press ( credits to The Fantastic Loki )
 
 
-5.1 ( Dev Build)
+5.1 ( Dev Build) Credits to kelby.huygen for some suggestions regarding fast menu and Notarget
 + Added Storm Aura (appliable to players)
 + Added Spawn Random Weapon Option (appliable to players)
 + Added troll option that teleports all zombies to the player
++ Added Map Options for new Die Rise port on Steamworkshop
 + Sorted some options in Basic to have it's own advanced options submenu
 + Changed Weapon Limit logic ; Now saves between matches (Personal Limit saves for host only) ; Default for both Mulekick and Personal Weapon Limit set to 2 instead of 3
++ Changed the Default "2" Quick-Bind to be Box Respin instead of Notarget
++ Changed the Fast Menu to no longer Include Map Restart or End Game, and instead give points and toggle no target
++ Changed NoTarget to be toggled even if the Menu Protection Counter-Part is enabled, and has been made so they no longer conflict with one another

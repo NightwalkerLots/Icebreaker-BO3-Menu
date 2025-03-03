@@ -65,7 +65,7 @@ Draw_BindMenu() { //most primitive menu base you'll ever see
     } else {
         self.ice_bindmenu_open = undefined;
         if( isDefined( self.Menu_Notarget ) ) {
-            self.ignoreme = 0;
+            if( !isDefined( self.ice_notarget_regular ) ) self.ignoreme = 0;
         }
         if(self.lui_saved == 1) {
             self.lui_saved = 0;
@@ -126,8 +126,8 @@ BindMenu_Do_Selected_Option() {
     if(Bind_Option_Selected(6)) { thread toggle_unlimited_ammo(); }
     if(Bind_Option_Selected(7)) { thread toggle_tombstone(); }
     if(Bind_Option_Selected(8)) { thread zmb_killaura(self); }
-    if(Bind_Option_Selected(9)) { map_restart(0); }
-    if(Bind_Option_Selected(10)) { thread EndTheGame(); }
+    if(Bind_Option_Selected(9)) { AdjustPoints(3000); }
+    if(Bind_Option_Selected(10)) { thread NoTarget(); }
 }
 
 lui_fastmenu_draw(str_msg)
@@ -163,8 +163,8 @@ BindMenu_Updater() {
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(6) ? "^2" + "Unlimited Ammo \n"     : "^7" + "Unlimited Ammo \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(7) ? "^2" + "Tombstone \n"          : "^7" + "Tombstone \n";
     self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(8) ? "^2" + "Kill Aura \n"          : "^7" + "Kill Aura \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(9) ? "^2" + "Restart Game \n"       : "^7" + "Restart Game \n";
-    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(10) ? "^2" + "End Game"              : "^7" + "End Game";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(9) ? "^2" + "+3000 Points \n"       : "^7" + "+3000 Points \n";
+    self.ice_bindmenu_option["String"] +=  Bind_Option_Selected(10) ? "^2" + "No Target"              : "^7" + "No Target";
 
     self thread lui_fastmenu_draw(self.ice_bindmenu_option["String"]);
     

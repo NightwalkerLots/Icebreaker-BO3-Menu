@@ -876,7 +876,7 @@ SetMenuOpen(isOpen)
         if(isDefined(self.Menu_Notarget))
         {
             if(self.beastmode == 1) return;
-            self.ignoreme++;
+            self.ignoreme = 1;
         }
         if(isDefined(self.Menu_Freeze_Controls))
         {
@@ -900,15 +900,14 @@ SetMenuOpen(isOpen)
             if(isdefined(self.has_instructions_ui))
                 thread DrawInstructions();
         }
+        if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
+            self notify("ice_menu_closed");
+        }
         if(isDefined(self.Menu_Notarget))
         {
             if(self.beastmode == 1) return;
             if(IsDefined(self.allplayerignore)) return;
-            self.ignoreme--;
-            self.ignoreme = 0;
-        }
-        if( is_dvar_defined( "ice_menu_healthspoof", "int" ) && (get_dvar_val("ice_menu_healthspoof", "int") == 1) ) {
-            self notify("ice_menu_closed");
+            if(!isDefined( self.ice_notarget_regular )) self.ignoreme = 0;
         }
     }
 }

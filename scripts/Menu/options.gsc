@@ -52,6 +52,7 @@ precacheoptions()
         else if(level.script == "zm_theater") { AddSubmenu(menuId, "zm_theater_options", "[ ^5Kino Der Toten^7 ]", undefined, 3); }
         else if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
         else if(level.script == "zm_castle") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Der Eisendrache^7 ]", undefined, 3); }
+        else if(level.script == "zm_die") { AddSubmenu(menuId, "zm_die_rise", "[ ^5Die Rise^7 ]", undefined, 3); }
         else { AddSubmenu(menuId, "custom_map_scripts", "[ ^5Custom Map Scripts^7 ]", undefined, 3); }
         AddSubmenu(menuId, "map_change", "[ ^5Change Map^7 ]", undefined, 4); 
         AddSubmenu(menuId, "map_tweaks", "[ ^5Tweakables^7 ]", undefined, 3); 
@@ -64,6 +65,15 @@ precacheoptions()
         AddOption("Fog Begone!", menuId, "Toggle Fog", ::FogSlide);
         AddOption("Will cause the skybox to rotate", menuId, "Toggle Sky Rotation", ::rotsky);
         break;
+
+        case "zm_die_rise":
+        AddOption("Force uploads your stats", menuId, "Upload Stats", ::DR_UploadStats);
+        AddOption("Sets withdraw fee for bank withdraw to 0", menuId, "No Bank Withdraw Fee", ::DR_Free_Bank_Withdraw);
+        AddOption("Sets money in your bank to max value", menuId, "Max Bank Account", ::DR_Max_Bank_Account);
+        AddOption("Spawns Money Particles On yourself", menuId, "Toggle Money Man", ::DR_Toggle_MoneyMan);
+        AddOption("Gives selected weapon", menuId, "Give SlipGun", ::givewonder, "t6_xl_slipgun_up");
+        AddOption("Gives selected weapon", menuId, "Give Gravity Spikes", ::givewonder, "hero_gravityspikes_melee");
+        break; 
 
         case "custom_map_scripts":
         AddOption("Works for some maps that have \nyou shoot all the hidden models", menuId, "Trigger all shootable models", ::ice_do_all_shootables);

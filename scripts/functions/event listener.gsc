@@ -221,7 +221,7 @@ init_saved_keybinds() {
     if( isDefined(i) && i != "undefined" ) {
         self.ice_keybind2 = get_dvar_val("ice_keybind2", "string");
     } else {
-        self.ice_keybind2 = "notarget";
+        self.ice_keybind2 = "boxrespin";
     }
 }
 

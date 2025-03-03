@@ -381,32 +381,22 @@ NoTarget()
     if(!isdefined(self.ignoreme))
         self.ignoreme = 0;
         
-        if(isdefined(self.Menu_Notarget))
+        if(!isDefined(self.ice_notarget_regular))
         {
-            S("^1MUST TURN OFF MENU_NOTARGET");
-            self iPrintLnBold("Menu Options > When-Open > Toggle Notarget");
+            self.ignoreme = 1;
+            self.ice_notarget_regular = true;
+            if( level.isUEM == true ) self.bgb_idle_eyes_active = true;
+            ice_uem_xp_disable( self );
+            S("No Target ^2Enabled");
+            self notify("update_quickUI");
         }
         else
         {
-            if(!isDefined(self.ice_notarget_regular))
-            {
-                self hide();
-                self.ignoreme++;
-                self.ice_notarget_regular = true;
-                if( level.isUEM == true ) self.bgb_idle_eyes_active = true;
-                ice_uem_xp_disable( self );
-                S("No Target ^2Enabled");
-                self notify("update_quickUI");
-            }
-            else
-            {
-                self show();
-                self.ignoreme = int(max(0, self.ignoreme - 1));
-                self.ice_notarget_regular = undefined;
-                self.bgb_idle_eyes_active = undefined;
-                S("No Target ^1Disabled");
-                self notify("update_quickUI");
-            }
+            self.ignoreme = 0;
+            self.ice_notarget_regular = undefined;
+            self.bgb_idle_eyes_active = undefined;
+            S("No Target ^1Disabled");
+            self notify("update_quickUI");
         }
 }
 #endif
