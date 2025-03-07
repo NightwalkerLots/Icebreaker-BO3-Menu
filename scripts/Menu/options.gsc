@@ -685,6 +685,7 @@ precacheoptions()
             AddSubmenu(menuId, "zombie_health", "[ ^5Set Zombie Health^7 ]", undefined, 3);
             AddSubmenu(menuId, "zombie_speed", "[ ^5Set Zombie Speed^7 ]", undefined ,3);
             AddSubmenu(menuId, "turned_zombie", "[ ^5Turned Zombies^7 ]", undefined ,3);
+            AddOption("Zombies only move when not looked at", menuId, "Toggle Weeping Angels", ::ToggleWeepingAngles);
             AddOption("Applies name to zombies that can be seen through walls\nAll players will see this", menuId, "Toggle Zombie ESP", ::ice_esp_prototype);
             AddOption("A zombie will follow and protect you\nWill respawn if killed", menuId, "Toggle Zombie BodyGuard", ::toggle_body_guard);
             AddOption("Same button you use to open doors", menuId, "Toggle Zombie Count Bind", ::toggle_zc_bind);

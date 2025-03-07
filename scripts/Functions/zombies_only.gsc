@@ -4067,4 +4067,113 @@ giveallbuildable() {
     }
 }
 
+ToggleWeepingAngles(  ) {
+    if( !isDefined( level.ice_weeping_zombs ) ) {
+        level.ice_weeping_zombs = true;
+        level endon("kill_weeping_script");
+        S("Weeping Angels ^2Enabled");
+        
+	    var_bd6badee = 1200 * 1200;
+        while( isDefined( level.ice_weeping_zombs ) ) {
+            if( !isDefined( level.ice_weeping_zombs ) ) return;
+            allai = getaiarray();
+            foreach(ai in allai)
+            {
+                if(isdefined(ai.var_48cabef5) && ai [[ai.var_48cabef5]]())
+                {
+                    continue;
+                }
+                if(isalive(ai) && !ai ispaused() && ai.team == level.zombie_team && !ai ishidden() && (!(isdefined(ai.bgbignorefearinheadlights) && ai.bgbignorefearinheadlights)))
+                {
+                    function_b8eb33c5(ai);
+                }
+            }
+		    var_e4760c66 = [];
+            var_e37fbbbd = [];
+            foreach(ai in allai)
+            {
+                if(isdefined(ai.aat_turned) && ai.aat_turned && ai ispaused())
+                {
+                    function_31a2964e(ai);
+                    continue;
+                }
+                if(distance2dsquared(ai.origin, self.origin) >= var_bd6badee)
+                {
+                    var_e4760c66[var_e4760c66.size] = ai;
+                    continue;
+                }
+                var_e37fbbbd[var_e37fbbbd.size] = ai;
+            }
+            function_723d94f5(var_e4760c66, 1);
+            function_723d94f5(var_e37fbbbd, 0, 75);
+            wait(0.05);
+        }
+    } else {
+        level.ice_weeping_zombs = undefined; 
+        level notify("kill_weeping_script");
+        S("Weeping Angels ^1Disabled");
+    }
+}
+
+function_b13c2f15()
+{
+	self endon("hash_4e7f43fc");
+	self waittill("death");
+	if(isdefined(self) && self ispaused())
+	{
+		self setentitypaused(0);
+		if(!self isragdoll())
+		{
+			self startragdoll();
+		}
+	}
+}
+
+function_723d94f5(allai, trace, degree = 45)
+{
+	var_f1649153 = allai;
+	players = getplayers();
+	var_445b9352 = cos(degree);
+	foreach(player in players)
+	{
+		var_f1649153 = player cantseeentities(var_f1649153, var_445b9352, trace);
+	}
+	foreach(ai in var_f1649153)
+	{
+		if(isalive(ai))
+		{
+			function_31a2964e(ai);
+		}
+	}
+}
+
+function_b8eb33c5(ai)
+{
+	ai notify("hash_4e7f43fc");
+	ai thread function_b13c2f15();
+	ai setentitypaused(1);
+	ai.var_70a58794 = ai.b_ignore_cleanup;
+	ai.b_ignore_cleanup = 1;
+	ai.var_7f7a0b19 = ai.is_inert;
+	ai.is_inert = 1;
+}
+
+function_31a2964e(ai)
+{
+	ai notify("hash_4e7f43fc");
+	ai setentitypaused(0);
+	if(isdefined(ai.var_7f7a0b19))
+	{
+		ai.is_inert = ai.var_7f7a0b19;
+	}
+	if(isdefined(ai.var_70a58794))
+	{
+		ai.b_ignore_cleanup = ai.var_70a58794;
+	}
+	else
+	{
+		ai.b_ignore_cleanup = 0;
+	}
+}
+
 #endif
