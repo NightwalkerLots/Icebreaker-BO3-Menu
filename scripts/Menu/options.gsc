@@ -184,6 +184,9 @@ precacheoptions()
         AddOption("Powers on all generators in Origins", menuId, "Turn On Generators", ::tomb_all_gen_on);
         AddOption("Won't display on hud, but allows for digging", menuId, "Give Shovel", ::give_shovel_player, 0, self);
         AddOption("EE Melee Method", menuId, "One Inch Punch", ::givewonderNoTake, "one_inch_punch_upgraded");
+        AddOption("Triggers all three big robots to spawn and walk", menuId, "Trigger Tripple Robot", ::forceSpawnTrippleBot);
+        AddOption("Increases tank's movement speed", menuId, "Toggle Super Tank", ::createSuperTank);
+        AddOption("Set the tank to always move", menuId, "Toggle Tank Always Moving", ::setTankAlwaysMoving);
         break;
 
         case "tomb_wheather":
@@ -317,12 +320,18 @@ precacheoptions()
         AddSubmenu(menuId, "give_power_up", "[ ^5Drop PowerUp^7 ]");
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
+        AddSubmenu(menuId, "custom_powerups", "[ ^5Custom Powerups^7 ]");
         AddOption("Max Ammo will also refill clip", menuId, "Toggle BO4 Max Ammo", ::ice_bo4_maxammo);
         AddOption("Powerups Fly towards you", menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", ::SimpleToggle, "Shoot Powerups", ::PowerupBullets);
         AddOption("Beware indoor maps", menuId, "Rain Powerups", ::SimpleToggle, "Rain Powerups", ::RainPowerups);
         AddOption("Powerups will never disappear until collected", menuId, "PowerUps No Despawn", ::SimpleToggle, "Infinite Powerup Duration", ::InfinitePowerupToggle, ::InfinitePowerupToggle);
         break;
+
+        case "custom_powerups":
+        AddOption("Powerup that gives temporary unlimited ammo", menuId, "Unlimited Ammo Powerup", ::EnableCustomPowerup, "unlimited");
+        AddOption("Puts widows wine webbing on all zombies", menuId, "Zombie Webbing Powerup", ::EnableCustomPowerup, "webbing");
+        break; 
         
         case "trigger_gobbles":
         AddOption("Spawns all powerups", menuId, "Reign Drops", ::PO_Trigger, 1);

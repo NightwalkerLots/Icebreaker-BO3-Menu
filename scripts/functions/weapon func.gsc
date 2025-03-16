@@ -899,28 +899,28 @@ Give_Saved_Weapons() {
  
 InfiniteAmmo(player = self)
 {
-    self endon("disconnect");
+    player endon("disconnect");
     level endon("end_game");
     level endon("game_ended");
     
-    while(self GetToggleState("Infinite Ammo"))
+    while(player GetToggleState("Infinite Ammo"))
     {
-        weapon  = self GetCurrentWeapon();
-        offhand = self GetCurrentOffhand();
+        weapon  = player GetCurrentWeapon();
+        offhand = player GetCurrentOffhand();
         
         if(weapon != level.weaponNone)
         {
-            self SetWeaponAmmoClip(weapon, 1337);
-            self givemaxammo(weapon);
+            player SetWeaponAmmoClip(weapon, 1337);
+            player givemaxammo(weapon);
         }
         
-        self setWeaponAmmoClip( self.current_lethal_grenade, 99 );
-        self setWeaponAmmoClip( self.current_tactical_grenade, 99 );
+        player setWeaponAmmoClip( self.current_lethal_grenade, 99 );
+        player setWeaponAmmoClip( self.current_tactical_grenade, 99 );
         
         if(offhand != level.weaponNone)
-            self givemaxammo(offhand);
+            player givemaxammo(offhand);
         
-        self util::waittill_any("weapon_fired", "grenade_fire", "missile_fire", "weapon_change");
+        player util::waittill_any("weapon_fired", "grenade_fire", "missile_fire", "weapon_change");
     }
 }
 

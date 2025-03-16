@@ -1196,3 +1196,110 @@ SpawnSacrificedZombie()
         zombie notify("zombie_custom_think_done", "find_flesh");
     }
 }
+
+forceSpawnTrippleBot() { // function by nbarudi
+    level flag::set("three_robot_round");
+    level flag::set("all_robot_hatch");
+    S("Next Robot Cycle Will Be A Triple Bot");
+    self iPrintLnBold("^1Does NOT work if last round was a Triple Bot");
+}
+
+createSuperTank() { // function by nbarudi
+    if(!isDefined(self.isSuperTank)){
+        self.isSuperTank = true;
+        self thread setTankAlwaysMoving();
+        self thread setConstantTankSpeed(256);
+        S("Super Tank ^2Enabled");
+    }
+    else{
+        self.isSuperTank = undefined;
+        self.tankAlwaysMoves = true;
+        self thread setTankAlwaysMoving();
+        self.c_tank_speed = 0;
+        self thread setConstantTankSpeed(0);
+        level.vh_tank setSpeedImmediate(0);
+        self notify("disableTank");
+        S("Super Tank ^1Disabled");
+    }
+}
+
+resetTank() { // function by nbarudi
+    starting_points = getvehiclenode("tank_start", "targetname");
+    level.vh_tank.origin = starting_points.origin;
+    level.vh_tank.angles = starting_points.angles;
+    level.vh_tank.var_78665041 = 0;
+    self.c_tank_speed = 0;
+    level.vh_tank setSpeedImmediate(0);
+    self notify("disableTank");
+    self notify("disableTankAlwaysMoving");
+    self.tankAlwaysMoves = undefined;
+    S("Reset Tank States");
+}
+
+setTankAlwaysMoving() { // function by nbarudi
+    if(!isDefined(self.tankAlwaysMoves)){
+        self.tankAlwaysMoves = true;
+        self thread BeginTankAlwaysMoving();
+        self iPrintLnBold("Tank Always Moving ^2Enabled");
+    }
+    else {
+        self.tankAlwaysMoves = undefined;
+        self notify("disableTankAlwaysMoving");
+        self iPrintLnBold("Tank Always Moving ^1Disabled");
+    }
+}
+
+setConstantTankSpeed(speed) { // function by nbarudi
+
+    if(isDefined(self.superSpeedTank)){
+        self.superSpeedTank = undefined;
+        self notify("disableTank");
+        level.vh_tank setSpeedImmediate(8);
+        self.c_tank_speed = undefined;
+        //self iPrintlnBold("Reset Tank Speed");
+    }
+    else{
+        self.superSpeedTank = true;
+        level.vh_tank setSpeedImmediate(speed);
+        self.c_tank_speed = speed;
+        level thread BeginTankSpeed();
+        self iPrintlnBold("Changed Tank Speed To: ^2" + speed);
+    }
+}
+
+BeginTankSpeed() { // function by nbarudi
+    self endon("disableTank");
+    self endon("game_ended");
+
+    while(true){
+        wait(0.05);
+        if(isDefined(self.c_tank_speed)){
+            level.vh_tank setSpeedImmediate(self.c_tank_speed);
+        }
+        
+    }
+}
+
+BeginTankAlwaysMoving() { // function by nbarudi
+    self endon("disableTankAlwaysMoving");
+    self endon("game_ended");
+
+    while(true){
+        wait(0.05);
+        if(!level.vh_tank flag::get("tank_activated")){
+            level.vh_tank flag::set("tank_activated");
+            if(isDefined(self.c_tank_speed)){
+                level.vh_tank setSpeedImmediate(self.c_tank_speed);
+            }else{
+                level.vh_tank setSpeedImmediate(8);
+            }
+        }else{
+            level.vh_tank flag::clear("tank_cooldown");
+            if(isDefined(self.c_tank_speed)){
+                level.vh_tank setSpeedImmediate(self.c_tank_speed);
+            }else{
+                level.vh_tank setSpeedImmediate(8);
+            }
+        }
+    }
+}

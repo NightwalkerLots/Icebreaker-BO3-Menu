@@ -2877,20 +2877,20 @@ FreeShopping(player = self)
     }
 }
 
-toggle_unlimited_ammo()
+toggle_unlimited_ammo(player = self)
 {
-    if(!isDefined(self.unlimited_ammo))
+    if(!isDefined(player.unlimited_ammo))
     {
-        self.unlimited_ammo = true;
+        player.unlimited_ammo = true;
         thread SimpleToggle("Infinite Ammo", ::InfiniteAmmo);
-        self notify("update_quickUI");
-        ice_uem_xp_disable(self);
+        player notify("update_quickUI");
+        ice_uem_xp_disable(player);
     }
     else 
     {
         thread SimpleToggle("Infinite Ammo", ::InfiniteAmmo);
-        self.unlimited_ammo = undefined;
-        self notify("update_quickUI");
+        player.unlimited_ammo = undefined;
+        player notify("update_quickUI");
     }
 }
 
@@ -4127,6 +4127,10 @@ function_b13c2f15()
 			self startragdoll();
 		}
 	}
+}
+
+always_drop_magic () {
+    return true;
 }
 
 function_723d94f5(allai, trace, degree = 45)

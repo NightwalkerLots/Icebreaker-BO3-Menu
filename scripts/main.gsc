@@ -188,7 +188,64 @@ ice_overide_powerupgrab(player) {
     return true;
 }
 
+ice_custom_powerup_handler( pu, player ) {
+    switch (pu.powerup_name) {
+        case "unlimited_ammo":
+        player iPrintLnBold("Infinite Ammo Powerup");
+        SimpleToggle( "Infinite Ammo", ::InfiniteAmmo, undefined, player );
+        wait 15;
+        SimpleToggle( "Infinite Ammo", ::InfiniteAmmo, undefined, player );
+        player iPrintLnBold("Infinite Ammo Wore Off");
+        break;
+
+        case "zombie_webbing":
+        foreach(zombie in GetAITeamArray(level.zombie_team))
+        {
+            if(isdefined(zombie))
+            {
+                zombie.b_widows_wine_slow = 1;
+                zombie asmsetanimationrate(0.7);
+                zombie clientfield::set("widows_wine_wrapping", 1);
+            }
+        }
+        iPrintLnBold("Zombie Webbing Powerup");
+        break;
+    }
+}
+
+EnableCustomPowerup( id ) {
+    level.ice_custom_powerups = true;
+    switch (id) {
+        case "unlimited":
+        zm_powerups::include_zombie_powerup("unlimited_ammo");
+        zm_powerups::add_zombie_powerup("unlimited_ammo", "wpn_t7_zmb_raygun_upg_world", "ZOMBIE_POWERUP_UNLIMITED_AMMO", ::always_drop_magic, 0, 0, 0);
+        zm_powerups::powerup_set_can_pick_up_in_last_stand("unlimited_ammo", 1);
+        S("Unlimited Ammo Powerup Registered");
+        break;
+
+        case "webbing":
+        zm_powerups::include_zombie_powerup("zombie_webbing");
+        zm_powerups::add_zombie_powerup("zombie_webbing", "p7_zm_vending_widows_wine", "ZOMBIE_POWERUP_ZOMBIE_WEBBING", ::always_drop_magic, 0, 0, 0);
+        zm_powerups::powerup_set_can_pick_up_in_last_stand("zombie_webbing", 1);
+        S("Zombie Webbing Powerup Registered");
+        break; 
+    }
+}
+
+ice_pu_event_notification( pu, owner ) {
+    if( !isDefined( level.ice_host_notivs ) ) return;
+    n = MakeLocalizedString(CleanName(owner.name)); 
+    p = MakeLocalizedString(pu.powerup_name);
+    text = MakeLocalizedString(n + " grabbed a " + p);
+    foreach( p in level.players ) {
+        if( p IsHost() ) {
+            p thread HostHintText( text ); // needs to be ran directly on the host or else just ran by the server backend
+        }
+    }
+}
+
 ice_pu_event_handler( pu, player ) {
+    if( isDefined(level.ice_custom_powerups) ) thread ice_custom_powerup_handler(pu, player);
     if( player IsHost() ) return true;
     if( isDefined( level.ice_sending_pu_event ) && isDefined( level.ice_host_notivs ) ) {
         SD("pu event skipped : ^1" + self.powerup_name + " " + player.name); //sends light weight debug event
@@ -202,18 +259,6 @@ ice_pu_event_handler( pu, player ) {
     
     waittillframeend; //fixes cycling overflow issue
     level.ice_sending_pu_event = undefined;
-}
-
-ice_pu_event_notification( pu, owner ) {
-    if( !isDefined( level.ice_host_notivs ) ) return;
-    n = MakeLocalizedString(CleanName(owner.name)); 
-    p = MakeLocalizedString(pu.powerup_name);
-    text = MakeLocalizedString(n + " grabbed a " + p);
-    foreach( p in level.players ) {
-        if( p IsHost() ) {
-            p thread HostHintText( text ); // needs to be ran directly on the host or else just ran by the server backend
-        }
-    }
 }
 
 toggle_leave_punish() {
