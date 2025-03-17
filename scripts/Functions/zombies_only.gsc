@@ -3322,7 +3322,7 @@ pap_action(player, weapon)
 SummonPowerUp(i)
 {
     S(CleanString(i)+" ^2Droped");
-    self zm_powerups::specific_powerup_drop(i, self.origin);
+    self zm_powerups::specific_powerup_drop(i, self GetTraceOrigin());
 }
 
 Do_ZombYeet(player, val) {

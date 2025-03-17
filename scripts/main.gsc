@@ -55,11 +55,11 @@
 #define quickcolor = self.quickcolor;
 #define ice_menu_title = level.ice_menu_title;
 
-#pragma stripped;
+#pragma stripped;  //This tells T7 compiler to ofuscate the GSC code while producing a GSCC file - Undocumented feature shared to me by serious himself
 #namespace duplicate_render;
 autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
-//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }
+//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
 
 __init__(IceColor)
 {
@@ -132,7 +132,7 @@ init()
     level.get_player_weapon_limit = ::maxweaponschecker;
 }
 
-maxweaponschecker(player) { // modified from Catalyst Menu
+maxweaponschecker(player) { // modified from Catalyst Menu with serious's permission
     if(!isdefined(player)) 
         return 0;
     if( !isDefined( DvarData( "additionalprimaryweapon_limit", "int" ) ) ) SetDvar("additionalprimaryweapon_limit", 2); //Get Mulekick value from cached data if it exists, if not, default is 3
@@ -161,7 +161,7 @@ maxweaponschecker(player) { // modified from Catalyst Menu
         }
         return 2;
     } else {
-        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy
+        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy (which ever limit is highest pretty much)
             if( level.maxweaponsarray[player GetEntityNumber()] >= level.additionalprimaryweapon_limit ) {
                 if( player IsHost() && ( level.maxweaponsarray[player GetEntityNumber()] <= 3 ) ) {
                     return 3;
@@ -175,7 +175,7 @@ maxweaponschecker(player) { // modified from Catalyst Menu
     return level.maxweaponsarray[player GetEntityNumber()];
 }
 
-init_pu_grab_overide() { // needs to run after init to properly overide the maps custom pu func
+init_pu_grab_overide() { // needs to run after init to properly overide - in case the map has its own overide
     level flag::wait_till( "initial_blackscreen_passed" );
     wait 5;
     level._powerup_grab_check = ::ice_overide_powerupgrab;
@@ -193,8 +193,10 @@ ice_custom_powerup_handler( pu, player ) {
         case "unlimited_ammo":
         player iPrintLnBold("Infinite Ammo Powerup");
         SimpleToggle( "Infinite Ammo", ::InfiniteAmmo, undefined, player );
-        wait 15;
+        player thread SetProjectiles("ray_gun", 0, undefined);
+        wait 30;
         SimpleToggle( "Infinite Ammo", ::InfiniteAmmo, undefined, player );
+        player thread SetProjectiles(0, 1);
         player iPrintLnBold("Infinite Ammo Wore Off");
         break;
 
@@ -210,6 +212,14 @@ ice_custom_powerup_handler( pu, player ) {
         }
         iPrintLnBold("Zombie Webbing Powerup");
         break;
+
+        case "storm_surge":
+        player iPrintLnBold("Storm Surge PowerUp");
+        thread zmb_killaura(player, "storm_surge");
+        wait 30;
+        thread zmb_killaura(player);
+        player iPrintLnBold("Storm Surge Wore Off");
+        break;
     }
 }
 
@@ -223,12 +233,19 @@ EnableCustomPowerup( id ) {
         S("Unlimited Ammo Powerup Registered");
         break;
 
-        case "webbing":
+        case "webbing": // level.chest_joker_model
         zm_powerups::include_zombie_powerup("zombie_webbing");
-        zm_powerups::add_zombie_powerup("zombie_webbing", "p7_zm_vending_widows_wine", "ZOMBIE_POWERUP_ZOMBIE_WEBBING", ::always_drop_magic, 0, 0, 0);
+        zm_powerups::add_zombie_powerup("zombie_webbing", "wpn_t7_zmb_perk_bottle_wido_world", "ZOMBIE_POWERUP_ZOMBIE_WEBBING", ::always_drop_magic, 0, 0, 0);
         zm_powerups::powerup_set_can_pick_up_in_last_stand("zombie_webbing", 1);
         S("Zombie Webbing Powerup Registered");
         break; 
+
+        case "storm_surge":
+        zm_powerups::include_zombie_powerup("storm_surge");
+        zm_powerups::add_zombie_powerup("storm_surge", "wpn_t7_knife_combat_world", "ZOMBIE_POWERUP_STORM_SURGE", ::always_drop_magic, 0, 0, 0);
+        zm_powerups::powerup_set_can_pick_up_in_last_stand("storm_surge", 1);
+        S("Storm Surge Powerup Registered");
+        break;
     }
 }
 
@@ -255,7 +272,7 @@ ice_pu_event_handler( pu, player ) {
     level.ice_sending_pu_event = true;
     level notify("ice_pu_grabbed", self, player);
     
-    if( isDefined( level.ice_host_notivs ) && DvarData( "ice_powerup_event", "int" ) == 1 ) ice_pu_event_notification(pu, player); // we don't thread here, we only undefine after this function is done
+    if( isDefined( level.ice_host_notivs ) && DvarData( "ice_powerup_event", "int" ) == 1 ) ice_pu_event_notification(pu, player); // we don't thread here, only one instance of this function is supposed to run at a time by design - or else the events overflow
     
     waittillframeend; //fixes cycling overflow issue
     level.ice_sending_pu_event = undefined;
