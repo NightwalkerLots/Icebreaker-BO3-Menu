@@ -225,6 +225,16 @@ ice_custom_powerup_handler( pu, player ) {
 
 EnableCustomPowerup( id ) {
     level.ice_custom_powerups = true;
+    level.ice_custom_powerups_array = ["unlimited", "webbing", "storm_surge"];
+
+    if( id == "enable_all" ) {
+        foreach( pu in level.ice_custom_powerups_array ) {
+            EnableCustomPowerup(pu);
+        }
+        S("All Custom Powerups Registered");
+        return;
+    }
+
     switch (id) {
         case "unlimited":
         zm_powerups::include_zombie_powerup("unlimited_ammo");
@@ -475,7 +485,6 @@ on_player_connect()
         self thread CatalystAntiEnd();
         self thread CatalystAntiDown();
         self.ice_has_connected = 1;
-        //level.player_out_of_playable_area_monitor = 1;
     }
 }
 
@@ -541,6 +550,7 @@ on_player_spawned()
     
     #ifdef ZM
         level.player_intersection_tracker_override         = ::true_one_arg;
+        level.player_out_of_playable_area_monitor = 0;
         level.player_out_of_playable_area_monitor_callback = ::nullsub;
     #endif
 }

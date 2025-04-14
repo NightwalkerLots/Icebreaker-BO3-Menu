@@ -264,5 +264,8 @@ ICE V 4.1
 + Sorted some options in Basic to have it's own advanced options submenu
 + Changed Weapon Limit logic ; Now saves between matches (Personal Limit saves for host only) ; Default for both Mulekick and Personal Weapon Limit set to 2 instead of 3
 + Changed the Default "2" Quick-Bind to be Box Respin instead of Notarget
++ Changed "drop powerup" to spawn powerup at crosshair origin instead of on the player
 + Changed the Fast Menu to no longer Include Map Restart or End Game, and instead give points and toggle no target
 + Changed NoTarget to be toggled even if the Menu Protection Counter-Part is enabled, and has been made so they no longer conflict with one another
++ Changed "Auto Revive all players" to use pheonix up function so that players keep their perks (Suggestion by Kelby)
++ Fixed 'out of bounds' false flags that happen when using AAE

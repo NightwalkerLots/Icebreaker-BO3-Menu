@@ -2829,7 +2829,7 @@ ToggleAutoRes()
         foreach(player in level.players)
         {
             if(player laststand::player_is_in_laststand())
-                self ZM_RevivePlayer(player);
+                self PO_Trigger(7);
         }
         wait 1;
     }

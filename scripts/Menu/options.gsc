@@ -329,6 +329,7 @@ precacheoptions()
         break;
 
         case "custom_powerups":
+        AddOption("Enables all Custom Powerups", menuId, "Enable All", ::EnableCustomPowerup, "enable_all");
         AddOption("Powerup that gives temporary unlimited ammo", menuId, "Unlimited Ammo Powerup", ::EnableCustomPowerup, "unlimited");
         AddOption("Puts widows wine webbing on all zombies", menuId, "Zombie Webbing Powerup", ::EnableCustomPowerup, "webbing");
         AddOption("Tazes all zombies around you", menuId, "Storm Surge Powerup", ::EnableCustomPowerup, "storm_surge");
