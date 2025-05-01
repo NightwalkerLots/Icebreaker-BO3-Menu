@@ -150,7 +150,7 @@ lui_fastmenu_draw(str_msg)
 	level.fastmenu_handle = undefined;
 }
 
-BindMenu_Updater() {
+BindMenu_Updater() { // hard coded to high hell
     
     if( !isDefined(self.ice_bindmenu_open) ) return;
     self.ice_bindmenu_option["String"] = "";

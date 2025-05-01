@@ -36,7 +36,7 @@ ice_bo4_maxammo(  ) {
     }
 }
 
-weapon_bought_listener(  ) { // self will belong to the server in this case
+weapon_bought_listener(  ) { // self will belong to the server in this case - players need to be defined
     level endon("game_ended");
 
     //self thread [[level.zombie_weapons_callbacks[weapon]]]();
@@ -84,9 +84,6 @@ ice_ConsumeEventListener( player ) {
             wait 0.9;
             w = player getCurrentWeapon();
             w_name = MakeLocalizedString(w.name);
-            //player iPrintLnBold(w_name);
-            //player iPrintLnBold(bgb);
-            //iPrintLnBold(w_name);
             if( w_name != "minigun" ) {
                 if( w == GetWeapon("zombie_bgb_grab") ) {
                     wait 2.5;
@@ -130,7 +127,6 @@ ice_PurchaseListener ( player ) {
             if( DvarData( "ice_weapon_pack_event", "int" ) == 1 ) { if( ( cost == int(5000) ) || ( cost == int(2500) ) ) thread HostHintText( player.name + " packed their weapon" ); }
             if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player ); }
             player.ice_oldscore = player.score;
-            //if( !player ishost() ) {thread HostHintText( player.name + " paid " + cost + " points" );} //quick maths
         }
 
         wait 0.5;
@@ -188,7 +184,7 @@ ice_DownPlayerListener( player ) {
     }
 }
 
-toggle_bind_listener(  ) {
+toggle_bind_listener(  ) { // toggle quick binds
     if( !isDefined( self.ice_binds_enabled ) ) {
         self.ice_binds_enabled = true;
         thread ice_godbind_listener();
@@ -203,14 +199,14 @@ toggle_bind_listener(  ) {
     }
 }
 
-debug_keybind_current() {
+debug_keybind_current() { //shows what buttons it thinks it's currently set to 
     iPrintLnBold("bind3 " + self.ice_keybind3);
     iPrintLnBold("bind2 " + self.ice_keybind2);
     iPrintLnBold( "sbind3 " + get_dvar_val("ice_keybind3", "string") );
     iPrintLnBold( "sbind2 " + get_dvar_val("ice_keybind2", "string") );
 }
 
-init_saved_keybinds() {
+init_saved_keybinds() { // replace defauts with any existing cached binds from previous game
     i = GetDvarString("ice_keybind3", "undefined");
     if( isDefined(i) && i != "undefined" ) {
         self.ice_keybind3 = get_dvar_val("ice_keybind3", "string");
@@ -225,7 +221,7 @@ init_saved_keybinds() {
     }
 }
 
-ice_keybind_changer( bind, m ) {
+ice_keybind_changer( bind, m ) { 
     
     S("Keybind ^1" + bind + " ^7Changed to " + m);
     if( bind == "3" ) {
@@ -267,7 +263,7 @@ ice_keybind_selector( bind ) {
     }
 }
 
-ice_godbind_listener( player = self ) {
+ice_godbind_listener( player = self ) { // listens for when the binds are pushed, and executes the logic for the current set bind
     thread quickbind_instructions_draw();
 
     //player endon("stop_ice_godbinds");
@@ -284,7 +280,7 @@ ice_godbind_listener( player = self ) {
     }
 }
 
-ice_notification_type_toggles( type ) {
+ice_notification_type_toggles( type ) { 
     switch (type) {
         case "Beast Mode":
             if( DvarData( "ice_beastmode_event", "int" ) != 1 ) {

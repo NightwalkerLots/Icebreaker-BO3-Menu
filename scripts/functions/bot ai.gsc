@@ -27,7 +27,7 @@ ice_add_bot_player() {
     return bot;
 }
 
-AutoReplacePlayers_toggle( ) {
+AutoReplacePlayers_toggle( ) { // logic handled/triggered by the player disconnect overide in main.gsc 
     if( !isDefined( level.ice_autoreplaceplayers ) ) {
         level.ice_autoreplaceplayers = true;
         S("Players Auto-Replaced by Bots ^2ON");
