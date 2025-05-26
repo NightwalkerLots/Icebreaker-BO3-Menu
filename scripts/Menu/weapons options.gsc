@@ -85,7 +85,6 @@ precache_weapons() {
         if(level.script == "zm_zod") AddOption("Only spawn weapons the map uses", menuId, "Rocket Shield mk2", ::givewonder, "zod_riotshield_upgraded");
         if(level.script == "zm_asylum" || level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-3 JZ", ::givewonder, "tesla_gun_upgraded");
         if(level.script == "zm_asylum" || level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Wunderwaffe DG-2", ::givewonder, "tesla_gun");
-        //if(level.script == "zm_sumpf") AddOption("Only spawn weapons the map uses", menuId, "Skull of Nan Sapwe", ::givewonder, "skull_gun");
         if(level.script == "zm_genesis") AddOption("Only spawn weapons the map uses", menuId, "Gauntlet of Siegfried", ::givewonder, "dragon_gauntlet_flamethrower");
         if(level.script == "zm_theater" || level.script == "zm_cosmodrome") AddOption("Only spawn weapons the map uses", menuId, "Thundergun", ::givewonder, "thundergun");
         if(level.script == "zm_theater" || level.script == "zm_prototype") AddOption("Only spawn weapons the map uses", menuId, "Annihilator", ::givewonder, "hero_annihilator");
