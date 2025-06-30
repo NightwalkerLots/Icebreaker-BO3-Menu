@@ -87,7 +87,7 @@ ice_trigger_monkey_round() {
     level.perk_bought_func = undefined;
     level flag::set("power_on");
     level flag::set("perk_bought");
-    thread OpenTheDoors();
+    thread OpenDoors();
     if(!isdefined(self.ice_mperk_given)) {
         self thread GivePerk("specialty_armorvest");
         self.ice_mperk_given = true;

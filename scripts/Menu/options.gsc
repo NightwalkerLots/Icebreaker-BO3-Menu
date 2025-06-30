@@ -137,7 +137,7 @@ precacheoptions()
         AddOption("Won't Skip CoolDown Unfortunately", menuId, "Link Teleporter", ::theater_link_tp);
         AddOption("Shield Parts, Staff Parts, ect...", menuId, "Give all Buildables", ::giveallbuildable);
         AddOption("Ritual Worms, Staff Crystals, Summoning Key, ect...", menuId, "Collect All Parts", ::CollectParts);
-        AddOption("Includes opening debris", menuId, "Open All Doors", ::OpenTheDoors);
+        AddOption("Includes opening debris", menuId, "Open All Doors", ::OpenDoors);
         AddOption("But not all doors", menuId, "Open All Debris", ::OpenAllDebris);
         AddOption("should work for all maps including custom", menuId, "Turn On Power", ::AllPower);
         AddOption("Needed for maps like SOE & origins", menuId,"Enable Solo Easter Egg", ::SoloEE, self);

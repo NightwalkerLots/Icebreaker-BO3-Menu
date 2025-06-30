@@ -57,9 +57,9 @@
 
 #pragma stripped;  //This tells T7 compiler to ofuscate the GSC code while producing a GSCC file - Undocumented feature shared to me by serious himself
 #namespace duplicate_render;
-autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
+//autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
-//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
+autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
 
 __init__(IceColor)
 {
@@ -401,7 +401,7 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
 {
     if( isDefined( eattacker ) ) {
-        if( isDefined( level.cust_points_mult ) )eattacker Do_PointsMult(3, 10, eattacker);
+        if( isDefined( level.cust_points_mult ) ) eattacker Do_PointsMult(3, 10, eattacker);
         if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 );  }
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
         if( isDefined( level.ice_custom_weapon_damage_multiplier ) ) { idamage = ( idamage * level.ice_custom_weapon_damage_multiplier ); }
@@ -1211,19 +1211,19 @@ color_rgb(r,g,b)
     return (r/255, g/255, b/255);
 }
 
-SetMenuInverted(  ) {
+SetMenuInverted( player = self ) {
     if( is_dvar_defined( "ice_inverted", "int" ) && ( get_dvar_val( "ice_inverted", "int" ) == 1 ) ) {
-        self.ice_inverted = true;
+        player.ice_inverted = true;
     }
 
-    if( !isDefined( self.ice_inverted ) ) {
-        self.ice_inverted = true;
+    if( !isDefined( player.ice_inverted ) ) {
+        player.ice_inverted = true;
         //S("Menu Scroll is now Inverted");
         ice_CrossGameCache( "Inverted Scrolling", "ice_inverted", 1 );
     } 
     
     else {
-        self.ice_inverted = undefined;
+        player.ice_inverted = undefined;
         //S("Menu Scroll now longer Inverted");
         ice_CrossGameCache( "Inverted Scrolling", "ice_inverted", 0 );
     }

@@ -7,7 +7,7 @@ ModdedLobby()
         AllInfiniteAmmo();
         CollectParts();
         AllPower();
-        OpenTheDoors();
+        OpenDoors();
         OpenAllDebris();
         OneShotKillZombie();
         ice_custom_damage(self, 920, 1);
@@ -1673,7 +1673,6 @@ CatalystAntiEnd()
 }
 
 #include scripts\shared\laststand_shared;
-#ifdef ZM #include scripts\zm\_zm_laststand; #endif
 CatalystAntiDown()
 {
     self endon("end_menu");

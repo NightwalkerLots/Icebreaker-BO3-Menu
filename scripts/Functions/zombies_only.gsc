@@ -1297,7 +1297,7 @@ tomb_set_weather( mode ) {
 tomb_ee_steps(val) {
     if(val == 1) { //Step 1
         self thread SoloEE();
-        thread OpenTheDoors();
+        thread OpenDoors();
         thread AllPower();
         level._cur_stage_name = "step_1";
         level flag::set("ee_medallions_collected");
@@ -1437,7 +1437,7 @@ tomb_ee_steps(val) {
 tomb_do_ee() {
     self thread SoloEE();
     thread CollectParts();
-    thread OpenTheDoors();
+    thread OpenDoors();
     thread AllPower();
     thread tomb_all_gen_on();
     self thread progress_bar("Completing...", 0.5);
@@ -1715,31 +1715,25 @@ CollectParts()
     self ClearOptionByName("lobby", "Collect All Parts");
 }
 
-OpenTheDoors() // credits to _Dev <3 - perfected by Nightwalker
-{
-    types = ["zombie_door", "zombie_airlock_buy", "zombie_debris", "zombie_airlock_hackable", "zombie_door_airlock", "electric_buyable_door", "electric_door"];
+OpenDoors()
+{ if(isDefined(level.all_doors_open)&& !moon_doors_supported())
+    return;
+    level.all_doors_open = !bool(level.all_doors_open);
+    types                = array("zombie_door","zombie_airlock_buy");
     foreach(type in types)
-    {
-        zombie_doors = GetEntArray(type, "targetname");
-        foreach(door in zombie_doors)
-        {
-            door.zombie_cost=0;
-            door thread zm_blockers::door_opened(door.zombie_cost, 0);
-            door._door_open = true;
-            door notify("trigger", self);
-            door notify("trigger", self, true);
-
-            all_trigs = GetEntArray(door.target, "target");
-            foreach(trig in all_trigs)
-                trig thread zm_utility::set_hint_string(trig, "");
-
-            door._door_open = 1;
+    {zombie_doors=GetEntArray(type,"targetname");
+        for(i=0;i<zombie_doors.size;i++)
+        { if(zombie_doors[i]._door_open==1 && !level.all_doors_open)zombie_doors
+            [i] thread SetDoorsClosed();
+            else  if(zombie_doors[i]._door_open==0 && level.all_doors_open)zombie_doors[i]
+            thread SetDoorsOpen();
         }
     }
-    level._doors_done = true;
-    S("Doors ^2Opened^7");
-    self ClearOptionByName("lobby", "Open All Doors");
 }
+moon_doors_supported(){array=array("zm_sumpf","zm_asylum","zm_factory","zm_theater","zm_cosmodrome");if(isInArray(array,GetDvarString("mapname")))return true;return false;}
+SetDoorsOpen(){while(isdefined(self.door_is_moving)&& self.door_is_moving)wait .05;self zm_blockers::door_opened(0);}
+SetDoorsClosed(Bool){while(isdefined(self.door_is_moving)&& self.door_is_moving)wait .05;self zm_blockers::door_opened(0);if(!isDefined(Bool)){all_trigs=GetEntArray(self.target,"target");foreach(trig in all_trigs){cost =(isdefined(self.zombie_cost)? self.zombie_cost : 1000);trig zm_utility::set_hint_string(trig,"default_buy_door",cost);trig TriggerEnable(1);}}}
+
 
 CivilProtector()
 {

@@ -249,7 +249,6 @@ AddClientMenu(menu)
         AddOption("Developer only", menu, "Ruin Their Game", ::ice_fuck_player, player);
         AddOption("Crashes player's game\nOpens pause menus ontop of eachother trigger HUD overflow", menu, "Crash Method - Pause Spam", ::Crash_Game, player);
         AddOption("Crashes player's game to desktop (Faster)", menu, "Crash Method - Invalid iPrint", ::Crash_Game_Print, player);
-        AddOption("Crashes player's game\nOpens pause menus ontop of eachother trigger HUD overflow", menu, "Crash Method - Pause Spam", ::Crash_Game, player);
         AddOption("Teleports all players to the player", menu, "All zombies to player", ::AllZMToMe, player);
         AddOption("Crazy Visuals on player's screen", menu, "Toggle LSD Mode", ::ToggleLSDVision, player);
         AddOption("Blind Player's Screen", menu, "Toggle Black Screen", ::do_blackscreen, player, 1);

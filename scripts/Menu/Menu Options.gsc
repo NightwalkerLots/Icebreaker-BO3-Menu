@@ -167,7 +167,7 @@ PopulateMenuOptions( menu ) {
         AddOption("Press Shift to Force Close the menu", menuId, "Toggle Shift to Close", ::ToggleShiftClose, self);
         AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
         AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
-        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted);
+        AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted, self);
         break;
         
         case "draw_crosshair":

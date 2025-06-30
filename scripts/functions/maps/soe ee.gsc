@@ -236,7 +236,7 @@ do_soe_complete_ee() //worst ee script ever made -> but pasting is for pussies
     thread SoloEE();
     thread SKeyGrab();
     thread CollectParts();
-    thread OpenTheDoors();
+    thread OpenDoors();
     thread giveallbuildable();
     thread seo_egg();
     thread AllPower();
