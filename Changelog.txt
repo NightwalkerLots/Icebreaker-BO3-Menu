@@ -253,7 +253,7 @@ ICE V 4.1
 + Fixed AntiEnd game "hold x to restart" to actually be a hold and not a press ( credits to The Fantastic Loki )
 
 
-5.1 ( Dev Build) Credits to kelby.huygen for some suggestions regarding fast menu and Notarget
+5.1  Credits to kelby.huygen for some suggestions regarding fast menu and Notarget
 + Added Storm Aura (appliable to players)
 + Added Spawn Random Weapon Option (appliable to players)
 + Added troll option that teleports all zombies to the player
@@ -269,3 +269,6 @@ ICE V 4.1
 + Changed NoTarget to be toggled even if the Menu Protection Counter-Part is enabled, and has been made so they no longer conflict with one another
 + Changed "Auto Revive all players" to use pheonix up function so that players keep their perks (Suggestion by Kelby)
 + Fixed 'out of bounds' false flags that happen when using AAE
+
+5.2 Changes 
++ Fixed issue with liquid loop that would cause string overflow

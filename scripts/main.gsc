@@ -57,9 +57,9 @@
 
 #pragma stripped;  //This tells T7 compiler to ofuscate the GSC code while producing a GSCC file - Undocumented feature shared to me by serious himself
 #namespace duplicate_render;
-//autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
+autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
-autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
+//autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
 
 __init__(IceColor)
 {

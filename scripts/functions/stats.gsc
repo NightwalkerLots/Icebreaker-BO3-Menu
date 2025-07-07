@@ -293,23 +293,10 @@ AdjustCurrency(player, amount)
         if(!IsDefined(self.loop_gui)) {
             color = self.icecolor;
             self SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, player);
-            text = self createText("default", 1.1, 1, "Yeet", "TOPLEFT", "CENTER", -250, 150, 0, color);
-            text FadeOverTime(.3);
-            text.alpha = 1;
-            box        = self createRectangle("CENTER", "CENTER", -190, 157, 150, 15, mBG_COLOR, 0, 0, "white"); 
-            box FadeOverTime(.3);
-            box.alpha = .55;
-            self.liquidstr["text"] = text;
-            self.liquidstr["box"] = box;
-            self.loop_gui = true;
         }
         else {
             self SimpleToggle("Currency Loop", ::CurrencyLoop, undefined, player);
             self.loop_gui = undefined;
-            foreach(ui in self.liquidstr)
-            {
-                ui destroy();
-            }
         }
     }
     
@@ -384,7 +371,7 @@ GiveLoot(player, IsVials = false, amount)
             ui destroy();
         }
     }
-    self.liquidstr["text"] SetText( "Awarded ^2" + baseAmount + " ^7" + GetModeCurrency() + " (^2" + player.currency_awarded + " ^7Total)" );
+    self iPrintLnBold( "Awarded ^2" + baseAmount + " ^7" + GetModeCurrency() + " (^2" + player.currency_awarded + " ^7Total)" );
     
     //S("Awarded ^2" + baseAmount + " ^7" + GetModeCurrency() + " (^2" + player.currency_awarded + " ^7Total)");
     wait .1;
