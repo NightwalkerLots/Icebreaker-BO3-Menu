@@ -152,6 +152,14 @@ bool(variable)
     return isdefined(variable) && int(variable);
 }
 
+Is_True(boolVar)
+{
+    if(!isDefined(boolVar) || !boolVar)
+        return false;
+    
+    return true;
+}
+
 removeFromArray( array, text )
 {
     new = [];

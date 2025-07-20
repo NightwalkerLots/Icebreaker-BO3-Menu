@@ -533,7 +533,7 @@ on_player_spawned()
     }
     if(self IsHost())
     {
-        self thread FastBind();
+        if( GetDvarInt("ice_fast_menu_enabled", 1) == 1 ) self thread FastBind();
         thread LoseNoGums();
         if( self.ice_developer != 1 ) {
             self SetAccess(5);

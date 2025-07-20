@@ -166,6 +166,7 @@ PopulateMenuOptions( menu ) {
         AddOption("On by default\nToggle the in-game UI disappearing when menu is open", menuId, "UI Hide when-open Toggle", ::Menu_Hide_UI);
         AddOption("Press Shift to Force Close the menu", menuId, "Toggle Shift to Close", ::ToggleShiftClose, self);
         AddOption("Toggle ability to activate quick-binds.\nYou can edit these quick binds", menuId, "Toggle Quick Binds", ::toggle_bind_listener);
+        AddOption("Toggle ability to activate the mini fast menu", menuId, "Toggle Fast Menu", ::Toggle_FastMenu_Enabled);
         AddOption("On by default.\nChanges Menu Select Messages back to regular iPrint messages", menuId, "Toggle LUI Alerts", ::do_lui_toggle);
         AddOption("For weirdos that scroll the wrong way", menuId, "Toggle Invert Scrolling", ::SetMenuInverted, self);
         break;
