@@ -321,7 +321,6 @@ precacheoptions()
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
         AddSubmenu(menuId, "custom_powerups", "[ ^5Custom Powerups^7 ]");
-        AddOption("Max Ammo will also refill clip", menuId, "Toggle BO4 Max Ammo", ::ice_bo4_maxammo);
         AddOption("Powerups Fly towards you", menuId, "Powerup Magnet", ::powerup_magnet);
         AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", ::SimpleToggle, "Shoot Powerups", ::PowerupBullets);
         AddOption("Beware indoor maps", menuId, "Rain Powerups", ::SimpleToggle, "Rain Powerups", ::RainPowerups);

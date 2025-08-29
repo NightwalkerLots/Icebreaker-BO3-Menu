@@ -270,6 +270,10 @@ ICE V 4.1
 + Changed "Auto Revive all players" to use pheonix up function so that players keep their perks (Suggestion by Kelby)
 + Fixed 'out of bounds' false flags that happen when using AAE
 
-5.1.6 Changes 
-+ Added Ability to toggle fast menu off/on (saves between matches)
+5.1.6 Icebreaker Changes 
++ Added Ability to toggle fast menu off/on in menu features (saves between matches)
++ Added menu scrolling sounds
++ Added Weapon Re-Pack Multiplier to weapons options
++ Changed BO4 Max Ammo style to be on by default and is a lot more optimized
++ Changes to player event notifications to be more optimized
 + Fixed issue with liquid loop that would cause string overflow

@@ -2,38 +2,10 @@ ActivateEventListener() {
     //iPrintLnBold("listeners active");
     foreach( player in level.players ) {
         thread ice_ConsumeEventListener(player);
-        thread ice_DownPlayerListener(player);
         thread ice_PurchaseListener(player);
         if( level.script == "zm_zod" ) thread ice_beast_listener(player);
     }
     if( level.script == "zm_theater" ) thread ice_power_listener();
-}
-
-ice_bo4_maxammo(  ) {
-
-    if( !isDefined( level.ice_bo4_maxammo ) ) {
-        level.ice_bo4_maxammo = true;
-        S("BO4 Style MaxAmmo ^2Enabled");
-
-        while( isDefined(level.ice_bo4_maxammo) ) {
-            level waittill("zmb_max_ammo_level");
-            if(!isDefined(level.ice_bo4_maxammo)) return;
-            SD("bo4 max triggered");
-            foreach( p in level.players ) { // same code for unlimited ammo 
-                w = p GetCurrentWeapon();
-                offhand = p GetCurrentOffhand();
-                if(offhand != level.weaponNone) p givemaxammo(offhand);
-                p SetWeaponAmmoClip(w, 9999);
-                p givemaxammo(w);
-                //p setWeaponAmmoClip( p.current_lethal_grenade, 99 );
-                //p setWeaponAmmoClip( p.current_tactical_grenade, 99 );
-            }
-            wait 0.1;
-        }
-    } else {
-        level.ice_bo4_maxammo = undefined;
-        S("BO4 Style MaxAmmo ^1Disabled");
-    }
 }
 
 weapon_bought_listener(  ) { // self will belong to the server in this case - players need to be defined
@@ -71,17 +43,36 @@ ice_power_listener(player = self) {
     if( DvarData( "ice_poweron_event", "int" ) == 1 ) HostHintText(user.name + " Turned on Power");
 }
 
+AddPaPDamageMultiplier(  ) { //This damage mult is then honored via damage overides above
+    self waittill("weapon_give", upgrade_weapon);
+    weapon_name = upgrade_weapon.name;
+
+    if( !isDefined(self.frost_weapon_mult)) self.frost_weapon_mult = [];
+    if( !isDefined( self.frost_weapon_mult[weapon_name] ) ) {
+        self.frost_weapon_mult[weapon_name] = float(1.5);
+        first = true;
+    }
+
+    self setweaponammostock(upgrade_weapon, upgrade_weapon.maxammo);
+    self setweaponammoclip(upgrade_weapon, upgrade_weapon.clipsize);
+
+    if(!is_true(first)) self.frost_weapon_mult[weapon_name] = self.frost_weapon_mult[weapon_name] + float(1.5);
+    mult = MakeLocalizedString(self.frost_weapon_mult[weapon_name]);
+    S("Weapon damage multiplier is now x" + mult);
+}
+
 ice_ConsumeEventListener( player ) {
     level endon("stop_all_event_listeners");
     player endon("disconnect");
     while( isDefined(level.ice_host_notivs) ) {
+        wait 0.1;
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
         if( player IsHost() ) return;
         while( player.is_drinking != 1 ) wait 0.2;
         if( player.is_drinking == 1 ) {
-            bgb = MakeLocalizedString( GobblegumName(player.bgb) );
             wait 0.9;
+            bgb = MakeLocalizedString( GobblegumName(player.bgb) );
             w = player getCurrentWeapon();
             w_name = MakeLocalizedString(w.name);
             if( w_name != "minigun" ) {
@@ -107,7 +98,6 @@ ice_ConsumeEventListener( player ) {
                 }
             }
         }
-        wait 0.1;
     }
 }
 
@@ -115,6 +105,7 @@ ice_PurchaseListener ( player ) {
     level endon("stop_all_event_listeners");
     player endon("disconnect");
     while( isDefined(level.ice_host_notivs) ) {
+        wait 0.5;
         if( !isDefined(level.ice_host_notivs) ) return;
         if( !isDefined(player) ) return;
         
@@ -124,12 +115,15 @@ ice_PurchaseListener ( player ) {
         if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
         if( player.score < player.ice_oldscore ) {
             cost = ( player.ice_oldscore - player.score );
-            if( DvarData( "ice_weapon_pack_event", "int" ) == 1 ) { if( ( cost == int(5000) ) || ( cost == int(2500) ) ) thread HostHintText( player.name + " packed their weapon" ); }
-            if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player ); }
-            player.ice_oldscore = player.score;
+            if( DvarData( "ice_weapon_pack_event", "int" ) == 1 ) { 
+                if( ( cost == int(5000) ) || ( cost == int(2500) ) ) {
+                    thread HostHintText( player.name + " packed their weapon" ); 
+                    if(is_true(level.frost_multi_pap) && cost == int(2500)) player thread AddPaPDamageMultiplier();
+                }
+                if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player ); }
+                player.ice_oldscore = player.score;
+            }
         }
-
-        wait 0.5;
     }
 }
 
@@ -160,25 +154,6 @@ ice_beast_listener(player) {
             thread HostHintText( player.name + " Entered Beast Form" );
             while ( player.beastmode == 1 ) wait 1;
             thread HostHintText( player.name + " Left Beast Form" );
-        }
-        wait 0.1;
-    }
-}
-
-ice_DownPlayerListener( player ) {
-    level endon("stop_all_event_listeners");
-    player endon("disconnect");
-    while( isDefined(level.ice_host_notivs) ) {
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-        if( player IsHost() ) return;
-        if( player laststand::player_is_in_laststand() ) {
-            if( DvarData( "ice_down_event", "int" ) == 1 ) HostHintText( player.name + " needs reviving" );
-            while( player laststand::player_is_in_laststand() ) wait 0.5;
-        }
-        if( player.sessionstate == "spectator" ) {
-            if( DvarData( "ice_spectating_event", "int" ) == 1 ) HostHintText( player.name + " is now spectating" );    
-            while( player.sessionstate == "spectator" ) wait 0.5;
         }
         wait 0.1;
     }

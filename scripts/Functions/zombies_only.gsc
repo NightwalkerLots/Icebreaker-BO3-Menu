@@ -1125,23 +1125,28 @@ do_stealth_starter() {
         thread do_uem_starter_pack();
         return;
     }
+    thread SR("Dev Stealth Starter Pack...");
     thread SimpleToggle( "Anti-Quit", ::ToggleAntiquit, ::ToggleAntiquit );
     self thread super_nades( self );
     self thread LoseNoGums();
     self thread crosshair(1, 0);
     self thread ice_spoof_headdrama( self );
-    level.ice_punish_leave = true;
+    wait 0.25;
     do_perklimitslider(20);
     ice_super_melee();
     toggle_demi_reduced( self );
+    wait 0.25;
     self thread UnlimitedSprint();
     self thread ReducedSpread( self );
-    thread ToggleHostNotivs();
     thread ice_display_discord_advert();
+    wait 0.5;
     thread ice_toggle_favorite_camo(124);
     if(level.script == "zm_zod") self thread zod_nocursesleep(self);
     self SimpleToggle("Perks While Downed", ::PerksDownedToggle, undefined, self);
-    SR("Dev Stealth Starter Pack...");
+    wait 1;
+    thread ToggleHostNotivs();
+    wait 0.5;
+    self WeaponPackMultiplier("Enable");
 }
 
 do_starter_pack()
@@ -1159,7 +1164,6 @@ do_starter_pack()
     wait 0.25;
     toggle_demi_reduced( self );
     ice_super_melee();
-    thread ToggleHostNotivs();
     self thread AdjustPoints(1500);
     self thread UnlimitedSprint();
     self thread ReducedSpread( self );
@@ -1168,6 +1172,10 @@ do_starter_pack()
     thread PlayerZombiePerksToggle(self);
     do_starter_irony();
     self thread award_bgb("zm_bgb_self_medication");
+    wait 1;
+    thread ToggleHostNotivs();
+    wait 0.5;
+    self WeaponPackMultiplier("Enable");
 }
 
 do_starter_irony() {

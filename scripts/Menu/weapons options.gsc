@@ -19,9 +19,17 @@ precache_weapons() {
         AddSubmenu(menuId, "dvar_player_clipSizeMultiplier", "[ ^5Clip Size Multiplier^7 ]");
         AddSubmenu(menuId, "weapon_damage_custom_self", "[ ^5Set Weapon Damage^7 ]");
         AddSubmenu(menuId, "weapon_damage_mult_global", "[ ^5Set Weapon Damage Multiplier^7 ]");
+        AddSubmenu(menuId, "weapon_repack_mult", "[ ^5Set Weapon Re-Pack Multiplier^7 ]");
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
         AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
         AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "weapon_repack_mult":
+        AddOption("Enables the Re-Pack Multiplier", menuId, "Enable Re-Pack Multiplier", ::WeaponPackMultiplier, "Enable");
+        AddOption("Disables the Re-Pack Multiplier", menuId, "Disable Re-Pack Multiplier", ::WeaponPackMultiplier, "Disable");
+        AddOption("Print Multiplier for current weapon", menuId, "Print Current Multiplier", ::WeaponPackMultiplier, "Print");
+        AddOption("Print Multiplier for current weapon", menuId, "Cheat Add Multiplier", ::WeaponPackMultiplier, "Cheat Add");
         break;
 
         case "self_weapon_limit":

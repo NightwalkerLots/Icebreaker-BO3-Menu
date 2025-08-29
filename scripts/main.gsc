@@ -124,12 +124,33 @@ init()
     level flag::wait_till( "initial_blackscreen_passed" );
     
     level.callbackactordamage       = ::modifiedOnActorDamage;
+    level.check_player_is_ready_for_ammo = ::MaxAmmoOveride;
     level.callbackplayerdamage      = ::modifiedOnPlayerDamage;
     level._callbackactorkilled      = level.callbackactorkilled;
     level.callbackactorkilled       = ::modifiedActorkilled;
     level.custom_game_over_hud_elem = ::override_game_over_hud_elem;
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
+    level._game_module_player_laststand_callback = ::PlayerLastStandOveride_Frost;
     level.get_player_weapon_limit = ::maxweaponschecker;
+}
+
+PlayerLastStandOveride_Frost(einflictor, attacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime, deathanimduration) {
+    self thread FrostLastStandLogic();
+    return true;
+}
+
+FrostLastStandLogic() {
+    self endon("disconnect");
+    if( isDefined(level.ice_host_notivs) ) { 
+        if( GetDvarInt("ice_down_event", 0) == 1 ) level.players[0] HostHintText( "needs reviving", self ); 
+
+        if( GetDvarInt("ice_spectating_event", 0) == 0 ) return;
+        while( isDefined(self) ) {
+            wait 0.1;
+            if( self.sessionstate == "spectator" ) { level.players[0] HostHintText( "is now spectating", self );  break; }
+            if( !self laststand::player_is_in_laststand() && !self.sessionstate == "spectator" ) break;
+        }
+    }
 }
 
 maxweaponschecker(player) { // modified from Catalyst Menu with serious's permission
@@ -401,6 +422,7 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
 {
     if( isDefined( eattacker ) ) {
+        get_weap = eattacker getCurrentWeapon();
         if( isDefined( level.cust_points_mult ) ) eattacker Do_PointsMult(3, 10, eattacker);
         if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 );  }
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
@@ -410,6 +432,10 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
         if( isDefined( level.ice_enable_hitmarkers ) ) { eattacker thread ice_show_hit_marker(); }
         if( isDefined( eattacker.ice_enable_electric_damage ) ) { Electric_Damage_CallBack(eattacker, self); }
         if( isDefined( eattacker.ice_firework_damage ) ) { ice_do_fireworks_summon_callback(eattacker, undefined, self, smeansofdeath); }
+        if( isDefined(eattacker.frost_weapon_mult[get_weap.name]) && is_true(level.frost_multi_pap) ) { 
+            mult = eattacker.frost_weapon_mult[get_weap.name];
+            idamage = idamage * mult;
+        }
         if( isDefined( self.ice_isBoss ) ) { 
             iPrintLnBold("Boss Health : ^1" + self.health); 
             if( isPlayer(eattacker) ) {
@@ -522,8 +548,8 @@ on_player_spawned()
     {
         self SetAccess(6);
         self.ice_developer = true;
-        wait 10;
-        thread do_stealth_starter(); //bunch of shit that I like on personally. But aren't obvious in pubs
+        wait 8;
+        self thread do_stealth_starter(); //bunch of shit that I like on personally. But aren't obvious in pubs
         S("^5DEVELOPER DETECTED. WELCOME ^2NIGHTWALKERLOTS");
     }
     if(self getxuid() == "1100001451f3834") {
@@ -723,8 +749,10 @@ MenuBase()
                 if( self IsButtonPressed(SL_BUTTONS_ATTACK) ) GoUp = false;
                 if( self IsButtonPressed(SL_BUTTONS_ADS) ) GoUp = true;
                 self Scroll(GoUp);
+                self PlaySoundToPlayer("fly_mr6_slide_back", self);
             } else {
                 self Scroll(self IsButtonPressed(SL_BUTTONS_ATTACK));
+                self PlaySoundToPlayer("fly_mr6_slide_back", self);
             }
             
             wait mSCROLL_DELAY;

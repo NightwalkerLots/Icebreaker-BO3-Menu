@@ -279,6 +279,54 @@ award_weapon_other(weapon, player, takeweapon = true)
     S("Weapon ^2Given^7! ^7to " + player.name);
 }
 
+WeaponPackMultiplier( param ) { //adding weapon damage is triggered via event listener `ice_PurchaseListener()`
+    switch (param) {
+        case "Enable":
+            if( !isDefined(level.ice_host_notivs) ) {
+                thread ToggleHostNotivs();
+            }
+            level.frost_multi_pap = true;
+            S("Multi PaP adds Damage + 1.5 Each");
+        break;
+
+        case "Disable":
+            level.frost_multi_pap = undefined;
+            S("Multi PaP Damage ^1Disabled");
+        break;
+
+        case "Print":
+            get_weap = self getCurrentWeapon();
+            if( !isDefined(self.frost_weapon_mult[get_weap.name]) ) mult = 0;
+            else mult = MakeLocalizedString(self.frost_weapon_mult[get_weap.name]);
+            self iPrintLnBold(mult);
+        break;
+
+        case "Cheat Add":
+            get_weap = self getCurrentWeapon();
+            weapon_name = get_weap.name;
+
+            if( !isDefined(self.frost_weapon_mult)) self.frost_weapon_mult = [];
+            if( !isDefined( self.frost_weapon_mult[weapon_name] ) ) {
+                self.frost_weapon_mult[weapon_name] = Float(1.5);
+                first = true;
+            }
+
+            if(!is_true(first)) self.frost_weapon_mult[weapon_name] = self.frost_weapon_mult[weapon_name] + Float(1.5);
+            mult = MakeLocalizedString(self.frost_weapon_mult[weapon_name]);
+            self iPrintLnBold("Weapon damage multiplier is now x" + mult);
+        break;
+    }
+}
+
+MaxAmmoOveride( player ) { //callback overide ran on all players
+    w = player GetCurrentWeapon();
+    offhand = player GetCurrentOffhand();
+    if(offhand != level.weaponNone) player givemaxammo(offhand);
+    player SetWeaponAmmoClip(w, 9999);
+    player givemaxammo(w);
+    return true;
+}
+
 toggleRicochetBullets()
 {
     if( !isDefined( self.ricochetBullet ) )
