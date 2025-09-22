@@ -89,6 +89,7 @@ precacheoptions()
 
         case "custom_map_scripts":
         AddOption("Works for some maps that have \nyou shoot all the hidden models", menuId, "Trigger all shootable models", ::ice_do_all_shootables);
+        AddOption("Will trigger all objects that collect souls and grow when fed", menuId, "AutoComplete Soul Objects", ::GrowAllSoulObjects);
         break;
 
         case "map_freestuff":
@@ -321,10 +322,23 @@ precacheoptions()
         AddSubmenu(menuId, "give_infinite_power_up", "[ ^5Infinite PowerUps^7 ]");
         AddSubmenu(menuId, "powerup_filter_options", "[ ^5Powerup Magnet Filter^7 ]");
         AddSubmenu(menuId, "custom_powerups", "[ ^5Custom Powerups^7 ]");
+        AddSubmenu(menuId, "set_put_enabled", "[ ^5Toggle Enabled Powerups^7 ]");
         AddOption("Powerups Fly towards you", menuId, "Powerup Magnet", ::powerup_magnet);
+        AddOption("No limit to how many powerups can drop per round", menuId, "No Drop Limit per round", ::TogglePowerupLimit);
         AddOption("Spawns powerups where you shoot", menuId, "Shoot Powerups", ::SimpleToggle, "Shoot Powerups", ::PowerupBullets);
         AddOption("Beware indoor maps", menuId, "Rain Powerups", ::SimpleToggle, "Rain Powerups", ::RainPowerups);
         AddOption("Powerups will never disappear until collected", menuId, "PowerUps No Despawn", ::SimpleToggle, "Infinite Powerup Duration", ::InfinitePowerupToggle, ::InfinitePowerupToggle);
+        break;
+
+        case "set_put_enabled":
+            powerups  = getArrayKeys(level.zombie_include_powerups); 
+            powerup_names = [];
+            for(e=0;e<powerups.size;e++)
+                powerup_names[e] = constructString( replaceChar(powerUps[e], "_", " ") );
+            for(index=0;index<powerups.size-1;index++) 
+            {
+                AddOption("Will Disable/Enable powerup from dropping", menuId, "Toggle " + powerup_names[index], ::disable_powerup, powerups[index]);
+            }
         break;
 
         case "custom_powerups":

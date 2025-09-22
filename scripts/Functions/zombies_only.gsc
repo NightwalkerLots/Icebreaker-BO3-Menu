@@ -89,6 +89,123 @@ lui_draw(message) {
    self thread lui_timeout();
 }
 
+GrowAllSoulObjects( ){
+    if( !isDefined(level.grow_soul_size) ) return self iPrintLnBold("^1Script Method Incompatable for map");
+    self thread progress_bar("Completing...", 0.5);
+    level.grow_soul_grow = true;
+    level.growspeed = 0.025;
+    level.grow_soul_scaler = 0.5;
+    level.grow_soul_growth = 0.5;
+    level.grow_soul_start_scale = level.grow_soul_size - 0.5;
+
+    grow_souls =[];
+	keys = GetArrayKeys(level.grow_souls);
+	foreach(soul in keys)
+	{
+		grow_souls = ArrayCombine(grow_souls, GetEntArray(soul,"targetname"),false,false);
+        wait 0.1;
+	}
+    foreach(gs in grow_souls) {
+        start = gs.origin+(0,0,60);
+        gs thread FeedObjectSouls(gs, start);
+        wait 0.1;
+    }
+    S("Soul Script Finished");
+}
+
+FeedObjectSouls(object, start) {
+    while( isDefined(object) ) {
+        object thread SendSoul(start);
+        wait 0.5;
+    }
+}
+
+SendSoul(start)
+{
+	if(isdefined(self))
+	{
+		end = self.origin;
+	}
+	if(!isdefined(start) || !isdefined(end))
+	{
+		return;
+	}
+	if(isdefined(self))
+	{
+		self PlaySound(level.grow_soulentersound);
+	}
+	if(isdefined(self))
+	{
+		if(isdefined(level.grow_soul_grow) && level.grow_soul_grow)
+		{
+			self thread Grow();
+		}
+		else
+		{
+			self.scale+=level.grow_soul_growth;
+		}
+	}
+	if(!isdefined(level.grow_soulfx_count))
+	{
+		level.grow_soulfx_count = 0;
+	}
+	if(level.grow_soulfx_count < level.grow_soulfx_limit)
+	{
+		level.grow_soulfx_count++;
+		fxOrg = util::spawn_model( "tag_origin", start );
+		fx = PlayFxOnTag( level.grow_soulsoulfx, fxOrg, "tag_origin" );
+		time = Distance(start,end)/level.soul_speed_divider;
+		fxOrg MoveTo(end+(0,0,50),time);
+		wait(time - .05);
+		fxOrg moveto(end, .5);
+		fxOrg waittill("movedone");
+		if(isdefined(self))
+		{
+			self PlaySound(level.grow_soulentersound);
+		}
+		PlayFX(level.grow_soulenterfx,end);
+		fxOrg delete();
+		level.grow_soulfx_count--;
+	}
+	else
+	{
+		if(isdefined(self))
+		{
+			self PlaySound(level.grow_soulentersound);
+		}
+		PlayFX(level.grow_soulenterfx,end);
+	}
+}
+
+Grow()
+{
+	level endon("allgrowsouls");
+	self endon("death");
+	scale = 0;
+	finalscale = level.grow_soul_size;
+	if(isdefined(self.script_noteworthy))
+	{
+		finalscale = Float(self.script_noteworthy);
+	}
+	while(isdefined(self) && scale<level.grow_soul_growth)
+	{
+		wait(level.growspeed);
+		if(isdefined(self))
+		{
+			self SetScale(self.scale+level.grow_soul_scaler);
+		}
+		if(isdefined(self))
+		{
+			self.scale = self.scale+level.grow_soul_scaler;
+		}
+		scale+=level.grow_soul_scaler;
+		if(isdefined(self) && self.scale>=finalscale)
+		{
+			break;
+		}
+	}
+}
+
 do_lui_toggle() {
     if(!isdefined(self.lui_alerts)) {
         self.lui_alerts = true;
@@ -388,6 +505,21 @@ ai_disable_melee() {
 ice_free_random_perk_machine(val) {
     level._random_zombie_perk_cost = val;
     S("WonderFizz Price set to ^1" + val);
+}
+
+TogglePowerupLimit(  ) { 
+    level.frost_nopoweruplimit = isDefined(level.frost_nopoweruplimit) ? undefined : true;
+    if( !isDefined(level.zombie_var_old_poweruplimit) ) level.zombie_var_old_poweruplimit = level.zombie_vars["zombie_powerup_drop_max_per_round"];
+    toggle = level.frost_nopoweruplimit;
+    old_limit = level.zombie_var_old_poweruplimit;  
+
+    if( is_true(toggle) ) {
+        zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", 999);
+        S("Unlimited Powerups per round ^2Enabled");
+    } else {
+        zombie_utility::set_zombie_var("zombie_powerup_drop_max_per_round", old_limit);
+        S("Powerups per round set to :^1 " + old_limit);
+    }
 }
 
 free_perk_machines() {
@@ -1915,6 +2047,31 @@ DoPowerup_DropChance(mode, num)
     }
 }
 
+disable_powerup( powerup_name )
+{
+    powerup = level.zombie_powerups[powerup_name].func_should_drop_with_regular_powerups;
+    if([[ powerup ]]()) {
+        level.zombie_powerups[powerup_name].func_should_drop_with_regular_powerups = zm_powerups::func_should_never_drop;
+        S("^2Enabled");
+    }
+    else {
+        level.zombie_powerups[powerup_name].func_should_drop_with_regular_powerups = zm_powerups::func_should_always_drop;
+        S("^1Disabled");
+    }
+
+    all_disabled = true;
+    foreach( powerup_name in getArrayKeys(level.zombie_include_powerups) )
+    {
+        powerup = level.zombie_powerups[powerup_name].func_should_drop_with_regular_powerups;
+        if([[ powerup ]]())
+            all_disabled = false;
+    }
+
+    level flag::set("zombie_drop_powerups");
+    if(all_disabled)
+        level flag::clear("zombie_drop_powerups");
+}
+
 DoRandom_PowerupDrop( chance = undefined )
 {
     if(isDefined(level.ModdedLobby)) return;
@@ -2821,7 +2978,7 @@ ChangeBoxPrice(value)
     {
     mbox.zombie_cost = int(value);
     }
-    S("Box cost set to -^2"+value);
+    S("Box cost set to :^2"+value);
 }
 
 ToggleAutoRes()

@@ -318,14 +318,6 @@ WeaponPackMultiplier( param ) { //adding weapon damage is triggered via event li
     }
 }
 
-MaxAmmoOveride( player ) { //callback overide ran on all players
-    w = player GetCurrentWeapon();
-    offhand = player GetCurrentOffhand();
-    if(offhand != level.weaponNone) player givemaxammo(offhand);
-    player SetWeaponAmmoClip(w, 9999);
-    player givemaxammo(w);
-    return true;
-}
 
 toggleRicochetBullets()
 {
@@ -943,6 +935,33 @@ Give_Saved_Weapons() {
         self thread toggle_tombstone();
     }
     //self.ice_weapons_saved = true;
+}
+
+ManageLoadOut( param ) {
+    switch (param) {
+        case "save":
+        self Save_Setup();
+        self iPrintLnBold("Current LoadOut Saved");
+        break;
+
+        case "load":
+        if(IsDefined(self.saved_weapons["1"])) {
+            return self thread Give_Saved_Weapons();
+        } else{
+            self iPrintLnBold("No LoadOut Saved");
+        }
+        break;
+    }
+}
+
+InfiniteExplosionDamage( player = self ) {
+    player.frost_explosion_damage_infinite = isDefined(player.frost_explosion_damage_infinite) ? undefined : true;
+
+    if(is_true(player.frost_explosion_damage_infinite)) {
+        S("Infinit Exposion Damage ^2Enabled");
+    } else {
+        S("Infinit Exposion Damage ^1Disabled");
+    }
 }
  
 InfiniteAmmo(player = self)

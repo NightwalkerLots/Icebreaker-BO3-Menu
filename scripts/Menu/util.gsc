@@ -805,6 +805,145 @@ show_hit_marker( victim, soundName = "mpl_hit_alert", meansOfDeath = "MOD_BULLET
     self thread damagefeedback::damage_feedback_growth(victim, meansOfDeath, weapon);
 }
 
+ArrayReverse(arry)
+{
+    newArray = [];
+
+    for(a = (arry.size - 1); a >= 0; a--)
+        newArray[newArray.size] = arry[a];
+
+    return newArray;
+}
+
+GSpawnProtection()
+{
+    level.GSpawnProtection = true;
+    while(Is_True(level.GSpawnProtection))
+    {
+        entityCount = GetEntArray().size;
+        ents = ArrayReverse(GetEntArray("script_model", "classname"));
+        GSpawnMax = ReturnMapGSpawnLimit();
+
+        if(entityCount > (GSpawnMax - 20))
+        {
+            if(entityCount >= GSpawnMax)
+                amount = 30;
+            else
+                amount = 5;
+
+            for(a = 0; a < amount; a++)
+                if(isDefined(ents[a]))
+                    ents[a] delete();
+            
+            bot::get_host_player() iPrintLnBold("^1" + ToUpper(level.frost_menuName) + ": ^7G_Spawn Prevented [" + entityCount + "] -> New Entity Count: " + GetEntArray().size);
+        }
+        
+        wait 0.01;
+    }
+}
+
+replaceChar( string, substring, replace )
+{
+    final = "";
+    for(e=0;e<string.size;e++)
+    {
+        if(string[e] == substring)
+            final += replace;
+        else 
+            final += string[e];
+    }
+    return final;
+}
+
+constructString( string ) 
+{
+    final = "";
+    for(e=0;e<string.size;e++)
+    {
+        if(e == 0)
+            final += toUpper(string[e]);
+        else if(string[e-1] == " ")
+            final += toUpper(string[e]);
+        else 
+            final += string[e];
+    }
+    return final;
+}
+
+ReturnMapGSpawnLimit()
+{
+    switch(level.script)
+    {
+        case "zm_prototype":
+            return 815;
+        
+        case "zm_asylum":
+            return 850;
+        
+        case "zm_cosmodrome":
+            return 890;
+        
+        case "zm_tomb":
+        case "zm_moon":
+        case "zm_temple":
+            return 950;
+        
+        case "zm_theater":
+        case "zm_sumpf":
+        case "zm_factory":
+            return 915;
+        
+        default:
+            return 1015;
+    }
+}
+
+ReturnPerkName(perk)
+{
+    perk = ToLower(perk);
+    
+    switch(perk)
+    {
+        case "additionalprimaryweapon":
+            return "Mule Kick";
+        
+        case "doubletap2":
+            return "Double Tap";
+        
+        case "deadshot":
+            return "Deadshot Daiquiri";
+        
+        case "armorvest":
+            return "Jugger-Nog";
+        
+        case "quickrevive":
+            return "Quick Revive";
+        
+        case "fastreload":
+            return "Speed Cola";
+        
+        case "staminup":
+            return "Stamin-Up";
+        
+        case "widowswine":
+            return "Widow's Wine";
+        
+        case "electriccherry":
+            return "Electric Cherry";
+        
+        default:
+            return "Unknown Perk";
+    }
+}
+
+IsExplosiveDamage( mod ) {
+    if( zm_utility::is_explosive_damage(mod) ) return true;
+    if( mod == "MOD_PROJECTILE" ) return true;
+    if(mod == "MOD_GRENADE" || mod == "MOD_GRENADE_SPLASH" || mod == "MOD_EXPLOSIVE" || mod == "MOD_EXPLOSIVE_SPLASH" || mod == "MOD_PROJECTILE" || mod == "MOD_PROJECTILE_SPLASH") return true;
+
+    return false;
+}
+
 ice_show_hit_marker()
 {
 	if(isdefined(self) && isdefined(self.hud_damagefeedback))

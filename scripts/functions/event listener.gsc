@@ -2,7 +2,6 @@ ActivateEventListener() {
     //iPrintLnBold("listeners active");
     foreach( player in level.players ) {
         thread ice_ConsumeEventListener(player);
-        thread ice_PurchaseListener(player);
         if( level.script == "zm_zod" ) thread ice_beast_listener(player);
     }
     if( level.script == "zm_theater" ) thread ice_power_listener();
@@ -43,7 +42,7 @@ ice_power_listener(player = self) {
     if( DvarData( "ice_poweron_event", "int" ) == 1 ) HostHintText(user.name + " Turned on Power");
 }
 
-AddPaPDamageMultiplier(  ) { //This damage mult is then honored via damage overides above
+AddPaPDamageMultiplier( player = self ) { //This damage mult is then honored via damage overides above
     self waittill("weapon_give", upgrade_weapon);
     weapon_name = upgrade_weapon.name;
 
@@ -83,48 +82,33 @@ ice_ConsumeEventListener( player ) {
                 if( w == GetWeapon("zombie_bgb_use") ) { 
                     if( DvarData( "ice_gobblegum_event", "int" ) == 1 ) HostHintText( player.name + " used their " + bgb ); 
                 }
-                if( DvarData( "ice_perk_event", "int" ) == 1 ) {
-                    //I'd pay money to see a paster copy all this and wonder why it won't work for them
-                    if( w == GetWeapon("zombie_perk_bottle_jugg") ) { HostHintText( player.name + " aquired Juggernog" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_marathon") ) { HostHintText( player.name + " aquired Staminup" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_doubletap") ) { HostHintText( player.name + " aquired DoubleTap" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_deadshot") ) { HostHintText( player.name + " aquired Deadshot" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_sleight") ) { HostHintText( player.name + " aquired SpeedCola" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_widows_wine") ) { HostHintText( player.name + " aquired Widows Wine" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_revive") ) { HostHintText( player.name + " aquired QuickRevive" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_cherry") ) { HostHintText( player.name + " aquired Electic Cherry" ); }
-                    if( w == GetWeapon("zombie_perk_bottle_additionalprimaryweapon") ) { HostHintText( player.name + " aquired Mule Kick" ); }
-                    while( player.is_drinking == 1 ) wait 0.1;
-                }
             }
         }
     }
 }
 
-ice_PurchaseListener ( player ) {
-    level endon("stop_all_event_listeners");
-    player endon("disconnect");
-    while( isDefined(level.ice_host_notivs) ) {
-        wait 0.5;
-        if( !isDefined(level.ice_host_notivs) ) return;
-        if( !isDefined(player) ) return;
-        
-        if( !isDefined( player.ice_oldscore ) ) {
-            player.ice_oldscore = player.score;
-        }
-        if( player.score > player.ice_oldscore ) player.ice_oldscore = player.score;
-        if( player.score < player.ice_oldscore ) {
-            cost = ( player.ice_oldscore - player.score );
-            if( DvarData( "ice_weapon_pack_event", "int" ) == 1 ) { 
-                if( ( cost == int(5000) ) || ( cost == int(2500) ) ) {
-                    thread HostHintText( player.name + " packed their weapon" ); 
-                    if(is_true(level.frost_multi_pap) && cost == int(2500)) player thread AddPaPDamageMultiplier();
-                }
-                if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) { if( ( cost == int(10) ) || ( cost == int(950) ) ) thread ice_box_buy_listener( player ); }
-                player.ice_oldscore = player.score;
-            }
-        }
-    }
+Frost_PerkDrinkOveride( perk ) { // self = player who drank
+    PerkName = ReturnPerkName(CleanString(perk));
+    SD(perk);
+
+    if( isDefined(level.ice_host_notivs) && DvarData( "ice_perk_event", "int" ) == 1 ) HostHintText( "Acquired " + MakeLocalizedString(PerkName), self );
+}
+
+Frost_MagicBoxGrabOveride( ) { //self is player using box
+    if(DvarData( "ice_weapon_buy_event", "int" ) != 1) return;
+    self endon("disconnect");
+    thread ice_box_buy_listener(self);
+}
+
+FrostPapGrabOveride(player, trigger, origin_offset, interact_offset) {
+    //level endon("pack_a_punch_off");
+	//trigger endon("pap_player_disconnected");
+    SD(player.name);
+
+    player waittill("weapon_give", upgrade_weapon);
+    SD(upgrade_weapon.name);
+    if( isDefined(level.ice_host_notivs) && DvarData( "ice_weapon_pack_event", "int" ) == 1 ) thread HostHintText( "packed their weapon", player );
+    if(is_true(level.frost_multi_pap)) player thread AddPaPDamageMultiplier(upgrade_weapon);
 }
 
 ice_box_buy_listener( player ) {
@@ -137,7 +121,6 @@ ice_box_buy_listener( player ) {
         if( isDefined(player.beastmode) && player.beastmode == 1 ) return;
         wait 0.5;
         player thread GiveCamo(int(player.ice_favorite_camo_index));
-        return;
     }
     if( DvarData( "ice_weapon_buy_event", "int" ) == 1 ) HostHintText( player.name + " aquired " + MakeLocalizedString(weapon.displayname) );
 }

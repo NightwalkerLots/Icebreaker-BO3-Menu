@@ -274,6 +274,13 @@ ICE V 4.1
 + Added Ability to toggle fast menu off/on in menu features (saves between matches)
 + Added menu scrolling sounds
 + Added Weapon Re-Pack Multiplier to weapons options
-+ Changed BO4 Max Ammo style to be on by default and is a lot more optimized
++ Added Loadout save/load in weapons options
++ Added no powerup drop limit option
++ Added abilityt to toggle enabled powerups
++ Added script for custom maps that auto complete growing soul object EE
++ Added infinit explosion damage overide
++ Removed Too Many Wepaons Anticheat (Samantha's Curse Protection enabled in backgroud)
++ Changed Player Event Notifications to be more optimized
++ Changed BO4 Max Ammo style to be on by default and is a lot more optimized (background protection)
 + Changes to player event notifications to be more optimized
 + Fixed issue with liquid loop that would cause string overflow

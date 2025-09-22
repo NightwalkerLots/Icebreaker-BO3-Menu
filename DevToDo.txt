@@ -1,8 +1,2 @@
-- save/load weapons loadout
-- bo4 max by default 
 - possibly redo all event notification to be callback ; port from frostbite
-- port custom soul-grow script from frostbite
-- port all explosive dmg is oneshot
-- enable/disable powerups
-- powerup limit per round setter
-- box weapons 
+- box weapons edit

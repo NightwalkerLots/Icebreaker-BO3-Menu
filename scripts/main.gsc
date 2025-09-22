@@ -56,7 +56,9 @@
 #define ice_menu_title = level.ice_menu_title;
 
 #pragma stripped;  //This tells T7 compiler to ofuscate the GSC code while producing a GSCC file - Undocumented feature shared to me by serious himself
+//#pragma LazyStrings;
 #namespace duplicate_render;
+
 autoexec __init__system__() { system::register("duplicate_render", ::__init__, undefined, undefined); }
 
 //autoexec hotload_enter() { level.ice_hotloading = true; level thread __init__(); }  //This was the UEM bypass btw, but sphynx patched hotloading
@@ -103,7 +105,7 @@ __init__(IceColor)
     }
 }
 
-init()
+init(player)
 {
     level.status_strings = ["Unverified", "Verified", "Admin", "Co-Host", "Host"];
 
@@ -117,6 +119,8 @@ init()
     thread ice_ondefaultmap();
     thread weapon_bought_listener(); 
     thread ice_init_buildables();
+    thread GSpawnProtection();
+    thread Too_many_weapons_Monitor_Disable();
     LoadBinds();
     LoadMenuShaders();
     LoadMenuSounds();
@@ -132,6 +136,9 @@ init()
     level.callbackplayerdisconnect = ::ice_overide_player_disconnect;
     level._game_module_player_laststand_callback = ::PlayerLastStandOveride_Frost;
     level.get_player_weapon_limit = ::maxweaponschecker;
+    level.pack_a_punch.move_out_func = ::FrostPapGrabOveride;
+    level._magic_box_used_vo = ::Frost_MagicBoxGrabOveride;
+    level.perk_bought_func = ::Frost_PerkDrinkOveride;
 }
 
 PlayerLastStandOveride_Frost(einflictor, attacker, idamage, smeansofdeath, weapon, vdir, shitloc, psoffsettime, deathanimduration) {
@@ -151,6 +158,15 @@ FrostLastStandLogic() {
             if( !self laststand::player_is_in_laststand() && !self.sessionstate == "spectator" ) break;
         }
     }
+}
+
+MaxAmmoOveride( player ) { //callback overide ran on all players
+    w = player GetCurrentWeapon();
+    offhand = player GetCurrentOffhand();
+    if(offhand != level.weaponNone) player givemaxammo(offhand);
+    player SetWeaponAmmoClip(w, 9999);
+    player givemaxammo(w);
+    return true;
 }
 
 maxweaponschecker(player) { // modified from Catalyst Menu with serious's permission
@@ -309,6 +325,23 @@ ice_pu_event_handler( pu, player ) {
     level.ice_sending_pu_event = undefined;
 }
 
+Too_many_weapons_Monitor_Disable( ) { //disables samantha curse anticheat for having too many weapons ; brute force
+    foreach( player in level.players ) {
+        player notify("stop_player_too_many_weapons_monitor");
+        wait 0.025;
+    }
+    level.player_too_many_weapons_monitor = 0;
+    level.player_too_many_weapons_monitor_func = SamanthaCurse_Overide();
+    level.player_too_many_weapons_monitor_callback = SamanthaCurse_Overide();
+}
+
+SamanthaCurse_Overide( ) { // redundancy for if custom maps or experiance mods some how re-enable it mid game
+    self playlocalsound(level.zmb_laugh_alias);
+    self iPrintLnBold("^1SYSTEM : ^7 Samantha Weapon Curse Prevented");
+    self notify("stop_player_too_many_weapons_monitor");
+    level.player_too_many_weapons_monitor = 0;
+}
+
 toggle_leave_punish() {
     if( !isDefined( level.ice_punish_leave ) ) {
         level.ice_punish_leave = true;
@@ -443,6 +476,7 @@ modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, we
             }
         }
         if( isDefined( eattacker.ice_isguard ) ) { idamage = (self.maxhealth * 2); }
+        if( isDefined( eattacker.frost_explosion_damage_infinite ) && IsExplosiveDamage(smeansofdeath) ) { self Kill(eattacker.origin, eattacker, einflictor, weapon); }
     }
 
     if( level.ice_zmb_instakill_perm == 1) { idamage = self.health * 2; }

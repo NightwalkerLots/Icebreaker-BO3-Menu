@@ -6,6 +6,7 @@ precache_weapons() {
     switch(menuId) {
 
         case "weapons":  //
+        AddSubmenu(menuId, "manage_loadout", "[ ^5Manage LoadOut^7 ]");
         AddSubmenu(menuId, "give_weapons", "[ ^5Give Guns^7 ]");
         AddSubmenu(menuId, "drop_weap", "[ ^5Drop Guns^7 ]");
         AddSubmenu(menuId, "weap_edit", "[ ^5Edit Current Weapon^7 ]");
@@ -23,6 +24,11 @@ precache_weapons() {
         AddSubmenu(menuId, "dmg_overides", "[ ^5Fun Damage Overides^7 ]");
         AddSubmenu(menuId, "weapon_adv_scripts", "[ ^5Fun Weapon Scripts^7 ]");
         AddSubmenu(menuId, "weap_debug", "[ ^5Weapon Debug Options^7 ]");
+        break;
+
+        case "manage_loadout":
+        AddOption("Save all current equipment and weapons", menuId, "Save Load Out", ::ManageLoadOut, "save");
+        AddOption("Load all saved equipment and weapons", menuId, "Give Load Out", ::ManageLoadOut, "load");
         break;
 
         case "weapon_repack_mult":
@@ -283,6 +289,7 @@ precache_weapons() {
 
         case "dmg_overides":
         if(level.script == "zm_cosmodrome" || level.script == "zm_moon") AddOption(undefined, menuId, "Toggle BlackHole Bullets", ::ice_spawn_blackhole);
+        AddOption("All explosion damage is infinite damage", menuId, "Explosion Damage is Infinite", ::InfiniteExplosionDamage, self);
         AddOption("Broken on origins tho", menuId, "Toggle InstaKill Melee", ::ice_super_melee, self);
         AddOption("Makes Melee like mini-thundergun", menuId, "Toggle Explosive Melee", ::explosive_melee);
         AddOption("Wonderwaffe bullets with no chain limit", menuId, "Toggle Chain Electric Damage", ::ice_enable_electric_damage, self);
