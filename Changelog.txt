@@ -276,11 +276,18 @@ ICE V 4.1
 + Added Weapon Re-Pack Multiplier to weapons options
 + Added Loadout save/load in weapons options
 + Added no powerup drop limit option
-+ Added abilityt to toggle enabled powerups
++ Added ability to toggle enabled powerups
 + Added script for custom maps that auto complete growing soul object EE
 + Added infinit explosion damage overide
-+ Removed Too Many Wepaons Anticheat (Samantha's Curse Protection enabled in backgroud)
-+ Changed Player Event Notifications to be more optimized
++ Added Bypass for Too Many Wepaons Anticheat (Samantha's Curse Protection enabled in backgroud)
 + Changed BO4 Max Ammo style to be on by default and is a lot more optimized (background protection)
 + Changes to player event notifications to be more optimized
 + Fixed issue with liquid loop that would cause string overflow
+
+Icbreaker 5.1.7
++ Added Support for Town Reimagined Custom Map
++ Added Random AAT Trigger in Fun Weapon Scripts
++ Added more capatibility for custom perk names
++ Changed Menu colors and opacities to save automatically instead of mannual saving
++ Reorganzied the Menu Customization section based on importance
++ Fixed

@@ -1,2 +1,5 @@
-- possibly redo all event notification to be callback ; port from frostbite
 - box weapons edit
+- better controller support // (self GamepadUsedLast() && self actionslotonebuttonpressed())
+- Double Powerups sometimes happen
+- Add more custom map perk names to the getname list
+- Fix what counts as explosive damage, port function from frosbite to fix infite explosive damage

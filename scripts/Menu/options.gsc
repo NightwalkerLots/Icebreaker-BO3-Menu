@@ -54,6 +54,7 @@ precacheoptions()
         else if(level.script == "zm_irondragon") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Iron Dragon^7 ]", undefined, 3); }
         else if(level.script == "zm_castle") { AddSubmenu(menuId, "zm_castle_options", "[ ^5Der Eisendrache^7 ]", undefined, 3); }
         else if(level.script == "zm_die") { AddSubmenu(menuId, "zm_die_rise", "[ ^5Die Rise^7 ]", undefined, 3); }
+        else if(level.script == "zm_town") { AddSubmenu(menuId, "zm_town", "[ ^5Town Reimagined^7 ]", undefined, 3); }
         else { AddSubmenu(menuId, "custom_map_scripts", "[ ^5Custom Map Scripts^7 ]", undefined, 3); }
         AddSubmenu(menuId, "map_change", "[ ^5Change Map^7 ]", undefined, 4); 
         AddSubmenu(menuId, "map_tweaks", "[ ^5Tweakables^7 ]", undefined, 3); 
@@ -65,6 +66,10 @@ precacheoptions()
         AddOption("Also makes them un-rebuildable", menuId, "Delete All Window Barriers", ::ice_del_all_zbarriers);
         AddOption("Fog Begone!", menuId, "Toggle Fog", ::FogSlide);
         AddOption("Will cause the skybox to rotate", menuId, "Toggle Sky Rotation", ::rotsky);
+        break;
+
+        case "zm_town":
+        AddOption(undefined, menuId, "Toggle Burning Damage", ::TR_DisableBurning);
         break;
 
         case "zm_die_rise":
@@ -1007,43 +1012,6 @@ precacheoptions2() {
         AddOption("Set crosshair to selected color", menuId, "GREY", ::crosshair, 2, color(0x8c818b));
         break;
 
-        case "background_color": 
-        AddOption("Set menu background to selected color", menuId, "Rainbow Background", ::toggle_rainbow_background);
-        AddOption("Set menu background to selected color", menuId, "Reset Color", ::SetMenuBackground, color(0x000000), "default");
-        AddOption("Set menu background to selected color", menuId, "^1RED", ::SetMenuBackground, color(0xe32b1e), "red");
-        AddOption("Set menu background to selected color", menuId, "^1DARK RED", ::SetMenuBackground, color(0x820b03), "dark_red");
-        AddOption("Set menu background to selected color", menuId, "^2GREEN", ::SetMenuBackground, color(0x2bde21), "green");
-        AddOption("Set menu background to selected color", menuId, "^2DARK GREEN", ::SetMenuBackground, color(0x006e26), "dark_green");
-        AddOption("Set menu background to selected color", menuId, "^3YELLOW", ::SetMenuBackground, color(0xf7ed20), "yellow");
-        AddOption("Set menu background to selected color", menuId, "^3DARK YELLOW", ::SetMenuBackground, color(0x999411), "dark_yellow");
-        AddOption("Set menu background to selected color", menuId, "^4BLUE", ::SetMenuBackground, color(0x204bf7), "blue");
-        AddOption("Set menu background to selected color", menuId, "^4DARK BLUE", ::SetMenuBackground, color(0x020e75), "dark_blue");
-        AddOption("Set menu background to selected color", menuId, "^5CYAN", ::SetMenuBackground, color(0x45c0f5), "cyan");
-        AddOption("Set menu background to selected color", menuId, "^5DARK CYAN", ::SetMenuBackground, color(0x058781), "dark_cyan");
-        AddOption("Set menu background to selected color", menuId, "^6PINK", ::SetMenuBackground, color(0xf545f2), "pink");
-        AddOption("Set menu background to selected color", menuId, "^6DARK PINK", ::SetMenuBackground, color(0x870573), "dark_pink");
-        AddOption("Set menu background to selected color", menuId, "^6HOT PINK", ::SetMenuBackground, color(0xff00bb), "hot_pink");
-        AddOption("Set menu background to selected color", menuId, "^0BLACK", ::SetMenuBackground, color(0x000000), "black");
-        AddOption("Set menu background to selected color", menuId, "^7WHITE", ::SetMenuBackground, color(0xfcf2fb), "white");
-        AddOption("Set menu background to selected color", menuId, "GREY", ::SetMenuBackground, color(0x8c818b), "grey");
-        break;
-
-        case "save_menu_config":
-        AddSubmenu(menuId, "save_menu_config_debug", "[ ^5Config Debug Options^7 ]", undefined ,3);
-        AddOption("Save current menu color between matches", menuId, "Save Menu Color", ::ice_CrossGameCache, "Menu Color", "ice_menu_color", self.icecolor_string);
-        AddOption("Save current menu background \ncolor between matches", menuId, "Save Menu Background Color", ::ice_CrossGameCache, "Menu BackGround Color", "ice_menuBG_color", self.ice_mBG_cachedstring);
-        AddOption("Save current menu background \nalpha between matches", menuId, "Save Menu Background Alpha", ::ice_CrossGameCache, "Menu BackGround Alpha", "ice_menuBG_alpha", self.bg_alpha);
-        AddOption("Save current gun as next \nmatch's starter gun", menuId, "Save Current Gun As Starter Gun", ::ReturnCurrentWeapon, "Starter Weapon", "ice_starter_pistol");
-        break;
-
-        case "save_menu_config_debug":
-        AddOption("Developer test option", menuId, "Change to cached background color", ::SetMenuBackground, undefined, GetDvarString( "ice_menuBG_color" ), true);
-        AddOption("Developer test option", menuId, "Change to cached menu color", ::SetMenuColor, undefined, GetDvarString( "ice_menu_color" ), true);
-        AddOption("Developer test option", menuId, "Print Cached Menu Color", ::do_dvar_slider, "ice_menu_color", 2);
-        AddOption("Developer test option", menuId, "Print Saved Weapon", ::do_dvar_slider, "ice_starter_pistol", 2);
-        AddOption("Developer test option", menuId, "Spawn saved Weapon", ::RetrieveCachedWeapon, self);
-        break;
-
         case "zm_asylum_perk_tp":
         AddOption("Teleport to selected perk", menuId, "WonderFizz", ::ice_SetOrigin, self, (-176.6, -551.8, 227.4));
         AddOption("Teleport to selected perk", menuId, "Juggernog", ::ice_SetOrigin, self, (1262.47, -460, 64.4));
@@ -1326,11 +1294,8 @@ precacheoptions3()
 
         case "debug_ice_funcs": 
         AddSubmenu(menuId, "shader_debugs", "[ ^5Shader Move Debug^7 ]");
-        AddOption("Developer debug option", menuId, "Hotload String Test", ::HotLoadTest );
-        AddOption("Developer debug option", menuId, "Test Title Change", ::Title_Change, "Test Title" );
-        AddOption("Developer debug option", menuId, "Menu Debug Events", ::ice_debugevent_toggle );
-        AddOption("Developer debug option", menuId, "Test Shader defines", ::ice_shader_savestate_debug );
-        AddOption("Developer debug option", menuId, "Test Shader", ::CreateShader );
+        AddOption("Developer debug option", menuId, "Debug Messages Toggle", ::ice_debugevent_toggle );
+        AddOption("Developer debug option", menuId, "Print Shader defines", ::ice_shader_savestate_debug );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
         AddOption("Developer debug option", menuId, "Print Level", ::Print_level);
         AddOption("Developer debug option", menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);

@@ -931,6 +931,36 @@ ReturnPerkName(perk)
         case "electriccherry":
             return "Electric Cherry";
         
+        case "immunecounteruav":
+            return "Banana Colada";
+
+        case "proximityprotection":
+            return "Bull Ice Blast";
+
+        case "flashprotection":
+            return "Crusader Ale";
+
+        case "phdflopper":
+            return "PHD Flopper";
+
+        case "flakjacket":
+            return "Moonshine";
+
+        case "tombstone":
+            return "Tombstone";
+
+        case "vultureaid":
+            return "Vulture Aid";
+
+        case "whoswho":
+            return "Who's Who";
+
+        case "directionalfire":
+            return "Vigor Rush";
+
+        case "quieter":
+            return "I.C.U";
+        
         default:
             return "Unknown Perk";
     }
@@ -944,7 +974,7 @@ IsExplosiveDamage( mod ) {
     return false;
 }
 
-ice_show_hit_marker()
+ice_show_hit_marker(shader = "damage_feedback")
 {
 	if(isdefined(self) && isdefined(self.hud_damagefeedback))
 	{
@@ -957,7 +987,7 @@ ice_show_hit_marker()
             self.hud_damagefeedback.color = self.ice_hitmarker_color;
         }
 
-		self.hud_damagefeedback setshader("damage_feedback", 24, 48);
+		self.hud_damagefeedback setshader(shader, 24, 48);
 		self.hud_damagefeedback.alpha = 1;
 		self.hud_damagefeedback fadeovertime(1);
 		self.hud_damagefeedback.alpha = 0;

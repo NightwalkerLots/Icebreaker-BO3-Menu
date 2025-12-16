@@ -15,6 +15,10 @@
 #include scripts\zm\craftables\_zm_craftables;
 #include scripts\zm\_zm_magicbox;
 #include scripts\zm\aats\_zm_aat_fire_works;
+#include scripts\zm\aats\_zm_aat_turned;
+#include scripts\zm\aats\_zm_aat_thunder_wall;
+#include scripts\zm\aats\_zm_aat_dead_wire;
+#include scripts\zm\aats\_zm_aat_blast_furnace;
 #include scripts\shared\laststand_shared;
 #include scripts\zm\bgbs\_zm_bgb_round_robbin;
 #include scripts\zm\_zm_bgb;

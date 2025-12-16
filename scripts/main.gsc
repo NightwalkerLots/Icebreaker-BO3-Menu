@@ -115,7 +115,7 @@ init(player)
     }
 
     thread init_pu_grab_overide();
-    thread SeriousUtil();
+    thread SeriousUtil(); 
     thread ice_ondefaultmap();
     thread weapon_bought_listener(); 
     thread ice_init_buildables();
@@ -416,6 +416,9 @@ modifiedActorkilled(einflictor, eattacker, idamage, smeansofdeath, weapon, vdir,
 
 modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal ) {
     h = self.health;
+    if( is_true(level.TR_DisableBurning) && (smeansofdeath == "MOD_BURNED" || smeansofdeath == "MOD_UNKNOWN")) {
+        self TR_BurningOveride(); return;
+    }
     if( IsPlayer(eattacker) ) {
         //self iPrintLnBold( "Friendly Fire Prevented" );
         return;
@@ -454,8 +457,10 @@ modifiedOnPlayerDamage( einflictor, eattacker, idamage, idflags, smeansofdeath, 
 
 modifiedOnActorDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, modelindex, surfacetype, vsurfacenormal)
 {
+    if( is_true(level.TR_DisableBurning) ) self.var_38ff2464 = undefined;
     if( isDefined( eattacker ) ) {
         get_weap = eattacker getCurrentWeapon();
+        if( isDefined(eattacker.frost_random_aat_triggers) ) { self thread Frost_DoRandomAAT(undefined, eattacker, smeansofdeath, weapon); }
         if( isDefined( level.cust_points_mult ) ) eattacker Do_PointsMult(3, 10, eattacker);
         if( isDefined( eattacker.ice_super_melee ) && eattacker IsMeleeing() ) { idamage = ( self.maxhealth * 2 );  }
         if( isDefined( eattacker.ice_custom_weapon_damage ) ) { idamage = eattacker.ice_custom_weapon_damage; }
@@ -984,6 +989,7 @@ SetMenuOpen(isOpen)
         self.submenu = "main"; 
         self.isOpen = true;
         self playSoundToPlayer(self.ice_menuopen_sound, self);
+        if(level.script == "zm_town") self TR_RemovePerksHud();
         if( is_dvar_defined( "ice_menu_killaura", "int" ) && (get_dvar_val("ice_menu_killaura", "int") == 1) ) {
             thread MenuOpen_Killaura( self );
         }
@@ -1043,6 +1049,7 @@ SetMenuOpen(isOpen)
             if(IsDefined(self.allplayerignore)) return;
             if(!isDefined( self.ice_notarget_regular )) self.ignoreme = 0;
         }
+        if(level.script == "zm_town") self TR_RestorePerkHud();
     }
 }
 
@@ -1151,6 +1158,7 @@ SetMenuColor(color, cached_string, use_string_as_input = false)
         color = get_cached_menu_color("ice_menu_color");
     }
     self.icecolor_string = cached_string;
+    SetDvar("ice_menu_color", cached_string);
     self.menucolormain = true;
     self.mSLIDE_COLOR = color;
     self.icecolor = color;
@@ -1299,6 +1307,7 @@ SetMenuBackground(color, cached_string, use_string_as_input = false)
             color = get_cached_menu_color("ice_menuBG_color");
         }
         self.ice_mBG_cachedstring = cached_string;
+        SetDvar("ice_menuBG_color", cached_string);
         self.menubackgroundmain = true;
         self.mBG_COLOR = color;
         self.mBG_COLOR ChangeColor(color);
@@ -1360,6 +1369,7 @@ SetBackGroundAlpha(val1, val2)
         {
             self.has_custom_bg_alpha = true;
             self.bg_alpha = (mBG_ALPHA + .1);
+            SetDvar("ice_menuBG_alpha", self.bg_alpha);
             thread DrawMenu();
             if(isdefined(self.Menu_Instructions)){
                 do_instruct_redraw();
@@ -1376,6 +1386,7 @@ SetBackGroundAlpha(val1, val2)
         if( mBG_ALPHA > 0 )
         {    self.has_custom_bg_alpha = true;
             self.bg_alpha = (mBG_ALPHA - .1);
+            SetDvar("ice_menuBG_alpha", self.bg_alpha);
             thread DrawMenu();
             if(isdefined(self.Menu_Instructions)){
                 do_instruct_redraw();
@@ -1387,7 +1398,7 @@ SetBackGroundAlpha(val1, val2)
             S("^1MAX REACHED");
         }
     }
-    if(val1 == 2)
+    if(val1 == 2) // reset
     {
         self.has_custom_bg_alpha = undefined;
         self.bg_alpha = .5;

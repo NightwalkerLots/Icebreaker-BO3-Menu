@@ -257,6 +257,7 @@ precache_weapons() {
         break;
 
         case "weapon_adv_scripts":
+        AddOption("Allows an AAT to trigger randomly on zombies\nthat are shot by you", menuId, "Toggle Random AAT Trigger", ::ToggleRandomAAT, self);
         AddOption("Shield always full durability", menuId, "Toggle Unbreakable Shield", ::ice_unbreakable_shield, self);
         AddOption("No Weapon Bullet Spread", menuId, "Toggle No Spread", ::ReducedSpread, self);
         AddOption("Good for Semi-Auto guns", menuId, "Toggle Rapid Fire", ::ice_do_rapidfire, self);

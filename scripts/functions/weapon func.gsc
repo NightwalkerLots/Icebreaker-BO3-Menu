@@ -1056,3 +1056,45 @@ SetMaxWeapons(player, number)
     S(CleanName(player.name) + " has been allowed ^2" + number + "^7 weapons");
     if( player ishost() ) Setdvar( "PersonalWeaponLimit", number );
 }
+
+ToggleRandomAAT(player = self) {
+    player.frost_random_aat_triggers = isDefined(player.frost_random_aat_triggers) ? undefined : true;
+
+    if( isDefined(player.frost_random_aat_triggers) ) {
+        S("Random AATs ^2Enabled");
+    } else {
+        S("Random AATs ^1Disabled");
+    }
+}
+
+Frost_DoRandomAAT(death, attacker, mod, weapon) { // function is ran on the zombie through actordamage overide
+
+    if( isDefined(self.frost_aat_triggered) ) return;
+    if( !isDefined(attacker) ) return;
+    if( isDefined(self.frost_aat_none) ) {
+        if( !isDefined( self.frost_aat_reroll_count ) ) {
+            self.frost_aat_reroll_count = int(0);
+            return;
+        }
+        self.frost_aat_reroll_count++;
+        if( 6 <= int(self.frost_aat_reroll_count) ) {
+            self.frost_aat_none = undefined;
+        } else {
+            return;
+        }
+    }
+
+    chance = RandomInt(40);
+    if( chance == 1 ) { self thread zm_aat_turned::result(death, attacker, mod, weapon); aat = "t7_hud_zm_aat_turned"; }
+    if( chance == 3 ) { self thread zm_aat_thunder_wall::result(death, attacker, mod, weapon); aat = "t7_hud_zm_aat_thunderwall"; }
+    if( chance == 5 ) { self thread zm_aat_fire_works::result(death, attacker, mod, weapon); aat = "t7_hud_zm_aat_fireworks"; }
+    if( chance == 7 ) { self thread zm_aat_dead_wire::result(death, attacker, mod, weapon); aat = "t7_hud_zm_aat_deadwire"; }
+    if( chance == 9 ) { self thread zm_aat_blast_furnace::result(death, attacker, mod, weapon); aat = "t7_hud_zm_aat_blastfurnace"; }
+
+    if( isDefined(aat) ) {
+        self.frost_aat_triggered = true;
+        attacker thread ice_show_hit_marker(aat);
+    } else {
+        self.frost_aat_none = true;
+    }
+}
