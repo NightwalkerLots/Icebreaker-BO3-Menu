@@ -838,7 +838,7 @@ HostHintText(text, player = undefined) {
         name = CleanName(player.name);
         text = ( name + " " + text );
     }
-    thread HostHintText2(text);
+    self thread HostHintText2(text);
 }
 
 HostHintText2(text, show_for_time = 5, font_scale = 1.4, xpos = -400, ypos = -85 ) {

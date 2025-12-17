@@ -121,6 +121,7 @@ init(player)
     thread ice_init_buildables();
     thread GSpawnProtection();
     thread Too_many_weapons_Monitor_Disable();
+    thread DisableOffhostEndgame();
     LoadBinds();
     LoadMenuShaders();
     LoadMenuSounds();

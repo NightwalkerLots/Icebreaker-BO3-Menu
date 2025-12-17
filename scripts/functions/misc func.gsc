@@ -409,6 +409,17 @@ NoTarget()
 EndTheGame()
 {
     #ifdef ZM
+        level notify("frost_endgame");
+        level.frost_DisableOffhostEndgame = undefined;
+        level.disable_intermission = undefined;
+        foreach(p in level.players) {
+            if(p.ice_access >= 1) {
+                waittillframeend;
+                p SetMenuOpen(false);
+            }
+        }
+        waittillframeend;
+        level S("Ending Game...");
         level notify("end_game");
     #endif
     
@@ -1658,6 +1669,13 @@ CatalystAntiEnd()
 {
     self endon("disconnect");
     level util::waittill_any("end_game", "game_ended");
+    host = util::gethostplayer();
+    if( isDefined(level.frost_DisableOffhostEndgame) ) {
+        host HostHintText("Offhost Game End ^1Prevented^7!");
+        level thread DisableEndGameFlags();
+        self thread CatalystAntiEnd();
+        return;
+    }
     //text = self Text("^7Hold ^3[{+melee}]^2 ^7to restart the match", 0, 190, "default", 3, color(0xA4BEFF), 1, 99, "CENTER", "CENTER");
     //Text(string,x,y,font,fontScale,color,alpha,sort,align,relative,isLevel)
     //text          = self Text("Hold ^3[{+melee}]^2 to restart the match", 0, -200, "bigfixed", 1, color(0x00FF00), 1, 99, "CENTER", "CENTER");

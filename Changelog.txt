@@ -288,6 +288,7 @@ Icbreaker 5.1.7
 + Added Support for Town Reimagined Custom Map
 + Added Random AAT Trigger in Fun Weapon Scripts
 + Added more capatibility for custom perk names
++ Added protection for Offhost Endgame
 + Changed Menu colors and opacities to save automatically instead of mannual saving
 + Reorganzied the Menu Customization section based on importance
 + Fixed

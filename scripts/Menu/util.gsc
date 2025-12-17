@@ -1034,4 +1034,21 @@ SLHudRemove(player)
     
     player.sl_hudct--;
 }
+
+DisableOffhostEndgame( ) {
+    level endon("frost_endgame");
+    level.frost_DisableOffhostEndgame = true;
+    while(true) {
+        wait 0.001;
+        level.disable_intermission = 1;
+    }
+}
+
+DisableEndGameFlags() {
+    setmatchflag("game_ended", 0);
+    level.host_ended_game = 0;
+    foreach( player in level.players ) {
+        player freezeControls(false);
+    }
+}
 #endregion
