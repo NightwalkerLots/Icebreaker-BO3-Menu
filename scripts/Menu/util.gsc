@@ -974,6 +974,12 @@ IsExplosiveDamage( mod ) {
     return false;
 }
 
+print_weapon_classZM() {
+    weapon = self getCurrentWeapon();
+    string = MakeLocalizedString(zm_utility::GetWeaponClassZM(weapon));
+    iPrintLnBold(string);
+}
+
 ice_show_hit_marker(shader = "damage_feedback")
 {
 	if(isdefined(self) && isdefined(self.hud_damagefeedback))

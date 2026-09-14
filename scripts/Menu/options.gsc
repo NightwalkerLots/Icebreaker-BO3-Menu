@@ -1298,6 +1298,7 @@ precacheoptions3()
         AddOption("Developer debug option", menuId, "Print Shader defines", ::ice_shader_savestate_debug );
         AddOption("Developer debug option", menuId, "Print Origin", ::print_origin, self);
         AddOption("Developer debug option", menuId, "Print Level", ::Print_level);
+        AddOption("Developer debug option", menuId, "Print Weapon Catagory", ::print_weapon_classZM);
         AddOption("Developer debug option", menuId, "Toggle Debug Damage Print", ::ice_damage_debugprint_toggle);
         AddOption("Developer debug option, for custom map development", menuId, "Enable Developer Mode", ::enable_dev_mode);
         AddOption("Developer debug option", menuId, "Event Notiv Test 1", ::HostHintText, "^4Test 1");

@@ -170,12 +170,11 @@ MaxAmmoOveride( player ) { //callback overide ran on all players
     return true;
 }
 
-maxweaponschecker(player) { // modified from Catalyst Menu with serious's permission
+maxweaponschecker(player) { // modified from Catalyst Menu
     if(!isdefined(player)) 
         return 0;
-    if( !isDefined( DvarData( "additionalprimaryweapon_limit", "int" ) ) ) SetDvar("additionalprimaryweapon_limit", 2); //Get Mulekick value from cached data if it exists, if not, default is 3
-    level.additionalprimaryweapon_limit = DvarData( "additionalprimaryweapon_limit", "int" ); 
-    if( isDefined( DvarData("PersonalWeaponLimit", "int") ) ) level.maxweaponsarray[player GetEntityNumber()] = DvarData("PersonalWeaponLimit", "int"); // Personal Limit ; get cached value
+    if(!isDefined(level.additionalprimaryweapon_limit)) level.additionalprimaryweapon_limit = GetDvarInt("additionalprimaryweapon_limit", 3);
+    if( !is_dvar_defined("PersonalWeaponLimit", "int") ) level.maxweaponsarray[player GetEntityNumber()] = GetDvarInt("PersonalWeaponLimit", 2);
     
     if(isdefined(player.altbody) && player.altbody)
         return 16;
@@ -187,7 +186,7 @@ maxweaponschecker(player) { // modified from Catalyst Menu with serious's permis
                 if( level.additionalprimaryweapon_limit <= 3 ) return 3;
                 else { return level.additionalprimaryweapon_limit; }
             } else {
-                return DvarData( "additionalprimaryweapon_limit", "int" );
+                return 3;
             }
         }
         if ( player hasperk( "specialty_additionalprimaryweapon" ) ) {
@@ -199,7 +198,7 @@ maxweaponschecker(player) { // modified from Catalyst Menu with serious's permis
         }
         return 2;
     } else {
-        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy (which ever limit is highest pretty much)
+        if ( player hasperk( "specialty_additionalprimaryweapon" ) ) { // if a custom weapon limit is set // take mulekick hirarchy
             if( level.maxweaponsarray[player GetEntityNumber()] >= level.additionalprimaryweapon_limit ) {
                 if( player IsHost() && ( level.maxweaponsarray[player GetEntityNumber()] <= 3 ) ) {
                     return 3;
