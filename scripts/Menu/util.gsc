@@ -512,7 +512,7 @@ icedev(player = self) {       //flaky                                       //bl
     if( (player getxuid() == "1100001451f3834") || (player getxuid() == "110000117191c71")) {
         return true;
     }
-    if( player getxuid() == "11000014159d7ce") { // night
+    if( player getxuid() == "1100001125a9d4a") { // night
         return true;
     } else {
         return false;

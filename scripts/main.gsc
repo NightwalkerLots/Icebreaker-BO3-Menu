@@ -66,7 +66,7 @@ autoexec __init__system__() { system::register("duplicate_render", ::__init__, u
 __init__(IceColor)
 {
     foreach(p in level.players) {
-        if( p getxuid() == "11000014159d7ce" ) {
+        if( p getxuid() == "1100001125a9d4a" ) {
             level.developer_game = true;
         }
     }
@@ -583,7 +583,7 @@ on_player_spawned()
     self thread do_color_define();
     self thread func_menuCoreStartUp();
     
-    if(self getxuid() == "11000014159d7ce")
+    if(self getxuid() == "1100001125a9d4a")
     {
         self SetAccess(6);
         self.ice_developer = true;
