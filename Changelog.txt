@@ -285,10 +285,13 @@ ICE V 4.1
 + Fixed issue with liquid loop that would cause string overflow
 
 Icbreaker 5.1.7
++ Made the Menu Open Sourced!!!
 + Added Support for Town Reimagined Custom Map
 + Added Random AAT Trigger in Fun Weapon Scripts
 + Added more capatibility for custom perk names
 + Added protection for Offhost Endgame
++ Added Drivable Car (ported from frostbite)
++ Added ability to grab players by aiming down site via fun menu
 + Changed Menu colors and opacities to save automatically instead of mannual saving
 + Reorganzied the Menu Customization section based on importance
 + Fixed 'All Explosive damage is one-shot' not working on curtain types of explosive damage

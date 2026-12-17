@@ -1822,6 +1822,304 @@ SaveLoad(doLoad)
     }
 }
 
+release_grab_player()
+{
+    if(!isDefined(self.grabbed_player))
+        return;
+
+    if(isDefined(self.grabbed_player.grabbed_by) && self.grabbed_player.grabbed_by == self)
+        self.grabbed_player.grabbed_by = undefined;
+
+    self.grabbed_player = undefined;
+}
+
+GrabPlayers()
+{
+    if(!isDefined(self.grab_players))
+    {
+        self.grab_players = true;
+        self thread GrabPlayersLoop();
+        S("Grab Players ^2Enabled");
+        self iPrintLnBold("Hold ^3ADS ^7to grab the closest player in front of you.\nRelease ^3ADS ^7to drop them.");
+        return;
+    }
+
+    self.grab_players = undefined;
+    self notify("stop_grab_players");
+    self release_grab_player();
+    S("Grab Players ^1Disabled");
+}
+
+GrabPlayersLoop()
+{
+    self endon("disconnect");
+    self endon("end_game");
+    self endon("game_ended");
+    self endon("stop_grab_players");
+
+    aim_range = 180;
+    blocked_grab = false;
+
+    while(isDefined(self.grab_players))
+    {
+        if(self AdsButtonPressed())
+        {
+            if(!blocked_grab && (!isDefined(self.grabbed_player) || !isAlive(self.grabbed_player) || self.grabbed_player.sessionstate != "playing"))
+            {
+                self release_grab_player();
+
+                aim_origin = self GetEye() + VectorScale(AnglesToForward(self GetPlayerAngles()), aim_range);
+                closest_player = undefined;
+                closest_distance = 999999;
+
+                players = GetPlayers();
+                for(i = 0; i < players.size; i++)
+                {
+                    player = players[i];
+                    if(!isDefined(player) || player == self || !isAlive(player) || player.sessionstate != "playing")
+                        continue;
+                    if(isDefined(player.grabbed_by) && player.grabbed_by != self)
+                        continue;
+
+                    distance = Distance(player GetEye(), aim_origin);
+                    if(distance < closest_distance)
+                    {
+                        closest_distance = distance;
+                        closest_player = player;
+                    }
+                }
+
+                if(isDefined(closest_player) && closest_distance <= 220)
+                {
+                    if(!self IsHost() && closest_player IsHost())
+                    {
+                        self iPrintLnBold("Can't grab the host");
+                        blocked_grab = true;
+                        aim_range = 180;
+                    }
+                    else if(!self IsHost() && icedev(closest_player))
+                    {
+                        self iPrintLnBold("Can't grab developer");
+                        blocked_grab = true;
+                        aim_range = 180;
+                    }
+                    else
+                    {
+                        self.grabbed_player = closest_player;
+                        self.grabbed_player.grabbed_by = self;
+                    }
+                }
+                else
+                {
+                    aim_range += 50;
+                }
+            }
+            else if(isDefined(self.grabbed_player) && isAlive(self.grabbed_player) && self.grabbed_player.sessionstate == "playing")
+            {
+                aim_dir = AnglesToForward(self GetPlayerAngles());
+                new_origin = self GetEye() + VectorScale(aim_dir, 200);
+                self.grabbed_player SetOrigin(new_origin);
+                self.grabbed_player.origin = new_origin;
+                self.grabbed_player SetVelocity((0, 0, 0));
+            }
+        }
+        else
+        {
+            self release_grab_player();
+            aim_range = 180;
+            blocked_grab = false;
+        }
+
+        wait 0.05;
+    }
+
+    self release_grab_player();
+}
+
+toggle_drivable_car(player = self)
+{
+    player endon("disconnect");
+
+    player.drivable_car_enabled = !isDefined(player.drivable_car_enabled) || !player.drivable_car_enabled;
+
+    if(player.drivable_car_enabled)
+    {
+        if(isDefined(player.spawned_car))
+            return;
+
+        player thread spawn_and_manage_car();
+        S("Drivable Car ^2Enabled");
+    }
+    else
+    {
+        player notify("drivable_car_deactivated");
+        player cleanup_drivable_car();
+        S("Drivable Car ^1Disabled");
+    }
+}
+
+spawn_and_manage_car()
+{
+    self endon("disconnect");
+    self endon("drivable_car_deactivated");
+
+    forward = AnglesToForward(self.angles);
+    spawn_origin = self.origin + (forward * 120);
+    spawn_angles = (0, self.angles[1], 0);
+
+    car = Spawn("script_model", spawn_origin);
+    car SetModel("defaultvehicle");
+    car.angles = spawn_angles;
+    self.spawned_car = car;
+
+    self.is_driving_car = true;
+    self EnableInvulnerability();
+    self.god_mode_car = true;
+    self PlayerLinkToDelta(car, "tag_driver", 1.0, 180, 180, 180, 180, 1);
+    self.hud_controls = self create_car_hud();
+
+    move_speed = 0;
+    max_speed = 25;
+    acceleration = 1.2;
+    deceleration = 0.8;
+    turn_speed = 3.5;
+    vertical_speed = 10;
+
+    while(isDefined(car) && self.drivable_car_enabled)
+    {
+        movement = self GetNormalizedMovement();
+        forward_input = movement[0];
+        strafe_input = movement[1];
+
+        if(forward_input > 0.2)
+            move_speed = Min(move_speed + acceleration, max_speed);
+        else if(forward_input < -0.2)
+            move_speed = Max(move_speed - acceleration, -12);
+        else if(move_speed > 0)
+            move_speed = Max(0, move_speed - deceleration);
+        else if(move_speed < 0)
+            move_speed = Min(0, move_speed + deceleration);
+
+        vertical_move = 0;
+        if(self JumpButtonPressed())
+            vertical_move += vertical_speed;
+        if(self StanceButtonPressed())
+            vertical_move -= vertical_speed;
+
+        if(Abs(move_speed) > 0.5 || vertical_move != 0)
+        {
+            steering_dir = (move_speed < 0) ? -1 : 1;
+
+            if(strafe_input > 0.2)
+                car.angles = (car.angles[0], car.angles[1] - (turn_speed * steering_dir), car.angles[2]);
+            else if(strafe_input < -0.2)
+                car.angles = (car.angles[0], car.angles[1] + (turn_speed * steering_dir), car.angles[2]);
+        }
+
+        if(move_speed != 0 || vertical_move != 0)
+        {
+            car_forward = AnglesToForward(car.angles);
+            new_origin = car.origin + (car_forward * move_speed) + (0, 0, vertical_move);
+            car MoveTo(new_origin, 0.05);
+        }
+
+        self EnableInvulnerability();
+        wait 0.05;
+    }
+}
+
+create_car_hud()
+{
+    hud_elems = [];
+
+    hud_title = NewClientHudElem(self);
+    hud_title.x = 20;
+    hud_title.y = 180;
+    hud_title.alignX = "left";
+    hud_title.alignY = "top";
+    hud_title.fontScale = 1.4;
+    hud_title.color = (0.2, 0.8, 1.0);
+    hud_title SetText("^5=== CAR CONTROLS ===");
+    hud_elems[hud_elems.size] = hud_title;
+
+    hud_move = NewClientHudElem(self);
+    hud_move.x = 20;
+    hud_move.y = 200;
+    hud_move.alignX = "left";
+    hud_move.alignY = "top";
+    hud_move.fontScale = 1.1;
+    hud_move SetText("^7Drive / Reverse: ^3[{+forward}] / [{+back}]^7");
+    hud_elems[hud_elems.size] = hud_move;
+
+    hud_steer = NewClientHudElem(self);
+    hud_steer.x = 20;
+    hud_steer.y = 215;
+    hud_steer.alignX = "left";
+    hud_steer.alignY = "top";
+    hud_steer.fontScale = 1.1;
+    hud_steer SetText("^7Steer Left / Right: ^3[{+moveleft}] / [{+moveright}]^7");
+    hud_elems[hud_elems.size] = hud_steer;
+
+    hud_altitude = NewClientHudElem(self);
+    hud_altitude.x = 20;
+    hud_altitude.y = 230;
+    hud_altitude.alignX = "left";
+    hud_altitude.alignY = "top";
+    hud_altitude.fontScale = 1.1;
+    hud_altitude SetText("^7Altitude Up / Down: ^3[{+gostand}] / [{+stance}]^7");
+    hud_elems[hud_elems.size] = hud_altitude;
+
+    return hud_elems;
+}
+
+destroy_car_hud(hud_elems)
+{
+    if(!isDefined(hud_elems))
+        return;
+
+    foreach(elem in hud_elems)
+    {
+        if(isDefined(elem))
+            elem Destroy();
+    }
+}
+
+cleanup_drivable_car()
+{
+    if(isDefined(self.hud_controls))
+    {
+        self destroy_car_hud(self.hud_controls);
+        self.hud_controls = undefined;
+    }
+
+    if(isDefined(self.is_driving_car) && self.is_driving_car)
+    {
+        self Unlink();
+
+        if(isDefined(self.god_mode_car) && self.god_mode_car)
+        {
+            self DisableInvulnerability();
+            self.god_mode_car = undefined;
+        }
+
+        if(isDefined(self.spawned_car))
+        {
+            right_offset = AnglesToRight(self.spawned_car.angles) * 80;
+            self SetOrigin(self.spawned_car.origin + right_offset);
+        }
+
+        self.is_driving_car = undefined;
+    }
+
+    if(isDefined(self.spawned_car))
+    {
+        self.spawned_car Delete();
+        self.spawned_car = undefined;
+    }
+
+    self.drivable_car_enabled = false;
+}
+
 GetAllSpawnsFromZone(zone)
 {
     respawn_points = struct::get_array("player_respawn_point", "targetname");

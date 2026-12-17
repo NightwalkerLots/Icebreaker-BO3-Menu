@@ -6,12 +6,12 @@
         {
             "label": "inject",
             "type": "shell",
-            "command": "C:\\t7Compiler\\DebugCompiler.exe",
+            "command": "C:\\T7Compiler_Cids\\DebugCompiler.exe",
             "args": [
                 "--build"
             ],
             "group": {
-                "kind": "test",
+                "kind": "build",
                 "isDefault": true
             },
             "presentation": {
@@ -19,11 +19,12 @@
                 "panel": "dedicated",
                 "echo": false,
                 "clear": true,
-                "focus": true,
+                "focus": true
             },
             "options": {
                 "cwd": "${workspaceRoot}"
-            }
+            },
+            "problemMatcher": []
         }
     ]
 }

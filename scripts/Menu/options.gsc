@@ -608,6 +608,8 @@ precacheoptions()
 
         case "misc_fun":
         AddSubmenu(menuId, "misc_mwave", "[ ^5Spawn Mexican Wave^7 ]");
+        AddOption("Jump to rise, stance to descend. Select again to exit.", menuId, "Toggle Drivable Car", ::toggle_drivable_car, self);
+        AddOption("Aim at a player and drag them while ADS is held", menuId, "Grab Players", ::GrabPlayers);
         AddOption("Beware indoor maps", menuId, "Flyable UFO", ::flyableUfo);
         AddOption("Teleport self to bullet position", menuId, "Toggle Shoot TP", ::ice_shoot_tp_toggle, self);
         AddOption("Camera will follow thrown grenades", menuId, "Toggle Spectate Grenades", ::spec_nade);
